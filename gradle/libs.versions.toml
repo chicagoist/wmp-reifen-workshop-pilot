@@ -2,7 +2,7 @@
 agp = "9.5.3"
 # Compose compiler plugin version. With AGP 9 built-in Kotlin this also selects
 # the Kotlin Gradle plugin version used for compilation.
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 coreKtx = "1.19.1"
