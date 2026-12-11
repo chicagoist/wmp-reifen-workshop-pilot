@@ -111,6 +111,7 @@ Not verified: an actual Remotely Save sync (no remote configured), any Copilot r
 | `aapt2 dump badging app-debug.apk` | **PASS** | `application-label:'WMP Reifen Pilot'`, `application-icon-160/240/320: res/mipmap-anydpi/ic_launcher.xml` |
 | CI run `48900266256` on PR #8 | **PASS** | wrapper validation, build/test/lint, documentation; GitGuardian SUCCESS |
 | Artifacts of run `48900266256` | **Uploaded** | `wmp-debug-apk` 12,541,083 bytes, `wmp-lint-report` 24,462 bytes |
+| CI run `48900865851` on `main` (`ab36850`) | **PASS** | Post-merge run: wrapper, build/test/lint, documentation |
 
 Lint warnings went 5 → 4 → 2. Fixed: `MissingApplicationIcon`, `RedundantLabel`, `MonochromeLauncherIcon`, `ObsoleteSdkInt`. Remaining and deliberately left: `AndroidGradlePluginVersion` (Gradle 9.9.4 available) and `DataExtractionRules` (deprecated `android:allowBackup`, which needs a product decision).
 
