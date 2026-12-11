@@ -1,0 +1,97 @@
+# Phase 1 Authorization Checklist
+
+**Status: Phase 1 is NOT authorized.** This page exists so the owner can authorize the first slice explicitly, with the scope fixed before any code is written. It records no approval by itself; only the signed-off block in §6 does.
+
+`PROJECT_RULES.md` §9 forbids automatic phase transitions: a green build does not authorize Phase 1, and neither does this document. Phase 0 must be accepted and the owner must confirm the items below.
+
+---
+
+## 1. Preconditions already satisfied
+
+| Precondition | State | Evidence |
+|---|---|---|
+| Phase 0 acceptance gate P0-01…P0-14 | **Done** | [`BUILD_BASELINE.md`](BUILD_BASELINE.md) §6 |
+| Build baseline (`assembleDebug`, `test`, `lintDebug`) | **Verified** | `BUILD_BASELINE.md` §5 |
+| CI on `main` green | **Verified** | GitHub Actions `CI` workflow |
+| Repository, remote, commit/push policy | **Configured** | `PROJECT_RULES.md` §5 |
+| Canonical project memory | **Done** | `vault/WMP/` |
+| Business features implemented | **None** — as required | Placeholder screen only |
+
+## 2. Owner decisions required before the first commit
+
+Every item is an open question in [`../vault/WMP/06-Backlog-and-Open-Questions.md`](../vault/WMP/06-Backlog-and-Open-Questions.md). Phase 1 cannot start with a guess on any of them.
+
+| # | Decision | Options | Why it blocks Phase 1 |
+|---|---|---|---|
+| D1 | First vertical slice | (A) Customer only · (B) Customer + optional Vehicle | Determines the domain model, repository contracts and the size of the first increment |
+| D2 | Application ID / namespace | Keep `io.github.chicagoist.wmp` · change now | Changing it after Room schemas and published artifacts exist is a migration, not a rename |
+| D3 | Device floor | Keep `minSdk 26` · raise it | Affects available APIs and the test matrix |
+| D4 | Test framework | JUnit 4 · JUnit 5 | First domain tests are written in this phase |
+| D5 | UI in the first slice | Domain + tests only · also a minimal Compose screen | `PHASE_1.md` allows UI only when explicitly included |
+| D6 | Room schema export location | e.g. `app/schemas` committed · not committed | Required before the first migration can be reviewed |
+
+## 3. Scope of the authorized first slice
+
+Record the chosen option. Anything not written here is out of scope.
+
+### Option A — Customer only
+
+- Customer domain model with UUID identity and UTC timestamps.
+- Repository interface in Domain, Room implementation and mapping in Data.
+- Explicit required-field validation with unit tests.
+- No Vehicle entity, no Vehicle table, no Vehicle UI.
+
+### Option B — Customer + optional Vehicle
+
+- Everything in Option A.
+- Vehicle domain model, optional association to Customer.
+- One customer may have several vehicles; a vehicle is never the owner of stored inventory.
+- Tests for the optional relationship, including a customer without a vehicle.
+
+### Explicitly out of scope for both options
+
+Inspection, tire/rim inventory, wheel sets, warehouse movements, collection, disposal, authentication, cloud or backend of any kind, Module SDK, plugin loading, company-specific workflows, Hilt/WorkManager/Retrofit, and any UI beyond what D5 approves.
+
+## 4. Acceptance criteria for the slice
+
+The Phase 1 gate in [`../prompts/PHASE_1.md`](../prompts/PHASE_1.md) applies unchanged. Any criterion the owner wants changed must be reworded here before work starts.
+
+- P1-01 Customer domain model exists and is tested.
+- P1-02 Vehicle domain model exists **only** if D1 chose Option B.
+- P1-03 Optional customer/vehicle relationship modeled correctly.
+- P1-04 Repository contracts are clear and Domain-owned.
+- P1-05 Room persistence implemented without domain leakage.
+- P1-06 Migrations explicit and non-destructive; no `fallbackToDestructiveMigration`.
+- P1-07 UUID identifiers and UTC timestamps.
+- P1-08 Validation rules explicit and tested; no invented legal rules.
+- P1-09 UI minimal and within the approved scope.
+- P1-10 Relevant unit/data tests pass.
+- P1-11 Debug build succeeds.
+- P1-12 No unrelated business modules added.
+- P1-13 Vault memory updated.
+- P1-14 Commit/push status and limitations reported.
+
+## 5. Evidence the owner will receive
+
+Before the gate is declared passed, the report must contain exact command output for `./gradlew test`, `lintDebug` and `assembleDebug`, the CI run identifier, the commit hash, the diff summary, and an explicit list of what is **not** verified. Planned work is never reported as completed work.
+
+## 6. Authorization record
+
+To be completed by the owner. Until this block is filled, Phase 1 remains locked.
+
+```text
+Phase 1 authorized:      no
+D1 first slice:          (unset — A or B)
+D2 namespace:            (unset)
+D3 minSdk:               (unset)
+D4 test framework:       (unset — JUnit 4 or JUnit 5)
+D5 UI in first slice:    (unset — yes or no)
+D6 Room schema export:   (unset)
+Authorized by:           (name)
+Date:                    (YYYY-MM-DD)
+First authorized task:   (one sentence, one increment)
+```
+
+## 7. How to authorize
+
+Reply with the completed block from §6 and one sentence describing the first increment, for example: *"Option A, Customer only, no UI in the first increment, JUnit 5, schema exported to `app/schemas`."* The next session then proposes the exact file list, implements that single increment, runs the checks, updates the vault and stops at the Phase 1 gate.
