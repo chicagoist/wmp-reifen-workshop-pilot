@@ -66,6 +66,9 @@ PR #5 (`upload-artifact` 4→7) was closed: its branch still contained the pre-f
 |---|---|---|
 | Merge of #4, #2, #1 (`gh`) | **Failed** | `gh` token lacks the `workflow` scope, so the API refused to merge workflow-file changes; merged locally over SSH and pushed instead |
 | CI run `48884949195` on merged `main` | **PASS** | All three jobs green with Gradle 9.9.3, Kotlin plugin 2.5.0, `checkout@v7`, `setup-java@v6`, `setup-android@v4`, `setup-python@v7` |
+| CI run `48885871373` after hygiene commits | **PASS** | Wrapper validation, build/test/lint, docs validation |
+
+Post-merge hygiene: `gradlew.bat` was stored with CRLF in the index, contradicting `.gitattributes` (`eol=crlf`), so the worktree looked dirty after every checkout; it is now normalized (LF in the index, CRLF on disk). A nested `vault/WMP/.obsidian/` directory appeared locally and is ignored as machine state rather than committed.
 
 ## Not verified
 
