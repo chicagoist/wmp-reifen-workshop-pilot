@@ -15,7 +15,7 @@ Updated: 2026-12-11
 
 ## Done (Phase 0)
 
-- Android project skeleton: Gradle 9.6.0 wrapper, AGP 9.5.3, Kotlin 2.4.20 (built-in), Compose BOM 2026.12.00.
+- Android project skeleton: Gradle 9.9.3 wrapper, AGP 9.5.3, Kotlin Compose plugin 2.5.0 (built-in Kotlin), Compose BOM 2026.12.00.
 - Single `:app` module, namespace `io.github.chicagoist.wmp`, `minSdk 26`, `compileSdk 37.2`, `targetSdk 37`.
 - One `MainActivity` showing a static Phase 0 placeholder; no permissions, `allowBackup="false"`.
 - `.gitignore` covers build output, `local.properties`, `.android-sdk/`, keystores; CI rejects those files if they become tracked.
@@ -35,7 +35,8 @@ Updated: 2026-12-11
 - Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private), remote `origin`.
 - History was rebuilt before the first push so the initial record carries only project information; the repository was never public, so no published history changed.
 - Initial published commits: `c3bef4c` (docs and rules), `a08f87e` (build baseline), `2b7175a` (governance, license, CI), `12101f6` (vault).
-- Follow-up: `4b22276` (CI SDK setup fix), `cce6901` (setup-java v5), `3611850` (memory), `4f2ec13` (daily report).
+- Follow-up: `4b22276` (CI SDK setup fix), `cce6901` (setup-java v5), `3611850` (memory), `4f2ec13` (daily report), `d82da96` (memory correction).
+- Dependabot triage: PR #1–#4, #6, #7 merged; PR #5 (`upload-artifact` 4→7) closed because its branch predated the SDK fix; `upload-artifact` stays at v4.
 
 ## Blocked
 

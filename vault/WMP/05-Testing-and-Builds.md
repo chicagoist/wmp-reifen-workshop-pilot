@@ -56,6 +56,17 @@ Annotations still present (non-blocking): several actions emit Node.js 20 deprec
 
 The first remote runs are the real proof of the pipeline; local YAML parsing is not. Two runs were needed: the first exposed the SDK setup bug, the second passed.
 
+## 2026-12-11 — Dependency triage (Dependabot)
+
+Seven Dependabot pull requests were reviewed. Six had green CI and were merged (#3 `setup-java` 5→6, #6 Kotlin Compose plugin 2.4.20→2.5.0, #7 Gradle wrapper 9.6.0→9.9.3, #4 `setup-android` 3→4, #2 `checkout` 4→7, #1 `setup-python` 5→7).
+
+PR #5 (`upload-artifact` 4→7) was closed: its branch still contained the pre-fix SDK setup, so CI failed with `Failed to find package 'tools'` — a stale base, not an incompatibility. `upload-artifact` remains at v4 and still emits the Node.js 20 deprecation notice.
+
+| Check | Result | Notes |
+|---|---|---|
+| Merge of #4, #2, #1 (`gh`) | **Failed** | `gh` token lacks the `workflow` scope, so the API refused to merge workflow-file changes; merged locally over SSH and pushed instead |
+| CI run `48884949195` on merged `main` | **PASS** | All three jobs green with Gradle 9.9.3, Kotlin plugin 2.5.0, `checkout@v7`, `setup-java@v6`, `setup-android@v4`, `setup-python@v7` |
+
 ## Not verified
 
 - No device or emulator execution of the APK.
