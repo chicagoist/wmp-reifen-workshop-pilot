@@ -1,0 +1,11 @@
+* text=auto
+
+# Gradle wrapper scripts must keep platform-native line endings.
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+gradle/wrapper/gradle-wrapper.jar binary
+*.apk binary
+
+# Vendored Obsidian community plugins are third-party artefacts and must not
+# be reformatted or counted as first-party source.
+vault/.obsidian/plugins/** linguist-vendored -text

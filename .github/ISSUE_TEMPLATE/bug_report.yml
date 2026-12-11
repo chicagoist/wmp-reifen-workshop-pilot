@@ -1,0 +1,92 @@
+name: Bug report
+description: Report a defect in the WMP pilot build, tooling, CI or documentation.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please keep it free of customer names, vehicle registration numbers,
+        credentials, workshop procedures and other private data.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This report contains no customer data, secrets, registration numbers or personal information.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is wrong, in one or two sentences?
+      placeholder: "`./gradlew lintDebug` fails with ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the repository is affected?
+      options:
+        - Build / Gradle / version catalog
+        - Android app code
+        - CI / release workflow
+        - Documentation
+        - Obsidian vault or project memory
+        - Repository configuration
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands or UI steps, in order.
+      placeholder: |
+        1. Run `./gradlew ...`
+        2. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the real error output. Do not paste secrets or private data.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or tag
+      description: Output of `git rev-parse --short HEAD`, or the release tag.
+      placeholder: "6d1653d"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: JDK, Gradle wrapper version, Android SDK platform, OS, and whether the APK was run on a device or emulator.
+      placeholder: |
+        JDK: 17 (Zulu)
+        Gradle: 9.6.0 (wrapper)
+        Android SDK: platforms;android-37.2, build-tools;37.0.0
+        OS: Linux
+        Device/emulator: not applicable
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Logs, screenshots or hypotheses. Remove private data first.
+    validations:
+      required: false

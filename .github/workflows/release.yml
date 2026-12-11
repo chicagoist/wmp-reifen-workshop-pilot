@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build a demonstration release for (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3g"
+
+jobs:
+  demo-release:
+    name: Build demonstration release
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Verify the build
+        run: ./gradlew --no-daemon --stacktrace test lintDebug assembleDebug
+
+      - name: Collect artifact
+        run: |
+          set -euo pipefail
+          ref_name="${{ github.event.inputs.tag || github.ref_name }}"
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk "dist/wmp-reifen-workshop-pilot-${ref_name}-debug.apk"
+          ls -l dist
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          gh release create "$tag" dist/*.apk \
+            --title "WMP $tag — Phase 0 demonstration build" \
+            --notes "$(cat <<'NOTES'
+          Phase 0 build baseline only: no Customer, Vehicle, Inspection or Inventory features exist yet.
+
+          **This APK is a debug-signed demonstration build.** Release signing is not configured in this
+          repository, so the artifact must not be distributed as production software. It has not been
+          installed on a physical workshop device.
+
+          Verification for this tag was run by the release workflow: `test`, `lintDebug`, `assembleDebug`.
+          NOTES
+          )" \
+            --verify-tag

@@ -1,0 +1,8 @@
+# Default owners for everything in the repository.
+# Review is required for build, CI and security-sensitive paths.
+* @chicagoist
+
+/.github/ @chicagoist
+/AGENTS.md @chicagoist
+/LICENSE @chicagoist
+/SECURITY.md @chicagoist

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project rules and phase gates
+    url: https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/AGENTS.md
+    about: Read the binding rules before proposing work — phases are gated and scope is controlled.
+  - name: Build baseline and known setup failures
+    url: https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/BUILD_BASELINE.md
+    about: Check documented environment problems before filing a build issue.
+  - name: Report a security vulnerability
+    url: https://github.com/chicagoist/wmp-reifen-workshop-pilot/security/advisories/new
+    about: Report security issues privately, never in a public issue.

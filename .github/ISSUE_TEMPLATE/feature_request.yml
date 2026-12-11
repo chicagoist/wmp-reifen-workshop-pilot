@@ -1,0 +1,62 @@
+name: Feature request
+description: Propose a capability for a WMP phase that has been authorized.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        WMP is delivered through explicit phase gates. Phase 0 (build baseline) is complete and
+        Phase 1 (Customer + optional Vehicle) is locked until the project owner authorizes it.
+        Use this form for work inside an authorized phase, or to propose scope for a future phase.
+  - type: checkboxes
+    id: phase
+    attributes:
+      label: Phase gate
+      options:
+        - label: I understand that unimplemented phases are proposals, not commitments.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which workshop process or engineering constraint does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the smallest increment that would solve the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Domain invariants
+      description: |
+        Which project invariants does this touch? Consider append-only movements, one active storage
+        location, atomic state changes, missing measurements (never zero), and versioned inspection rules.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Explicitly out of scope
+      description: What should this request deliberately not include?
+      placeholder: "No backend, no cloud sync, no speculative plugin loading."
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: References to specifications in `docs/`. Do not include customer or vehicle data.
+    validations:
+      required: false
