@@ -18,11 +18,16 @@ Phase 0: build baseline.
 
 ### Added
 
-- Android application skeleton: Gradle 9.6.0 wrapper, AGP 9.5.3, built-in Kotlin 2.4.20, Compose BOM 2026.12.00.
+- Android application skeleton: Gradle wrapper, AGP 9.5.3, built-in Kotlin (Compose plugin 2.5.0), Compose BOM 2026.12.00.
 - Single `:app` module with namespace `io.github.chicagoist.wmp`, `minSdk 26`, `compileSdk 37.2`, `targetSdk 37`.
 - Placeholder Compose screen stating the Phase 0 status.
 - `docs/BUILD_BASELINE.md`: environment, versions, failed attempts and Phase 0 gate results.
 - Version catalog (`gradle/libs.versions.toml`) and repository Git configuration.
+
+### Changed
+
+- Gradle wrapper 9.6.0 → 9.9.3 and Kotlin Compose plugin 2.4.20 → 2.5.0.
+- CI actions: `actions/checkout` 4 → 7, `actions/setup-java` 5 → 6, `actions/setup-python` 5 → 7, `android-actions/setup-android` 3 → 4.
 
 ### Notes
 
