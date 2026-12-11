@@ -1,0 +1,47 @@
+---
+type: wmp-index
+project: WMP
+status: active
+updated: 2026-12-11
+tags:
+  - wmp
+  - index
+---
+
+# WMP Project Memory — Index
+
+Canonical Obsidian vault: `vault/` in the repository. Remote: `github.com/chicagoist/wmp-reifen-workshop-pilot` (private).
+
+Last updated: 2026-12-11
+
+## Notes
+
+- [[01-Project-Overview]]
+- [[02-Architecture-Decisions]]
+- [[03-Domain-Model]]
+- [[04-Implementation-State]]
+- [[05-Testing-and-Builds]]
+- [[06-Backlog-and-Open-Questions]]
+- [[Daily/2026-12-11]]
+
+## Status at a glance
+
+| Area | State |
+|---|---|
+| Phase 0 — build baseline | **Done and verified** |
+| Phase 1 — Customer + optional Vehicle | **Not started**, gated on explicit owner authorization |
+| Repository | Private GitHub repository, `main`, pushed |
+| CI | Configured (wrapper validation, build, test, lint, docs) |
+| Release signing | **Blocked** — no keystore, demonstration builds are debug-signed |
+| Vault | Configured and versioned; per-machine plugin credentials stay untracked |
+
+## Status vocabulary
+
+Every note distinguishes **Done**, **Verified**, **Not verified**, **Blocked** and **Next**. Planned work is never recorded as completed work.
+
+## Conventions
+
+- Session notes: `Daily/YYYY-MM-DD.md`, created from `Templates/Daily-Session-Template.md`.
+- Decisions: `02-Architecture-Decisions.md` with `ADR-NNNN` identifiers and a status.
+- Evidence: exact commands and real outcomes in `05-Testing-and-Builds.md`.
+- No secrets, customer data, vehicle registration numbers or absolute local paths.

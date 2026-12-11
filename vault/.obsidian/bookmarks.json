@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "type": "file",
+      "ctime": 1765483200000,
+      "path": "WMP/00-Index.md",
+      "title": "WMP Index"
+    },
+    {
+      "type": "file",
+      "ctime": 1765483201000,
+      "path": "WMP/04-Implementation-State.md",
+      "title": "Implementation State"
+    },
+    {
+      "type": "file",
+      "ctime": 1765483202000,
+      "path": "WMP/05-Testing-and-Builds.md",
+      "title": "Testing and Builds"
+    },
+    {
+      "type": "file",
+      "ctime": 1765483203000,
+      "path": "WMP/06-Backlog-and-Open-Questions.md",
+      "title": "Backlog"
+    },
+    {
+      "type": "folder",
+      "ctime": 1765483204000,
+      "path": "WMP/Daily",
+      "title": "Session notes"
+    }
+  ]
+}

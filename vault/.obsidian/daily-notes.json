@@ -1,0 +1,6 @@
+{
+  "folder": "WMP/Daily",
+  "format": "YYYY-MM-DD",
+  "template": "WMP/Templates/Daily-Session-Template",
+  "autorun": false
+}

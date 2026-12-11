@@ -1,0 +1,9 @@
+{
+  "sourceDir": "WMP",
+  "repositoryUrl": "https://github.com/chicagoist/chicagoist.github.io",
+  "isActivated": false,
+  "version": "0.0.6",
+  "isEnableComments": false,
+  "repo": "https://github.com/chicagoist/chicagoist.github.io",
+  "theme": "github-dark"
+}

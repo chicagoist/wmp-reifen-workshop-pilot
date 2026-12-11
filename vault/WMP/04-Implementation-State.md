@@ -1,0 +1,45 @@
+---
+type: wmp-implementation-state
+project: WMP
+phase: 0
+status: complete
+updated: 2026-12-11
+tags:
+  - wmp
+  - implementation-state
+---
+
+# WMP — Implementation State
+
+Updated: 2026-12-11
+
+## Done (Phase 0)
+
+- Android project skeleton: Gradle 9.6.0 wrapper, AGP 9.5.3, Kotlin 2.4.20 (built-in), Compose BOM 2026.12.00.
+- Single `:app` module, namespace `io.github.chicagoist.wmp`, `minSdk 26`, `compileSdk 37.2`, `targetSdk 37`.
+- One `MainActivity` showing a static Phase 0 placeholder; no permissions, `allowBackup="false"`.
+- `.gitignore` covers build output, `local.properties`, `.android-sdk/`, keystores; CI rejects those files if they become tracked.
+- `docs/BUILD_BASELINE.md` records environment, versions, failures, and gate status.
+- Repository governance: README, LICENSE (Apache-2.0), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, issue forms, pull request template, CODEOWNERS, Dependabot, `.editorconfig`.
+- CI: wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation front-matter validation, artifact upload. Release workflow produces a debug-signed demonstration APK for `v*.*.*` tags.
+- Canonical Obsidian vault at `vault/` with the reference vault's settings and community plugin set; memory notes migrated from the former `project-memory/` mirror.
+
+## Not started
+
+- Customer, Vehicle, Inspection, Inventory, Warehouse, Collection, Disposal.
+- Room, Hilt, WorkManager, Retrofit, navigation, theming, localisation, test framework.
+- Release signing, application icon, emulator/device verification.
+
+## Git
+
+- Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private).
+- Phase 0 commits: `6d1653d`, `e5738c8`, `243f7b7`.
+
+## Blocked
+
+- Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
+- Device/emulator run: no device is attached and no emulator image is installed.
+
+## Next
+
+- Await explicit Phase 1 authorization and confirm the first vertical slice (Customer only vs Customer + optional Vehicle).
