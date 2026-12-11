@@ -54,6 +54,16 @@ The vault is configured on disk but has not been opened in the Obsidian applicat
 
 Those limitations are written into the memory notes next to the successes, because a project that only remembers what worked cannot be trusted with what comes next.
 
+## A tag is a promise, checked
+
+The pipeline proved it could build the application. It had not yet proved it could hand the application to anyone.
+
+So the baseline got a version. Tag `v0.1.0` was created on the commit that carries the Phase 0 state and pushed, and the release workflow did what release workflows are supposed to do: it ran tests, lint and assembly on a clean machine, copied the APK under a versioned name, and attached it to a GitHub Release. The job took fifty-five seconds.
+
+A green job is not evidence about the artifact, though — only about the job. The published APK was downloaded and inspected directly: `13,032,783` bytes, package `io.github.chicagoist.wmp.debug`, `versionCode 1`, `versionName 0.1.0-phase0-debug`, `minSdk 26`, compiling and targeting API 37, signed under the standard `CN=Android Debug` certificate.
+
+That last fact is the honest part. The release channel works; release *signing* does not exist yet. There is no keystore and no signing secret in this repository, so the artifact says `debug` in its own name and must not be treated as production software. A demonstration release is a promise about the pipeline, not about the product — and the difference should be legible in the file name.
+
 ## Clean before loud
 
 One decision is worth recording plainly: the history that had accumulated locally, never pushed anywhere, was rebuilt into a small set of commits that describe the project — rules, build baseline, governance, vault. Nothing public was rewritten, because nothing was public. The record now says what the software is, and nothing about the circumstances of its typing.

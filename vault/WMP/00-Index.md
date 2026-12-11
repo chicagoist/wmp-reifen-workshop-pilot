@@ -32,7 +32,7 @@ Last updated: 2026-12-11
 | Phase 1 — Customer + optional Vehicle | **Not started**, gated on explicit owner authorization |
 | Repository | Private GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs) |
-| Release signing | **Blocked** — no keystore, demonstration builds are debug-signed |
+| Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
 | Vault | Configured and versioned; per-machine plugin credentials stay untracked |
 
 ## Status vocabulary

@@ -163,3 +163,21 @@ Phase 0 findings were acted on after the gate report:
 - **Licensing:** the project is released under the MIT License.
 
 This addendum records later facts. The gate table in §6 preserves the status each gate had when Phase 0 was reported.
+
+## 10. Addendum — demonstration release `v0.1.0`
+
+The tag-driven `Release` workflow was untested when Phase 0 closed. An annotated tag `v0.1.0` was created on `1509467` and pushed on 2026-12-11, and the workflow ran successfully (run `48886336834`, 55s): `test`, `lintDebug`, `assembleDebug`, artifact collection, `gh release create`.
+
+The published asset was downloaded and checked independently of the workflow log:
+
+| Fact | Value |
+|---|---|
+| Asset | `wmp-reifen-workshop-pilot-v0.1.0-debug.apk` |
+| Size | 13,032,783 bytes |
+| SHA-256 | `2c353ae040b334a46b0cfae89a78a97c0a256018d62ac3d5ff3edce3db0c911b` |
+| Package | `io.github.chicagoist.wmp.debug` |
+| Versions | `versionCode 1`, `versionName 0.1.0-phase0-debug` |
+| SDK | `minSdk 26`, `targetSdk 37`, `compileSdk 37` |
+| Signature | V2, `CN=Android Debug` |
+
+Limitation: the APK is debug-signed because no keystore or signing secret exists, and it was not installed on a device or emulator.

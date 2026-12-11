@@ -70,6 +70,19 @@ PR #5 (`upload-artifact` 4→7) was closed: its branch still contained the pre-f
 
 Post-merge hygiene: `gradlew.bat` was stored with CRLF in the index, contradicting `.gitattributes` (`eol=crlf`), so the worktree looked dirty after every checkout; it is now normalized (LF in the index, CRLF on disk). A nested `vault/WMP/.obsidian/` directory appeared locally and is ignored as machine state rather than committed.
 
+## 2026-12-11 — Demonstration release v0.1.0
+
+The annotated tag `v0.1.0` was created on `1509467` and pushed, which triggered the `Release` workflow.
+
+| Check | Result | Notes |
+|---|---|---|
+| Release run `48886336834` | **PASS** | Job *Build demonstration release* green in 55s: `test lintDebug assembleDebug`, artifact collection, `gh release create` |
+| GitHub Release `v0.1.0` | **Published** | Not a draft, not a pre-release; asset `wmp-reifen-workshop-pilot-v0.1.0-debug.apk`, 13,032,783 bytes, SHA-256 `2c353ae040b334a46b0cfae89a78a97c0a256018d62ac3d5ff3edce3db0c911b` |
+| `aapt2 dump badging` on the downloaded asset | **PASS** | `io.github.chicagoist.wmp.debug`, `versionCode 1`, `versionName 0.1.0-phase0-debug`, `minSdk 26`, `targetSdk 37`, `compileSdk 37` |
+| `apksigner verify --print-certs` | **PASS** | V2 signer, `CN=Android Debug` — a debug certificate, not a production key |
+
+The workflow was previously recorded as untested; that gap is closed. Release **signing** remains blocked: there is still no keystore and no signing secret, so every published APK is debug-signed and must not be distributed as production software.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

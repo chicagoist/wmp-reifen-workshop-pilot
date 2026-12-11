@@ -28,7 +28,7 @@ tags:
 
 - Phase 1: Customer + optional Vehicle domain, repository contracts, Room persistence, explicit migrations, validation tests.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
-- Tooling: application icon, release signing, emulator smoke test in CI.
+- Tooling: application icon, release signing, emulator smoke test in CI. The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.
 
 ## Constraints to keep
 
