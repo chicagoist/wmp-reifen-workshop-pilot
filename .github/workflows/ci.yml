@@ -62,7 +62,7 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace lintDebug
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wmp-debug-apk
           path: app/build/outputs/apk/debug/*.apk
@@ -71,7 +71,7 @@ jobs:
 
       - name: Upload lint report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wmp-lint-report
           path: |
