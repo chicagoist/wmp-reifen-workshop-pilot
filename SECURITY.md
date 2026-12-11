@@ -14,7 +14,7 @@ This repository is a pilot demonstrator. Only the current `main` branch and the 
 
 Do **not** open a public issue for a security problem.
 
-Use GitHub's private vulnerability reporting for this repository ("Security" → "Report a vulnerability"), or contact the maintainer [@chicagoist](https://github.com/chicagoist) privately on GitHub.
+Contact the maintainer [@chicagoist](https://github.com/chicagoist) privately on GitHub. If private vulnerability reporting is enabled for this repository, the "Security" tab → "Report a vulnerability" form is preferred.
 
 Please include:
 

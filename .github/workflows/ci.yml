@@ -48,6 +48,9 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           log-accepted-android-sdk-licenses: false
+          # The action's default package list includes "tools", which is no
+          # longer published. Install only what the build needs here.
+          packages: "platform-tools"
 
       - name: Install Android SDK packages
         run: sdkmanager --install "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
