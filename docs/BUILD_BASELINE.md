@@ -1,0 +1,165 @@
+# WMP Phase 0 — Repository, Environment and Build Baseline
+
+**Date:** 2026-12-11
+**Author:** Valerii Dubkoff (chicagoist)
+**Scope:** Phase 0 only — inspection, build baseline, minimal justified skeleton, verification, report.
+**Non-goals executed:** no Customer, Vehicle, Inspection, Inventory, Warehouse, Collection, Disposal, backend, sync, auth, or SDK features.
+
+> Status words used below: **Done**, **Verified**, **Not verified**, **Blocked**.
+> Planned work is never reported as completed.
+
+---
+
+## 1. Starting state of the repository
+
+The working directory contained the documentation handoff package only:
+
+```text
+PROJECT_RULES.md
+README.md
+docs/            ARCHITECTURE.md, DOMAIN_MODEL.md, WAREHOUSE_WORKFLOWS.md,
+                 WMP_Documentation_Pack_v1.2.md, DELIVERY_CONTRACT.md
+jekyll/          DAILY_REPORTS.md
+obsidian/        OBSIDIAN_PROJECT_MEMORY.md, templates/
+prompts/         PHASE_0.md, PHASE_1.md
+```
+
+Facts found:
+
+- **No Git repository** existed (`git status` → `fatal: not a git repository`), therefore no branch, remote, or commits.
+- **No Android/Gradle project** existed: no `settings.gradle(.kts)`, no `build.gradle(.kts)`, no `app/` module, no source files, no tests.
+- `README.md` correctly states the package describes intended architecture and does not claim implementation. That matched reality.
+
+Consequence: Phase 0 had to create the first buildable skeleton, because a build baseline cannot be established for a repository with no build.
+
+## 2. Environment facts
+
+| Item | Fact |
+|---|---|
+| OS | Linux (4 cores, 15 GiB RAM) |
+| Default JVM | OpenJDK **25.0.2** (full JDK, has `javac`) |
+| Other JVMs present | Debian OpenJDK 17 (**JRE only, no `javac`**), Zulu 8/11/17/21 |
+| JDK used for builds | Zulu 17 (full JDK) |
+| System Gradle | **4.4.1** (2012) — unusable for Android |
+| Gradle used | Wrapper **9.6.0** (`gradle/wrapper/gradle-wrapper.properties`) |
+| Android SDK at start | Only `platform-tools` under `/usr/lib/android-sdk` (not writable); no platform, no build-tools, no `sdkmanager`, no `ANDROID_HOME` |
+| Android SDK used | Project-local `.android-sdk/` (git-ignored): `cmdline-tools/latest`, `platforms;android-36`, `platforms;android-37.0`, `platforms;android-37.2`, `build-tools;36.0.0`, `build-tools;37.0.0`, `platform-tools` |
+| Network | Maven Central, Google Maven, Gradle distributions reachable |
+
+Environment limitations that are **not** source-code problems:
+
+- Debian's `java-17-openjdk-amd64` is a JRE; Gradle fails with
+  `Toolchain installation ... does not provide the required capabilities: [JAVA_COMPILER]`.
+  A full JDK 17+ must be selected as `JAVA_HOME`.
+- Gradle 8.x cannot run on JDK 25, so the wrapper is pinned to Gradle 9.6.0, which supports JDK 25 and JDK 17.
+
+## 3. Selected toolchain (verified, not guessed)
+
+All versions were resolved from Google Maven / Maven Central metadata and the official AGP compatibility table on the day of execution.
+
+| Component | Version | Reason |
+|---|---|---|
+| Android Gradle Plugin | **9.5.3** | Latest stable 9.x; requires Gradle ≥ 9.6.0 |
+| Gradle | **9.6.0** | Minimum for AGP 9.5; runs on JDK 17–26 |
+| Kotlin (via built-in Kotlin) | **2.4.20** | Selected through `org.jetbrains.kotlin.plugin.compose`; AGP 9 ≥ 9.6 defaults to 2.4.20 and requires KGP ≥ 2.2.10 |
+| `compileSdk` / `compileSdkMinor` | **37.2** | Compose 1.13.1 artifacts require compiling against API 37.1+ |
+| `targetSdk` | 37 | Matches compile SDK |
+| `minSdk` | 26 | Conservative pilot floor; not a business decision, revisitable |
+| Compose BOM | **2026.12.00** | Latest stable BOM |
+| activity-compose | 1.13.0 | Latest stable |
+| core-ktx | 1.19.1 | Latest stable |
+| lifecycle-runtime-ktx | 2.11.1 | Latest stable |
+| Java source/target | 17 | AGP 9 minimum |
+
+Approaches that were tried and rejected with evidence (all failures recorded):
+
+1. **AGP 8.13.2 + compileSdk 36** → failed: `androidx.core:core-ktx:1.19.1 requires Android Gradle plugin 9.1.0 or higher`.
+2. **AGP 9.5.3 + compileSdk 37.0** → failed: Compose 1.13.1 requires compiling against **API 37.1 or later**.
+3. **AGP 9.5.3 + compileSdk 37.2** → succeeded.
+
+AGP 9 has **built-in Kotlin**, so `org.jetbrains.kotlin.android` is not applied; only `com.android.application` and `org.jetbrains.kotlin.plugin.compose` are used.
+
+## 4. Files created (minimal, justified)
+
+| File | Why it is necessary |
+|---|---|
+| `settings.gradle.kts` | Single-module build, repositories, root project name |
+| `build.gradle.kts` | Root plugin declarations (`apply false`) |
+| `gradle.properties` | JVM args, AndroidX, non-transitive R classes |
+| `gradle/libs.versions.toml` | One place for the verified versions above |
+| `gradle/wrapper/*`, `gradlew`, `gradlew.bat` | Reproducible Gradle 9.6.0 |
+| `app/build.gradle.kts` | App module, Compose enabled, no business dependencies |
+| `app/proguard-rules.pro` | Referenced by the release block; intentionally empty |
+| `app/src/main/AndroidManifest.xml` | One launcher activity, no permissions, `allowBackup="false"` |
+| `app/src/main/res/values/strings.xml` | Single `app_name` string |
+| `app/src/main/java/io/github/chicagoist/wmp/MainActivity.kt` | Compose shell with a placeholder text only |
+| `.gitignore` | Excludes build output, `local.properties`, `.android-sdk/`, keystores, IDE files |
+
+Package convention: `io.github.chicagoist.wmp` — derived from the author's real GitHub identity, not an invented company domain. Intended package layout for later phases (documented, **not** created as empty stubs): `wmp/core`, `wmp/domain`, `wmp/data`, `wmp/platform`, `wmp/ui`.
+
+Deliberately not created: Hilt, Room, WorkManager, Retrofit, navigation, theme system, test infrastructure, Gradle submodules. They are added when a concrete need exists (`PROJECT_RULES.md` §7, `docs/ARCHITECTURE.md`).
+
+## 5. Verification commands and exact results
+
+Run with `JAVA_HOME` pointing to a full JDK 17 and `local.properties` → `sdk.dir=<project>/.android-sdk`.
+
+| # | Command | Result |
+|---|---|---|
+| 1 | `./gradlew --version` | **PASS** — Gradle 9.6.0, Launcher JVM 17 |
+| 2 | `./gradlew assembleDebug` | **PASS** — `BUILD SUCCESSFUL in 1m 11s`; APK produced |
+| 3 | `./gradlew test` | **PASS (no tests)** — `testDebugUnitTest NO-SOURCE`, `BUILD SUCCESSFUL` |
+| 4 | `./gradlew lintDebug` | **PASS** — `BUILD SUCCESSFUL in 5m 47s`; 0 errors, 5 warnings (`RedundantLabel`, `DataExtractionRules`, `MissingApplicationIcon`, `NewerVersionAvailable`, `AndroidGradlePluginVersion`) |
+
+Artifact: `app/build/outputs/apk/debug/app-debug.apk` (≈13.0 MB), application ID `io.github.chicagoist.wmp.debug` for the debug variant.
+
+Failures encountered and fixed during the same session (kept here for honesty and reproducibility):
+
+- `Toolchain ... does not provide [JAVA_COMPILER]` → switched `JAVA_HOME` from the Debian JRE to a full JDK.
+- `checkDebugAarMetadata` failures for core-ktx 1.19.1 / Compose 1.13.1 → toolchain upgrade to AGP 9.5.3 and compileSdk 37.2.
+- Kotlin compile error: `Unresolved reference 'Arrangement'` → wrong import (`layout.arrangement`), corrected to `layout.Arrangement`.
+
+## 6. Phase 0 acceptance gate
+
+| Gate | Status | Evidence |
+|---|---|---|
+| P0-01 repository structure inspected and documented | **Done** | §1 |
+| P0-02 Git state inspected; existing changes preserved | **Done** | No repository and no uncommitted work existed; nothing was overwritten |
+| P0-03 JDK/Gradle/Android SDK facts recorded | **Done** | §2 |
+| P0-04 baseline build attempted with exact result | **Done** | §5 |
+| P0-05 existing tests attempted where available | **Done** — none existed, `test` runs `NO-SOURCE` | §5 |
+| P0-06 actual dependency/tool versions recorded | **Done** | §3 |
+| P0-07 no business features implemented | **Done** | Only a placeholder screen |
+| P0-08 no speculative backend/cloud/plugin infrastructure | **Done** | No such dependencies |
+| P0-09 changes minimal and justified | **Done** | §4 |
+| P0-10 post-change build/checks pass | **Done** | §5 |
+| P0-11 diff reviewed; no secrets or unrelated files | **Done** | `local.properties` and `.android-sdk/` are ignored |
+| P0-12 project memory updated or blocker documented | **Done** — session notes recorded; the vault now lives in `vault/WMP/` |
+| P0-13 commit/push | **Blocked at the time** — no Git repository and no configured remote existed; a local repository was initialized and committed, and the remote was added later the same day (§9) |
+| P0-14 final Phase 0 report delivered | **Done** | this document + session report |
+
+## 7. Known limitations
+
+- No application tests exist, so `test` is green only in the `NO-SOURCE` sense. Domain logic tests start with Phase 1.
+- No emulator or physical device run was performed; the APK is build-verified, not UI-verified.
+- The build depends on machine-local paths (`local.properties`, chosen `JAVA_HOME`); CI was added later the same day (§9).
+- `minSdk 26`, `targetSdk 37`, no signing configuration, no app icon — all Phase 0 defaults.
+- The package directory is the project root; Gradle files and the `app/` module must move together if the layout ever changes.
+- `allowBackup="false"` is a conservative default for local-first data; export/backup is an explicit future decision.
+
+## 8. Phase 1 prerequisites
+
+1. Explicit user authorization for Phase 1 (Customer + Vehicle foundation).
+2. A decision on the canonical repository root and remote, so commits can be pushed under `PROJECT_RULES.md` §5.
+3. Confirmation of the package namespace (`io.github.chicagoist.wmp`) before domain code exists.
+4. Agreed acceptance criteria for the first Phase 1 vertical slice.
+
+## 9. Addendum — 2026-12-11, later the same day
+
+Phase 0 findings were acted on after the gate report:
+
+- **Remote:** private repository `chicagoist/wmp-reifen-workshop-pilot` on branch `main`; commits are pushed there.
+- **CI:** `.github/workflows/ci.yml` runs wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation validation and a tracked-local-file guard; `.github/workflows/release.yml` publishes a debug-signed demonstration APK for `v*.*.*` tags.
+- **Memory:** the historical `project-memory/` mirror was migrated to the canonical vault at `vault/WMP/`.
+- **Licensing:** the project is released under the MIT License.
+
+This addendum records later facts. The gate table in §6 preserves the status each gate had when Phase 0 was reported.
