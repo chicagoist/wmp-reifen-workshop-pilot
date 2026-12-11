@@ -26,6 +26,8 @@ captures/
 
 # Obsidian vault: machine-specific state
 vault/.obsidian/workspace.json
+# A nested vault must not duplicate machine state into the canonical vault
+vault/WMP/.obsidian/
 vault/.obsidian/workspace-mobile.json
 vault/.obsidian/cache
 vault/.trash/
