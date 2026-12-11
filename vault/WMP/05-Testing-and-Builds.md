@@ -83,6 +83,24 @@ The annotated tag `v0.1.0` was created on `1509467` and pushed, which triggered 
 
 The workflow was previously recorded as untested; that gap is closed. Release **signing** remains blocked: there is still no keystore and no signing secret, so every published APK is debug-signed and must not be distributed as production software.
 
+## 2026-12-11 — Vault opened in Obsidian
+
+Obsidian 1.15.1 (Electron 37.6, Chromium 138) was run against the canonical `vault/`. The application had previously been registered on the nested `vault/WMP`; the machine configuration was corrected so the canonical vault opens.
+
+| Check | Result |
+|---|---|
+| Vault identity | `app.vault.getName()` = `vault`; `basePath` = the repository's `vault/` |
+| Daily notes | `daily-notes` command opened `WMP/Daily/2026-12-11.md`; options: folder `WMP/Daily`, format `YYYY-MM-DD`, template `WMP/Templates/Daily-Session-Template` |
+| Templates | `resolveTemplateFile('Daily-Session-Template')` resolved; `insertTemplate` produced 457 characters with front matter, `date: 2026-12-11`, and no `{{date}}` left; the scratch note was deleted afterwards |
+| Community plugins | 8 of 8 enabled and loaded: calendar 1.5.10, linked-note-exporter 0.2.2, copilot 3.1.4, mehrmaid 0.0.2, obsidian-pandoc 0.4.1, vault-to-blog 0.0.6, obsidian-importer 1.8.3, remotely-save 0.5.25 |
+| Calendar | `calendar:show-calendar-view` opened a `calendar` view; the leaf was detached after the check |
+| vault-to-blog | Loaded, registers no commands, `isActivated: false` — dormant as configured |
+| Remotely Save | Loaded; `serviceType: s3` with no endpoint or credentials; created its own `.gitignore` for `data.json` |
+| Copilot | Loaded; no API key configured, so no request was made |
+| Pandoc | `/usr/bin/pandoc` exists; export commands registered, no export was run |
+
+Not verified: an actual Remotely Save sync (no remote configured), any Copilot request (no key), Pandoc output quality, Mehrmaid visual rendering, and anything on a mobile device.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

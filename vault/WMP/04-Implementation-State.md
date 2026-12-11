@@ -24,6 +24,7 @@ Updated: 2026-12-11
 - CI: wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation front-matter validation, artifact upload. Release workflow produces a debug-signed demonstration APK for `v*.*.*` tags.
 - Demonstration release `v0.1.0` published by the tag-driven workflow: GitHub Release with `wmp-reifen-workshop-pilot-v0.1.0-debug.apk` (13,032,783 bytes), `versionName 0.1.0-phase0-debug`, `versionCode 1`, signed with the standard Android Debug certificate.
 - Canonical Obsidian vault at `vault/` with the reference vault's settings and community plugin set; memory notes migrated from the former `project-memory/` mirror.
+- The vault was opened in Obsidian 1.15.1: daily notes, templates and all eight community plugins load and behave as configured; credential-dependent features stay unconfigured.
 
 ## Not started
 

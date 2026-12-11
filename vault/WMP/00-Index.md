@@ -33,7 +33,7 @@ Last updated: 2026-12-11
 | Repository | Private GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
-| Vault | Configured and versioned; per-machine plugin credentials stay untracked |
+| Vault | Opened in Obsidian 1.15.1 and verified: daily notes, templates, 8 plugins load; credential-dependent plugins not exercised |
 
 ## Status vocabulary
 
