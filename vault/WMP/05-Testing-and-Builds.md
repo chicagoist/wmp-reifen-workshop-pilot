@@ -31,12 +31,18 @@ Lint warnings: `RedundantLabel`, `DataExtractionRules`, `MissingApplicationIcon`
 
 APK inspection (`aapt2 dump badging`): package `io.github.chicagoist.wmp.debug`, `minSdkVersion 26`, `targetSdkVersion 37`, `compileSdkVersion 37`.
 
-## 2026-12-11 — Repository tooling (local)
+## 2026-12-11 — Repository tooling
 
 | Check | Result | Notes |
 |---|---|---|
-| `python scripts/validate-front-matter.py jekyll/_posts vault/WMP` | see [[Daily/2026-12-11]] | Jekyll posts and vault notes |
-| YAML parse of `.github/**/*.yml` | see [[Daily/2026-12-11]] | Syntax only; GitHub semantics are proven by the first CI run |
+| `python scripts/validate-front-matter.py jekyll/_posts vault/WMP` | PASS | 9 files, 0 failures |
+| YAML/JSON parse of `.github/**` and vault settings | PASS | Syntax only |
+| CI run `48855451205` | **FAILED** | `android-actions/setup-android@v3` tried to install a `"tools"` package the SDK repo no longer publishes; no compilation happened |
+| CI run `48855707951` after the fix | **PASS** | All three jobs green in 6m12s |
+
+CI job results for the green run: *Verify Gradle wrapper* 7s, *Validate documentation* 8s, *Build, test and lint* 6m12s (`assembleDebug`, `test`, `lintDebug`, APK and lint report uploaded as artifacts).
+
+Annotations still present (non-blocking): several actions emit Node.js 20 deprecation notice although they run on Node 24; `actions/setup-java@v4` was deprecated during the run and has been bumped to `v5`.
 
 ## CI pipeline
 
@@ -48,7 +54,7 @@ APK inspection (`aapt2 dump badging`): package `io.github.chicagoist.wmp.debug`,
 4. Front-matter validation for `jekyll/_posts` and `vault/WMP`.
 5. Guard that `local.properties`, `.android-sdk/` and keystores are not tracked.
 
-The first remote run is the real proof of the pipeline; local YAML parsing is not.
+The first remote runs are the real proof of the pipeline; local YAML parsing is not. Two runs were needed: the first exposed the SDK setup bug, the second passed.
 
 ## Not verified
 

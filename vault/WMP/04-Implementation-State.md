@@ -32,8 +32,10 @@ Updated: 2026-12-11
 
 ## Git
 
-- Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private).
-- Phase 0 commits: `6d1653d`, `e5738c8`, `243f7b7`.
+- Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private), remote `origin`.
+- History was rebuilt before the first push so the initial record carries only project information; the repository was never public, so no published history changed.
+- Initial published commits: `c3bef4c` (docs and rules), `a08f87e` (build baseline), `2b7175a` (governance, license, CI), `12101f6` (vault).
+- Follow-up: `4b22276` (CI SDK setup fix).
 
 ## Blocked
 
