@@ -2,7 +2,7 @@
 type: wmp-index
 project: WMP
 status: active
-updated: 2026-12-11
+updated: 2026-12-12
 tags:
   - wmp
   - index
@@ -12,7 +12,7 @@ tags:
 
 Canonical Obsidian vault: `vault/` in the repository. Remote: `github.com/chicagoist/wmp-reifen-workshop-pilot` (private).
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## Notes
 
@@ -23,6 +23,7 @@ Last updated: 2026-12-11
 - [[05-Testing-and-Builds]]
 - [[06-Backlog-and-Open-Questions]]
 - [[Daily/2026-12-11]]
+- [[Daily/2026-12-12]]
 
 ## Status at a glance
 

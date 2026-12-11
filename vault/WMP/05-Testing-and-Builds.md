@@ -2,7 +2,7 @@
 type: wmp-testing
 project: WMP
 status: phase-0-verified
-updated: 2026-12-11
+updated: 2026-12-12
 tags:
   - wmp
   - testing
@@ -100,6 +100,23 @@ Obsidian 1.15.1 (Electron 37.6, Chromium 138) was run against the canonical `vau
 | Pandoc | `/usr/bin/pandoc` exists; export commands registered, no export was run |
 
 Not verified: an actual Remotely Save sync (no remote configured), any Copilot request (no key), Pandoc output quality, Mehrmaid visual rendering, and anything on a mobile device.
+
+## 2026-12-12 — repository hardening
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew --no-daemon lintDebug assembleDebug` (first run) | **PASS** | `BUILD SUCCESSFUL in 13m 22s`, 46 tasks |
+| `./gradlew --no-daemon :app:mergeDebugResources --rerun-tasks` | **PASS** | Required after `mipmap-anydpi-v26` → `mipmap-anydpi`; the incremental merge kept the old folder and `processDebugResources` failed with `AAPT: error: resource mipmap/ic_launcher not found` |
+| `./gradlew --no-daemon lintDebug assembleDebug` (final) | **PASS** | `BUILD SUCCESSFUL in 2m 7s`; lint **0 errors, 2 warnings** |
+| `aapt2 dump badging app-debug.apk` | **PASS** | `application-label:'WMP Reifen Pilot'`, `application-icon-160/240/320: res/mipmap-anydpi/ic_launcher.xml` |
+| CI run `48900266256` on PR #8 | **PASS** | wrapper validation, build/test/lint, documentation; GitGuardian SUCCESS |
+| Artifacts of run `48900266256` | **Uploaded** | `wmp-debug-apk` 12,541,083 bytes, `wmp-lint-report` 24,462 bytes |
+
+Lint warnings went 5 → 4 → 2. Fixed: `MissingApplicationIcon`, `RedundantLabel`, `MonochromeLauncherIcon`, `ObsoleteSdkInt`. Remaining and deliberately left: `AndroidGradlePluginVersion` (Gradle 9.9.4 available) and `DataExtractionRules` (deprecated `android:allowBackup`, which needs a product decision).
+
+`actions/upload-artifact` 4 → 7 is now on `main` and was exercised by the runner (`SHA:cf430e0…`). The Node.js 20 notice no longer comes from the artifact steps; it remains only for `gradle/actions/wrapper-validation@v4`.
+
+Not verified: the icon has not been seen on a launcher — no device or emulator is available, so visual quality and monochrome tinting are unchecked.
 
 ## Not verified
 

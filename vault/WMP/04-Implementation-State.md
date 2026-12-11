@@ -3,7 +3,7 @@ type: wmp-implementation-state
 project: WMP
 phase: 0
 status: complete
-updated: 2026-12-11
+updated: 2026-12-12
 tags:
   - wmp
   - implementation-state
@@ -11,7 +11,7 @@ tags:
 
 # WMP — Implementation State
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 
 ## Done (Phase 0)
 
@@ -25,12 +25,15 @@ Updated: 2026-12-11
 - Demonstration release `v0.1.0` published by the tag-driven workflow: GitHub Release with `wmp-reifen-workshop-pilot-v0.1.0-debug.apk` (13,032,783 bytes), `versionName 0.1.0-phase0-debug`, `versionCode 1`, signed with the standard Android Debug certificate.
 - Canonical Obsidian vault at `vault/` with the reference vault's settings and community plugin set; memory notes migrated from the former `project-memory/` mirror.
 - The vault was opened in Obsidian 1.15.1: daily notes, templates and all eight community plugins load and behave as configured; credential-dependent features stay unconfigured.
+- Adaptive launcher icon (vector tyre/hub/spokes, dark background, monochrome layer) and one launcher label `WMP Reifen Pilot`; the redundant activity label is gone. Lint: 0 errors, 2 reviewed warnings.
+- `actions/upload-artifact` 4 → 7 on `main`, exercised successfully by CI run `48900266256`.
+- `docs/PHASE_1_AUTHORIZATION.md`: the owner checklist that must be completed before Phase 1 can start. It authorizes nothing by itself.
 
 ## Not started
 
 - Customer, Vehicle, Inspection, Inventory, Warehouse, Collection, Disposal.
 - Room, Hilt, WorkManager, Retrofit, navigation, theming, localisation, test framework.
-- Release signing, application icon, emulator/device verification.
+- Release signing, emulator/device verification, visual icon check.
 
 ## Git
 
@@ -39,7 +42,8 @@ Updated: 2026-12-11
 - Initial published commits: `c3bef4c` (docs and rules), `a08f87e` (build baseline), `2b7175a` (governance, license, CI), `12101f6` (vault).
 - Release tag `v0.1.0` points at `1509467` (annotated tag, pushed to `origin`).
 - Follow-up: `4b22276` (CI SDK setup fix), `cce6901` (setup-java v5), `3611850` (memory), `4f2ec13` (daily report), `d82da96` (memory correction).
-- Dependabot triage: PR #1–#4, #6, #7 merged; PR #5 (`upload-artifact` 4→7) closed because its branch predated the SDK fix; `upload-artifact` stays at v4.
+- Dependabot triage: PR #1–#4, #6, #7 merged; PR #5 (`upload-artifact` 4→7) closed because its branch predated the SDK fix.
+- 2026-12-12: `d1e3638` (upload-artifact 4→7 re-applied on current `main`), `ae1e4d9` (launcher icon, single label, Phase 1 checklist, docs). PR #8 merged as `873ef14`; the branch was deleted.
 
 ## Blocked
 
