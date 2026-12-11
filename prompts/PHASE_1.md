@@ -10,7 +10,7 @@ Implement the smallest coherent local-first foundation for Customer and optional
 
 - Re-read `PROJECT_RULES.md`, the current vault state in `vault/WMP/`, and the Phase 0 report.
 - Verify the Phase 0 build state and Git history.
-- Confirm explicit authorization for Phase 1.
+- Confirm explicit authorization for Phase 1 by completing [`../docs/PHASE_1_AUTHORIZATION.md`](../docs/PHASE_1_AUTHORIZATION.md).
 - Propose a short implementation plan and the exact files expected to change.
 - Do not proceed if scope or repository state is ambiguous.
 

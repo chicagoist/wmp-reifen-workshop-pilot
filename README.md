@@ -43,7 +43,7 @@ The pilot is **local-first**: no backend, no cloud dependency, no localhost HTTP
 | Build baseline (Gradle, AGP, Compose) | Verified | [`docs/BUILD_BASELINE.md`](docs/BUILD_BASELINE.md) |
 | `assembleDebug` | Verified | Debug APK produced, CI artifact |
 | `test` | Wired, no tests yet | `testDebugUnitTest` is `NO-SOURCE` |
-| `lintDebug` | Verified | 0 errors, 5 known warnings |
+| `lintDebug` | Verified | 0 errors, 2 reviewed warnings (Gradle version notice, deprecated `allowBackup`) |
 | Device / emulator run | Not verified | No installation performed |
 | Business features | Not started | Gated by Phase 1 authorization |
 | CI (build, test, lint, docs) | Configured | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
@@ -153,6 +153,7 @@ Details: [`vault/README.md`](vault/README.md) and [`obsidian/OBSIDIAN_PROJECT_ME
 | [`docs/BUILD_BASELINE.md`](docs/BUILD_BASELINE.md) | Phase 0 environment, versions, failures and gate status |
 | [`prompts/PHASE_0.md`](prompts/PHASE_0.md) | Executed phase gate |
 | [`prompts/PHASE_1.md`](prompts/PHASE_1.md) | Next phase gate — locked |
+| [`docs/PHASE_1_AUTHORIZATION.md`](docs/PHASE_1_AUTHORIZATION.md) | Checklist the owner signs to authorize the first Phase 1 slice |
 
 ## Contributing
 

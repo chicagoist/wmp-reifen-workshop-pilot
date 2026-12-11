@@ -181,3 +181,11 @@ The published asset was downloaded and checked independently of the workflow log
 | Signature | V2, `CN=Android Debug` |
 
 Limitation: the APK is debug-signed because no keystore or signing secret exists, and it was not installed on a device or emulator.
+
+## 11. Addendum — 2026-12-12, repository hardening
+
+- `actions/upload-artifact` was bumped 4 → 7 in `ci.yml` after the October 2026 release of the action; this replaces the update that had been closed as PR #5 because its branch predated the SDK setup fix.
+- The application gained an adaptive launcher icon and keeps the launcher label defined once, on `<application>`; `MissingApplicationIcon` and `RedundantLabel` are therefore gone.
+- `docs/PHASE_1_AUTHORIZATION.md` records the decisions the owner must take before Phase 1 can start. It is a checklist, not an authorization.
+
+The lint warnings that remain are unrelated to these changes: a newer Gradle/Kotlin version notice and the deprecated `android:allowBackup` attribute, each requiring a separate decision.

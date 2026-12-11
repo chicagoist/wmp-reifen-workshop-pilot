@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Repository governance: `README`, MIT `LICENSE`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, issue forms, pull request template, `CODEOWNERS` and Dependabot configuration.
 - CI workflow (Gradle wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation validation, artifact upload) and tag-driven demonstration release workflow.
 - Canonical Obsidian vault at `vault/` with versioned settings, templates and the WMP project memory migrated from the former `project-memory/` mirror.
+- Adaptive launcher icon (vector tyre, hub and spokes on a dark background, plus a monochrome layer) and the stable launcher label `WMP Reifen Pilot`.
+- `docs/PHASE_1_AUTHORIZATION.md`: the checklist the owner completes to authorize the first Phase 1 slice explicitly.
+
+### Changed
+
+- `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
+- Removed the redundant launcher activity label in favour of the application label.
 
 ## [0.1.0] — 2026-12-11
 
