@@ -20,7 +20,7 @@ Updated: 2026-12-11
 - One `MainActivity` showing a static Phase 0 placeholder; no permissions, `allowBackup="false"`.
 - `.gitignore` covers build output, `local.properties`, `.android-sdk/`, keystores; CI rejects those files if they become tracked.
 - `docs/BUILD_BASELINE.md` records environment, versions, failures, and gate status.
-- Repository governance: README, LICENSE (Apache-2.0), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, issue forms, pull request template, CODEOWNERS, Dependabot, `.editorconfig`.
+- Repository governance: README, LICENSE (MIT), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, issue forms, pull request template, CODEOWNERS, Dependabot, `.editorconfig`.
 - CI: wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation front-matter validation, artifact upload. Release workflow produces a debug-signed demonstration APK for `v*.*.*` tags.
 - Canonical Obsidian vault at `vault/` with the reference vault's settings and community plugin set; memory notes migrated from the former `project-memory/` mirror.
 
@@ -35,7 +35,7 @@ Updated: 2026-12-11
 - Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private), remote `origin`.
 - History was rebuilt before the first push so the initial record carries only project information; the repository was never public, so no published history changed.
 - Initial published commits: `c3bef4c` (docs and rules), `a08f87e` (build baseline), `2b7175a` (governance, license, CI), `12101f6` (vault).
-- Follow-up: `4b22276` (CI SDK setup fix).
+- Follow-up: `4b22276` (CI SDK setup fix), `cce6901` (setup-java v5), `3611850` (memory), `4f2ec13` (daily report).
 
 ## Blocked
 
