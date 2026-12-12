@@ -95,6 +95,21 @@ First authorized task:   Customer and optional Vehicle domain model, repository 
 
 Anything the owner has not confirmed is reversible in the next increment: the namespace is the only item that becomes expensive once a migration exists, and no migration exists yet.
 
-## 7. How to authorize
+## 7. Second increment authorization (2026-12-12)
+
+The owner authorized one further Phase 1 increment in the same session, choosing between a minimal screen and a use case. The screen was taken because a use case over the current repository would only forward calls that already carry the rule.
+
+```text
+Increment authorized:    yes
+Scope:                   minimal customer screen over the existing Customer repository
+Authorized by:           Valerii Dubkoff (owner), session instruction
+Date:                    2026-12-12
+Included:                CustomersViewModel and CustomersScreen, manual AppContainer wiring,
+                         MainActivity hosting the screen, JVM tests for the view model
+Excluded:                Vehicle UI, editing, archiving, search, navigation, theming,
+                         localisation, Hilt, instrumented tests, any invented customer field
+```
+
+## 8. How to authorize
 
 Reply with the completed block from §6 and one sentence describing the first increment, for example: *"Option A, Customer only, no UI in the first increment, JUnit 5, schema exported to `app/schemas`."* The next session then proposes the exact file list, implements that single increment, runs the checks, updates the vault and stops at the Phase 1 gate.

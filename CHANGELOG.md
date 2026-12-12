@@ -17,13 +17,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Phase 1, first increment: `Customer` and `Vehicle` domain models with typed UUID identifiers and UTC timestamps, explicit validation and repository contracts.
 - Room persistence: `customers` and `vehicles` tables (schema version 1, schema exported to `app/schemas`), mapping, DAOs and Room-backed repositories. `vehicles.customerId` is nullable and uses `ON DELETE SET NULL`, so a vehicle outlives the customer association as historical provenance.
 - 23 JVM unit tests covering validation, normalization, entity/domain mapping and repository behaviour through a fake DAO.
+- Minimal customer screen: `CustomersViewModel` holding one `StateFlow` of UI state, a Compose list with a create field, the manual `AppContainer` composition root and `WmpApplication`, hosted by `MainActivity` in place of the Phase 0 placeholder.
+- 4 further JVM unit tests for the view model, bringing the suite to 27.
 
 ### Changed
 
 - `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
 - Removed the redundant launcher activity label in favour of the application label.
 - `gradle/actions/wrapper-validation` 4 → 6, so wrapper validation runs on `node24`; the Node.js 20 notice is gone from that step.
-- New build dependencies: Room 2.8.5, KSP 2.3.15 (annotation processing) and JUnit 4.13.2 (unit tests only).
+- New build dependencies: Room 2.8.5, KSP 2.3.15 (annotation processing), JUnit 4.13.2 and kotlinx-coroutines-test 1.9.0 (unit tests only), plus `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1 for the screen's view model.
 
 ## [0.1.0] — 2026-12-11
 

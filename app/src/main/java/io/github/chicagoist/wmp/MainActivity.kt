@@ -3,50 +3,28 @@ package io.github.chicagoist.wmp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import io.github.chicagoist.wmp.ui.customers.CustomersRoute
 
 /**
- * Phase 0 entry point. It intentionally contains no domain logic; it only proves
- * that the Compose application shell builds and starts.
+ * Single entry point of the pilot.
+ *
+ * The Phase 0 placeholder screen is gone: the application now shows the one
+ * screen Phase 1 authorized, the customer list with its create field.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as WmpApplication).container
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    PhaseZeroBaselineScreen()
+                    CustomersRoute(repository = container.customerRepository)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PhaseZeroBaselineScreen() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = "WMP Reifen Workshop Pilot",
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            text = "Phase 0 baseline. The application shell builds and runs. " +
-                "No customer, vehicle, inspection, or inventory features are implemented yet.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }

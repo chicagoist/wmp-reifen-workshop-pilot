@@ -220,3 +220,26 @@ Verification (local, `./gradlew --no-daemon testDebugUnitTest assembleDebug lint
 | APK | 13,334,987 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
 
 Not verified: no DAO test runs against a real SQLite database — the tests use a fake DAO and pure mapping, and an instrumented test would need an emulator this machine does not have. No screen reads or writes the new tables, because the increment ships no UI.
+
+## 14. Addendum — 2026-12-12, Phase 1 second increment: one customer screen
+
+The owner authorized a further increment and left the choice between a minimal screen and a use case. The screen was taken: a use case over the current repository would only forward calls that already carry the validation rule.
+
+Added:
+
+- Presentation: `ui/customers/CustomersViewModel` (one `StateFlow<CustomersUiState>`, `onNameChange`, `createCustomer`; the view model holds no domain rule, it renders the repository's verdict) and `ui/customers/CustomersScreen` with `CustomersRoute`.
+- Composition: `WmpApplication` with a lazily built `AppContainer` (database and `customerRepository`), declared in the manifest; `MainActivity` hosts `CustomersRoute` instead of the Phase 0 placeholder.
+- Tooling: `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1 and `kotlinx-coroutines-test` 1.9.0 (tests only).
+
+Verification (local, `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug`):
+
+| Check | Result |
+|---|---|
+| Build | **BUILD SUCCESSFUL in 3m 2s**, 54 tasks (8 executed, 46 up-to-date) |
+| Unit tests | **27 tests, 0 failures**; `CustomersViewModelTest` adds 4 |
+| Lint | **0 errors, 2 warnings**: newer Gradle 9.9.4, and `kotlinx-coroutines-test` 1.9.0 while 1.11.0 exists |
+| APK | 13,368,037 bytes; packaged manifest declares `application android:name="io.github.chicagoist.wmp.WmpApplication"` |
+
+`kotlinx-coroutines-test` is pinned to 1.9.0 on purpose: that is the `kotlinx-coroutines-core` version the existing dependencies already resolve to, and a test artifact newer than the core would be a mismatch rather than an upgrade. The warning is the price of the pin, not an oversight.
+
+Not verified: the screen has not been seen on a device or emulator — no device is attached and no emulator image is installed — so layout, keyboard behaviour and the empty state are build-verified only. The view model is tested on the JVM with `StandardTestDispatcher` and an in-memory repository, not against Room.
