@@ -57,7 +57,8 @@ Updated: 2026-12-12
 - Dependabot triage: PR #1–#4, #6, #7 merged; PR #5 (`upload-artifact` 4→7) closed because its branch predated the SDK fix.
 - 2026-12-12: `d1e3638` (upload-artifact 4→7 re-applied on current `main`), `ae1e4d9` (launcher icon, single label, Phase 1 checklist, docs). PR #8 merged as `873ef14`; the branch was deleted.
 - 2026-12-12: `26838ae` (explicit backup rules; `gradle/actions/wrapper-validation` 4 → 6) pushed directly to `main`; `71d0ecd` (memory and daily report) and `f0d098b` (session close).
-- 2026-12-12: the three diary posts were published to the separate site repository `chicagoist/chicagoist.github.io` (`gh-pages`, site source in `docs/`), commit `94c2851`.
+- 2026-12-12: the three diary posts were published to the separate site repository `chicagoist/chicagoist.github.io` (`gh-pages`, site source in `docs/`), commit `94c2851`; a fourth article for this increment followed as `e17c272`, corrected to `60c5787` after a future-dated post was skipped by Jekyll.
+- 2026-12-12: `8a94040` — Phase 1 first increment (Customer + Vehicle domain, repository contracts, Room schema v1, 23 tests). Pushed to `origin/main`; CI run `48974370216` green.
 
 ## Blocked
 

@@ -137,6 +137,7 @@ Not verified: the icon has not been seen on a launcher — no device or emulator
 | `lintDebug` | **PASS** | **0 errors, 1 warning** (`AndroidGradlePluginVersion`) |
 | `app/schemas/.../WmpDatabase/1.json` | **Generated** | version 1; tables `customers`, `vehicles`; `customerId` nullable with `ON DELETE SET NULL`; index `index_vehicles_customerId` |
 | `aapt2 dump badging app-debug.apk` | **PASS** | 13,334,987 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
+| CI run `48974370216` on `main` (`8a94040`) | **PASS** | *Verify Gradle wrapper*, *Build, test and lint*, *Validate documentation* all green |
 
 Test classes: `CustomerValidatorTest` (5), `VehicleValidatorTest` (4), `MappingsTest` (5), `RoomCustomerRepositoryTest` (4), `RoomVehicleRepositoryTest` (5).
 
