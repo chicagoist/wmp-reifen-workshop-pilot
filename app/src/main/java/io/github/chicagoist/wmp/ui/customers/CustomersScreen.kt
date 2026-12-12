@@ -1,5 +1,6 @@
 package io.github.chicagoist.wmp.ui.customers
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,34 +9,38 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import java.time.Instant
 
 /**
  * Entry point of the customer screen.
  *
- * The repository is passed in from the application container rather than looked
- * up inside the composable, so a preview or a test can supply its own.
+ * The repositories are passed in from the application container rather than
+ * looked up inside the composable, so a preview or a test can supply its own.
  */
 @Composable
 fun CustomersRoute(
-    repository: CustomerRepository,
+    customerRepository: CustomerRepository,
+    vehicleRepository: VehicleRepository,
     now: () -> Instant = Instant::now,
 ) {
     val viewModel: CustomersViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { CustomersViewModel(repository, now) }
+            initializer { CustomersViewModel(customerRepository, vehicleRepository, now) }
         },
     )
     val state by viewModel.state.collectAsState()
@@ -43,7 +48,11 @@ fun CustomersRoute(
     CustomersScreen(
         state = state,
         onNameChange = viewModel::onNameChange,
-        onCreate = viewModel::createCustomer,
+        onCreateCustomer = viewModel::createCustomer,
+        onSelectCustomer = viewModel::selectCustomer,
+        onVehicleDescriptionChange = viewModel::onVehicleDescriptionChange,
+        onVehiclePlateChange = viewModel::onVehiclePlateChange,
+        onCreateVehicle = viewModel::createVehicle,
     )
 }
 
@@ -51,7 +60,11 @@ fun CustomersRoute(
 fun CustomersScreen(
     state: CustomersUiState,
     onNameChange: (String) -> Unit,
-    onCreate: () -> Unit,
+    onCreateCustomer: () -> Unit,
+    onSelectCustomer: (CustomerId) -> Unit,
+    onVehicleDescriptionChange: (String) -> Unit,
+    onVehiclePlateChange: (String) -> Unit,
+    onCreateVehicle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -79,31 +92,93 @@ fun CustomersScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Button(onClick = onCreate) {
+        Button(onClick = onCreateCustomer) {
             Text("Add customer")
         }
+
+        HorizontalDivider()
 
         if (state.customers.isEmpty()) {
             Text(
                 text = "No customers yet.",
                 style = MaterialTheme.typography.bodyMedium,
             )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(state.customers, key = { customer -> customer.id.value.toString() }) { customer ->
-                    Column {
+            return@Column
+        }
+
+        Text(
+            text = "Tap a customer to see its vehicles.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(state.customers, key = { customer -> customer.id.value.toString() }) { customer ->
+                val selected = customer.id == state.selectedCustomerId
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelectCustomer(customer.id) },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = customer.displayName,
+                        style = if (selected) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.bodyLarge
+                        },
+                    )
+                    customer.notes?.let { notes ->
                         Text(
-                            text = customer.displayName,
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = notes,
+                            style = MaterialTheme.typography.bodySmall,
                         )
-                        customer.notes?.let { notes ->
+                    }
+
+                    if (selected) {
+                        if (state.vehicles.isEmpty()) {
                             Text(
-                                text = notes,
+                                text = "No vehicles yet.",
                                 style = MaterialTheme.typography.bodySmall,
                             )
+                        } else {
+                            state.vehicles.forEach { vehicle ->
+                                Text(
+                                    text = vehicle.registrationPlate
+                                        ?.let { plate -> "${vehicle.description} · $plate" }
+                                        ?: vehicle.description,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = state.vehicleDescription,
+                            onValueChange = onVehicleDescriptionChange,
+                            label = { Text("Vehicle description") },
+                            singleLine = true,
+                            isError = state.vehicleDescriptionRequired,
+                            supportingText = if (state.vehicleDescriptionRequired) {
+                                { Text("A vehicle needs a description.") }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        OutlinedTextField(
+                            value = state.vehiclePlate,
+                            onValueChange = onVehiclePlateChange,
+                            label = { Text("Registration plate (optional)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
+                        Button(onClick = onCreateVehicle) {
+                            Text("Add vehicle")
                         }
                     }
                 }

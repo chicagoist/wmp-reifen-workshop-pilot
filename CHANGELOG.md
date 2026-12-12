@@ -18,7 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Room persistence: `customers` and `vehicles` tables (schema version 1, schema exported to `app/schemas`), mapping, DAOs and Room-backed repositories. `vehicles.customerId` is nullable and uses `ON DELETE SET NULL`, so a vehicle outlives the customer association as historical provenance.
 - 23 JVM unit tests covering validation, normalization, entity/domain mapping and repository behaviour through a fake DAO.
 - Minimal customer screen: `CustomersViewModel` holding one `StateFlow` of UI state, a Compose list with a create field, the manual `AppContainer` composition root and `WmpApplication`, hosted by `MainActivity` in place of the Phase 0 placeholder.
-- 4 further JVM unit tests for the view model, bringing the suite to 27.
+- Vehicle panel on the customer screen: selecting a customer shows its vehicles and a form that creates one with an optional registration plate. The customer link is always set from the selection, so the screen records provenance, never ownership.
+- 9 JVM unit tests for the view model (customers and vehicles), bringing the suite to 32.
+- `docs/PHASE_1_ACCEPTANCE.md`: the Phase 1 gate table (P1-01…P1-14) with evidence and limitations, ready for the owner's decision.
 
 ### Changed
 

@@ -105,9 +105,11 @@ Scope:                   minimal customer screen over the existing Customer repo
 Authorized by:           Valerii Dubkoff (owner), session instruction
 Date:                    2026-12-12
 Included:                CustomersViewModel and CustomersScreen, manual AppContainer wiring,
-                         MainActivity hosting the screen, JVM tests for the view model
-Excluded:                Vehicle UI, editing, archiving, search, navigation, theming,
-                         localisation, Hilt, instrumented tests, any invented customer field
+                         MainActivity hosting the screen, the optional vehicles of the
+                         selected customer (create, optional plate), JVM tests for the view model
+Excluded:                editing, archiving, search, navigation, theming, localisation,
+                         Hilt, instrumented tests, any invented customer or vehicle field
+Phase scope complete:    yes — gate report in PHASE_1_ACCEPTANCE.md, acceptance is the owner's decision
 ```
 
 ## 8. How to authorize

@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Context
 import io.github.chicagoist.wmp.data.local.WmpDatabase
 import io.github.chicagoist.wmp.data.repository.RoomCustomerRepository
+import io.github.chicagoist.wmp.data.repository.RoomVehicleRepository
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 
 /**
  * Composition root.
@@ -24,5 +26,9 @@ class AppContainer(context: Context) {
 
     val customerRepository: CustomerRepository by lazy {
         RoomCustomerRepository(database.customerDao())
+    }
+
+    val vehicleRepository: VehicleRepository by lazy {
+        RoomVehicleRepository(database.vehicleDao())
     }
 }

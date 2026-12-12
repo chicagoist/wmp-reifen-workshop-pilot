@@ -243,3 +243,19 @@ Verification (local, `./gradlew --no-daemon testDebugUnitTest assembleDebug lint
 `kotlinx-coroutines-test` is pinned to 1.9.0 on purpose: that is the `kotlinx-coroutines-core` version the existing dependencies already resolve to, and a test artifact newer than the core would be a mismatch rather than an upgrade. The warning is the price of the pin, not an oversight.
 
 Not verified: the screen has not been seen on a device or emulator — no device is attached and no emulator image is installed — so layout, keyboard behaviour and the empty state are build-verified only. The view model is tested on the JVM with `StandardTestDispatcher` and an in-memory repository, not against Room.
+
+## 15. Addendum — 2026-12-12, Phase 1 closed at the gate
+
+The optional vehicle half of the phase was added to the same screen: selecting a customer opens its vehicles and a form that creates one with an optional registration plate. The customer id always comes from the selection, so the screen records provenance rather than ownership, and a vehicle can still exist without a customer in the domain.
+
+Verification (local, `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug`):
+
+| Check | Result |
+|---|---|
+| Build | **BUILD SUCCESSFUL in 4m 31s**, 54 tasks (18 executed, 36 up-to-date) |
+| Unit tests | **32 tests, 0 failures**; `CustomersViewModelTest` now holds 9 |
+| Lint | **0 errors, 2 warnings** (newer Gradle; pinned `kotlinx-coroutines-test`) |
+| APK | 13,399,198 bytes |
+| Layer check | `grep -rl "androidx.room\|android\." app/src/main/java/io/github/chicagoist/wmp/domain` → no matches |
+
+The gate table with evidence for P1-01 … P1-14 is [`PHASE_1_ACCEPTANCE.md`](PHASE_1_ACCEPTANCE.md). Phase 1 acceptance itself is the owner's decision.

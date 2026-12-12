@@ -12,8 +12,9 @@ import io.github.chicagoist.wmp.ui.customers.CustomersRoute
 /**
  * Single entry point of the pilot.
  *
- * The Phase 0 placeholder screen is gone: the application now shows the one
- * screen Phase 1 authorized, the customer list with its create field.
+ * The Phase 0 placeholder screen is gone: the application shows the one screen
+ * Phase 1 authorized — the customer list with its create field, and the
+ * optional vehicles of the selected customer.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,7 +23,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    CustomersRoute(repository = container.customerRepository)
+                    CustomersRoute(
+                        customerRepository = container.customerRepository,
+                        vehicleRepository = container.vehicleRepository,
+                    )
                 }
             }
         }
