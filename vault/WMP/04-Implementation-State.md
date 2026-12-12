@@ -59,6 +59,8 @@ Updated: 2026-12-12
 - 2026-12-12: `26838ae` (explicit backup rules; `gradle/actions/wrapper-validation` 4 → 6) pushed directly to `main`; `71d0ecd` (memory and daily report) and `f0d098b` (session close).
 - 2026-12-12: the three diary posts were published to the separate site repository `chicagoist/chicagoist.github.io` (`gh-pages`, site source in `docs/`), commit `94c2851`; a fourth article for this increment followed as `e17c272`, corrected to `60c5787` after a future-dated post was skipped by Jekyll.
 - 2026-12-12: `8a94040` — Phase 1 first increment (Customer + Vehicle domain, repository contracts, Room schema v1, 23 tests). Pushed to `origin/main`; CI run `48974370216` green.
+- 2026-12-12: `c1007e8` — memory records the repository becoming public, the local Jekyll build, the 61-link audit and the `TZ=UTC` caveat. Pushed to `origin/main`; CI run `48984142564` green (wrapper validation, build/test/lint, documentation).
+- Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
 
