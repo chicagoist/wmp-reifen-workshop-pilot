@@ -174,10 +174,12 @@ Not verified: no GitHub Pages build was triggered by this increment, and links w
 | Site build in `jekyll/jekyll:3` with `TZ=UTC` | **PASS** | `jekyll build` done in 2.2 s; the four page paths are unchanged |
 | Rendered pages | **PASS** | Russian `<title>` on all four; 9, 17, 8 and 18 `github.com` links per page; no English section headings left |
 | Site commit `8d89e43` pushed to `gh-pages` | **PASS** | `60d5b0c..8d89e43` |
+| CI run `48986566302` on `6475b83` | **PASS** | All four jobs green, including the new *Check article links*: **52 links, 0 errors** in ~4 s |
+| Live pages after the Pages build | **PASS** | All four URLs 200 with Russian titles; the article now says the vault is readable
 
 CI addition: `.github/workflows/ci.yml` gained a `Check article links` job — `lycheeverse/lychee-action@v2.9.0` over `jekyll/_posts` with `.lychee.toml` (3 retries, 30 s timeout, `mailto:` excluded) and the workflow's `GITHUB_TOKEN`, so GitHub paths are resolved through the API rather than scraped from HTML.
 
-Not verified: the link job has not yet run on GitHub's runners (the local lychee run is equivalent input but not the same environment), and the published pages were not inspected in a browser after the Russian rewrite — the evidence is the built HTML and the live HTTP status.
+Not verified: the published pages were not inspected in a browser after the Russian rewrite — the evidence is the built HTML and the live HTTP status. The link job checks the staged posts, not the built site, so a broken theme link would not be caught by it.
 
 ## Not verified
 
