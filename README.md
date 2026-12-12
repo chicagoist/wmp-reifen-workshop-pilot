@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/chicagoist/wmp-reifen-workshop-pilot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chicagoist/wmp-reifen-workshop-pilot/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7F52FF.svg)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF.svg)](https://kotlinlang.org)
 [![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84.svg)](https://developer.android.com)
-[![Phase](https://img.shields.io/badge/phase-0%20%C2%B7%20build%20baseline-lightgrey.svg)](docs/BUILD_BASELINE.md)
+[![Phase](https://img.shields.io/badge/phase-1%20%C2%B7%20customer%20%2B%20vehicle-lightgrey.svg)](docs/PHASE_1_AUTHORIZATION.md)
 
 **WMP Reifen Workshop Pilot** is the first demonstrator of the Workshop Management Platform: a universal, configurable framework for automotive workshops and vehicle-service organizations. The pilot focuses on Reifenkontrolle, tire and wheel inventory, warehouse receipt, storage, transfer, collection and disposal, and customer-owned inventory.
 
-> **Status: Phase 0 — build baseline only.**
-> The project builds, lints and is wired into CI. It contains **no business features**: no Customer, Vehicle, Inspection, Inventory or Warehouse domain code exists yet.
-> Phase 1 (Customer + optional Vehicle foundation) is specified in [`prompts/PHASE_1.md`](prompts/PHASE_1.md) and remains **locked** until the project owner explicitly authorizes it.
+> **Status: Phase 1 — Customer + optional Vehicle foundation (first increment).**
+> The project builds, lints, runs 23 unit tests and is wired into CI. **Customer** and **Vehicle** now exist as domain models with repository contracts and Room persistence. There is **no UI for them yet**, and no Inspection, Inventory or Warehouse code exists.
+> Phase 1 was authorized on 2026-12-12 by the project owner; the record is in [`docs/PHASE_1_AUTHORIZATION.md`](docs/PHASE_1_AUTHORIZATION.md). Every further Phase 1 increment needs its own approval.
 
 ## Contents
 
@@ -42,10 +42,10 @@ The pilot is **local-first**: no backend, no cloud dependency, no localhost HTTP
 |---|---|---|
 | Build baseline (Gradle, AGP, Compose) | Verified | [`docs/BUILD_BASELINE.md`](docs/BUILD_BASELINE.md) |
 | `assembleDebug` | Verified | Debug APK produced, CI artifact |
-| `test` | Wired, no tests yet | `testDebugUnitTest` is `NO-SOURCE` |
+| `test` | Verified | 23 unit tests, 0 failures (`testDebugUnitTest`) |
 | `lintDebug` | Verified | 0 errors, 1 reviewed warning (newer Gradle version available) |
 | Device / emulator run | Not verified | No installation performed |
-| Business features | Not started | Gated by Phase 1 authorization |
+| Business features | Customer + Vehicle domain only | No UI yet; scope in `docs/PHASE_1_AUTHORIZATION.md` |
 | CI (build, test, lint, docs) | Configured | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Release automation | Configured for debug demo builds | [`.github/workflows/release.yml`](.github/workflows/release.yml) |
 | Release signing | Not configured | No keystore exists in the repository |
@@ -69,21 +69,24 @@ Full rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DOMAIN_MODEL.
 
 | Layer | Choice | Version |
 |---|---|---|
-| Language | Kotlin (built into AGP 9) | 2.4.20 |
-| Build | Gradle wrapper | 9.6.0 |
+| Language | Kotlin (built into AGP 9) | 2.5.0 |
+| Build | Gradle wrapper | 9.9.3 |
 | Android Gradle Plugin | `com.android.application` | 9.5.3 |
 | UI | Jetpack Compose + Material 3 | Compose BOM 2026.12.00 |
 | SDK levels | `minSdk 26`, `targetSdk 37`, `compileSdk 37.2` | — |
 | Java source/target | JVM 17 toolchain | 17 |
+| Persistence | Room + SQLite | Room 2.8.5, schema v1 exported to `app/schemas` |
+| Annotation processing | KSP | 2.3.15 |
+| Unit tests | JUnit 4 | 4.13.2 |
 
-Planned but **not yet added** — each requires a justification in the phase where it is introduced: Room + SQLite, Hilt, Kotlin Serialization, WorkManager, Retrofit/OkHttp, Navigation, theming, localization, test frameworks.
+Planned but **not yet added** — each requires a justification in the phase where it is introduced: Hilt, Kotlin Serialization, WorkManager, Retrofit/OkHttp, Navigation, theming, localization, UI test frameworks.
 
 ## Repository layout
 
 ```text
 .
 ├── .github/                 # CI/CD, issue and PR templates, Dependabot, CODEOWNERS
-├── app/                     # Single Android application module (Phase 0 placeholder)
+├── app/                     # Single Android module: domain, data, presentation packages
 ├── docs/                    # Architecture, domain, workflow specs, build baseline
 ├── gradle/                  # Version catalog and Gradle wrapper
 ├── jekyll/_posts/           # Staged daily engineering reports for chicagoist.github.io
@@ -152,7 +155,7 @@ Details: [`vault/README.md`](vault/README.md) and [`obsidian/OBSIDIAN_PROJECT_ME
 | [`docs/DELIVERY_CONTRACT.md`](docs/DELIVERY_CONTRACT.md) | Delivery contract and honest status vocabulary |
 | [`docs/BUILD_BASELINE.md`](docs/BUILD_BASELINE.md) | Phase 0 environment, versions, failures and gate status |
 | [`prompts/PHASE_0.md`](prompts/PHASE_0.md) | Executed phase gate |
-| [`prompts/PHASE_1.md`](prompts/PHASE_1.md) | Next phase gate — locked |
+| [`prompts/PHASE_1.md`](prompts/PHASE_1.md) | Current phase gate — authorized 2026-12-12 |
 | [`docs/PHASE_1_AUTHORIZATION.md`](docs/PHASE_1_AUTHORIZATION.md) | Checklist the owner signs to authorize the first Phase 1 slice |
 
 ## Contributing

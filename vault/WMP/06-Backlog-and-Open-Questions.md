@@ -20,18 +20,21 @@ tags:
 6. **Backup configuration** — resolved 2026-12-12: `res/xml/backup_rules.xml` and `res/xml/data_extraction_rules.xml` exclude every storage domain, so `DataExtractionRules` no longer warns; the decision is recorded in `docs/BUILD_BASELINE.md` §12.
 7. **`gradle/actions/wrapper-validation` runtime** — resolved 2026-12-12: bumped 4 → 6 (`node24`).
 
+8. **Phase 1 first increment** — resolved 2026-12-12: Customer + optional Vehicle domain, repository contracts, Room schema v1 with exported schema, and 23 unit tests; committed after the owner authorized Phase 1 in session.
+
 ## Open questions
 
-1. **Namespace.** Confirm `io.github.chicagoist.wmp`, or select the final application ID before the first published artifact.
-2. **Phase 1 slice.** Which first vertical slice: Customer CRUD only, or Customer + optional Vehicle linking?
-3. **minSdk 26.** Confirm the device floor for the pilot workshops.
-4. **Test framework choice.** JUnit 4 vs JUnit 5 — decide when Phase 1 writes the first domain tests.
+1. **Namespace.** Confirm `io.github.chicagoist.wmp`. Recorded as an agent default: no migration exists yet, so a change is still cheap.
+2. **minSdk 26.** Confirm the device floor for the pilot workshops. Recorded as an agent default.
+3. **Test framework.** JUnit 4.13.2 is in use because the first tests needed a decision; confirm it, or migrate to JUnit 5 while the suite is 23 tests.
+4. **Room schema location.** `app/schemas` is committed as an agent default; confirm it stays in version control.
 5. **Release signing.** Where the keystore lives and which CI secrets hold it; not needed for the demonstration build.
 6. **Vault sync.** Which sync mechanism (Remotely Save remote, `git`, or other) is authorized per machine.
+7. **Room DAO verification.** An instrumented test would need an emulator; decide whether CI should run one.
 
 ## Backlog (not authorized)
 
-- Phase 1: Customer + optional Vehicle domain, repository contracts, Room persistence, explicit migrations, validation tests.
+- Phase 1 next increment: a minimal UI or use case over the existing repositories, and/or the first instrumented Room test.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
 - Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device, `gradle/actions/setup-gradle` v4 → v6 (still `node20`). The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.
 

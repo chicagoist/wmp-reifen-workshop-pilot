@@ -128,9 +128,26 @@ Lint warnings went 5 → 4 → 2 → 1. Fixed: `MissingApplicationIcon`, `Redund
 
 Not verified: the icon has not been seen on a launcher — no device or emulator is available, so visual quality and monochrome tinting are unchecked.
 
+## 2026-12-12 — Phase 1, first increment
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` | **PASS** | `BUILD SUCCESSFUL in 5m 52s`, 54 tasks (29 executed) |
+| `testDebugUnitTest` | **PASS** | 23 tests, 0 failures, 0 errors, 0 skipped |
+| `lintDebug` | **PASS** | **0 errors, 1 warning** (`AndroidGradlePluginVersion`) |
+| `app/schemas/.../WmpDatabase/1.json` | **Generated** | version 1; tables `customers`, `vehicles`; `customerId` nullable with `ON DELETE SET NULL`; index `index_vehicles_customerId` |
+| `aapt2 dump badging app-debug.apk` | **PASS** | 13,334,987 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
+
+Test classes: `CustomerValidatorTest` (5), `VehicleValidatorTest` (4), `MappingsTest` (5), `RoomCustomerRepositoryTest` (4), `RoomVehicleRepositoryTest` (5).
+
+The tests run on the JVM: mapping is pure, and the repositories are exercised through fake DAO implementations of the Room DAO interfaces. KSP generates the Room implementation, so the schema export also proves the entities and DAOs compile.
+
+Not covered: no test opens a real SQLite database, so SQL generation, the foreign key behaviour and DAO queries are verified only by generated code and schema JSON. An instrumented test needs an emulator, which is not installed.
+
 ## Not verified
 
 - No device or emulator execution of the APK.
-- No automated unit tests exist yet (`NO-SOURCE`).
+- No test runs against real SQLite (no Room instrumented test); repository behaviour is covered through fake DAOs.
+- No UI renders the new domain models — the increment ships no screen.
 - No release-signed artifact; release workflow publishes debug-signed demonstration builds only.
 - No performance or startup measurement.

@@ -198,3 +198,25 @@ The deprecated `android:allowBackup` warning was resolved by implementing the po
 - Rationale: WMP is local-first, so workshop, customer and inventory data must not leave the device through system backup or device-to-device transfer. A future export feature will be explicit product functionality, not OS backup.
 - Verified: `lintDebug` and `assembleDebug` pass; lint is **0 errors, 1 warning** (only the newer-Gradle notice). `aapt2 dump xmltree` shows `allowBackup=false`, `fullBackupContent=@xml/backup_rules` and `dataExtractionRules=@xml/data_extraction_rules` in the packaged manifest, and both XML resources are in the APK.
 - `gradle/actions/wrapper-validation` 4 → 6 in `ci.yml` (the v6 major runs on `node24` with unchanged inputs). `gradle/actions/setup-gradle` remains at v4 (`node20`); moving it to v6 is a separate change.
+
+## 13. Addendum — 2026-12-12, Phase 1 opened
+
+The owner authorized Phase 1 in session and the record was written into [`PHASE_1_AUTHORIZATION.md`](PHASE_1_AUTHORIZATION.md) §6: slice B (Customer + optional Vehicle), no UI in the first increment, JUnit 4, schema exported to `app/schemas`. The namespace, `minSdk 26` and the schema-export location were not specified by the owner and are recorded there as agent defaults, not as owner decisions.
+
+Added in this increment:
+
+- Domain: `Customer`, `Vehicle`, typed `UUID` value classes, `CustomerValidator`/`VehicleValidator`, and the `CustomerRepository`/`VehicleRepository` contracts.
+- Data: `CustomerEntity`/`VehicleEntity`, DAOs, `WmpDatabase` (schema version 1, `exportSchema = true`, no destructive fallback), mapping and Room-backed repositories.
+- Tooling: Room 2.8.5 via KSP 2.3.15 (KSP is decoupled from the Kotlin version; KSP 2.3.15 accepts AGP 9 built-in Kotlin). JUnit 4.13.2 for JVM unit tests.
+
+Verification (local, `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug`):
+
+| Check | Result |
+|---|---|
+| Build | **BUILD SUCCESSFUL in 5m 52s**, 54 tasks |
+| Unit tests | 23 tests, **0 failures, 0 errors, 0 skipped** |
+| Lint | **0 errors, 1 warning** (`AndroidGradlePluginVersion`, Gradle 9.9.4) |
+| Schema export | `app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json`, tables `customers` and `vehicles`, nullable `customerId` with `ON DELETE SET NULL` and an index on it |
+| APK | 13,334,987 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
+
+Not verified: no DAO test runs against a real SQLite database — the tests use a fake DAO and pure mapping, and an instrumented test would need an emulator this machine does not have. No screen reads or writes the new tables, because the increment ships no UI.

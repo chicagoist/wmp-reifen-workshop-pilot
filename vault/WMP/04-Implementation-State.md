@@ -1,8 +1,8 @@
 ---
 type: wmp-implementation-state
 project: WMP
-phase: 0
-status: complete
+phase: 1
+status: in-progress
 updated: 2026-12-12
 tags:
   - wmp
@@ -28,12 +28,23 @@ Updated: 2026-12-12
 - Adaptive launcher icon (vector tyre/hub/spokes, dark background, monochrome layer) and one launcher label `WMP Reifen Pilot`; the redundant activity label is gone.
 - Backup policy implemented explicitly for both API ranges, so the deprecated `android:allowBackup` lint warning is resolved rather than suppressed. Lint: 0 errors, 1 reviewed warning (newer Gradle available).
 - `actions/upload-artifact` 4 → 7 on `main`, exercised successfully by CI run `48900266256`.
-- `docs/PHASE_1_AUTHORIZATION.md`: the owner checklist that must be completed before Phase 1 can start. It authorizes nothing by itself.
+- `docs/PHASE_1_AUTHORIZATION.md`: the owner checklist. On 2026-12-12 the owner authorized Phase 1 in session and the record was filled in (§6): slice B, no UI, JUnit 4, schema export. Namespace, `minSdk 26` and the schema location are marked in the document as agent defaults pending owner confirmation.
+
+## Done (Phase 1, first increment — 2026-12-12)
+
+- Domain: `Customer` (id, display name, notes, created/updated UTC timestamps) and `Vehicle` (id, optional customer link, description, optional plate, timestamps). Typed `CustomerId`/`VehicleId` value classes over `UUID`.
+- Validation: a customer requires a non-blank display name; a vehicle requires a non-blank description. Input is trimmed and blank optional text becomes `null`. No legal or identity rules were invented.
+- Repository contracts in Domain (`CustomerRepository`, `VehicleRepository`) speaking only in domain types; `now` is passed in by the caller.
+- Room: `customers` and `vehicles` tables, schema version 1 exported to `app/schemas`, `vehicles.customerId` nullable with `ON DELETE SET NULL` plus an index, `OnConflictStrategy.ABORT` on inserts, no `fallbackToDestructiveMigration()`.
+- Data: entity/domain mapping, DAOs, `WmpDatabase`, `RoomCustomerRepository`, `RoomVehicleRepository`. Repositories validate before writing, so a rejected draft never reaches SQLite.
+- Build: Room 2.8.5, KSP 2.3.15, JUnit 4.13.2.
+- Tests: 23 JVM unit tests (validation 9, mapping 5, repository 9) — all green.
 
 ## Not started
 
-- Customer, Vehicle, Inspection, Inventory, Warehouse, Collection, Disposal.
-- Room, Hilt, WorkManager, Retrofit, navigation, theming, localisation, test framework.
+- Customer and Vehicle **UI**, use cases, editing and archiving; no screen reads or writes the new tables.
+- Inspection, Inventory, Warehouse, Collection, Disposal.
+- Hilt, WorkManager, Retrofit, navigation, theming, localisation, instrumented/UI tests.
 - Release signing, emulator/device verification, visual icon check.
 
 ## Git
@@ -45,7 +56,8 @@ Updated: 2026-12-12
 - Follow-up: `4b22276` (CI SDK setup fix), `cce6901` (setup-java v5), `3611850` (memory), `4f2ec13` (daily report), `d82da96` (memory correction).
 - Dependabot triage: PR #1–#4, #6, #7 merged; PR #5 (`upload-artifact` 4→7) closed because its branch predated the SDK fix.
 - 2026-12-12: `d1e3638` (upload-artifact 4→7 re-applied on current `main`), `ae1e4d9` (launcher icon, single label, Phase 1 checklist, docs). PR #8 merged as `873ef14`; the branch was deleted.
-- 2026-12-12: `26838ae` (explicit backup rules; `gradle/actions/wrapper-validation` 4 → 6) pushed directly to `main`.
+- 2026-12-12: `26838ae` (explicit backup rules; `gradle/actions/wrapper-validation` 4 → 6) pushed directly to `main`; `71d0ecd` (memory and daily report) and `f0d098b` (session close).
+- 2026-12-12: the three diary posts were published to the separate site repository `chicagoist/chicagoist.github.io` (`gh-pages`, site source in `docs/`), commit `94c2851`.
 
 ## Blocked
 
@@ -54,4 +66,5 @@ Updated: 2026-12-12
 
 ## Next
 
-- Await explicit Phase 1 authorization and confirm the first vertical slice (Customer only vs Customer + optional Vehicle).
+- Confirm or change the four agent-default decisions (namespace, `minSdk`, test framework, schema location).
+- Next Phase 1 increment needs its own approval: candidate is a minimal read path (use case + screen) or a first instrumented Room test.

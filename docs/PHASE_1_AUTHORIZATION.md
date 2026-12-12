@@ -1,6 +1,6 @@
 # Phase 1 Authorization Checklist
 
-**Status: Phase 1 is NOT authorized.** This page exists so the owner can authorize the first slice explicitly, with the scope fixed before any code is written. It records no approval by itself; only the signed-off block in §6 does.
+**Status: Phase 1 is authorized for the first increment (recorded 2026-12-12).** The owner instructed the session to start Phase 1, and the scope below was fixed before any code was written. Decisions D1 and D5 were explicit in that instruction; D2, D3, D4 and D6 were not, so the smallest option was taken and is marked as an agent default pending owner confirmation.
 
 `PROJECT_RULES.md` §9 forbids automatic phase transitions: a green build does not authorize Phase 1, and neither does this document. Phase 0 must be accepted and the owner must confirm the items below.
 
@@ -80,17 +80,20 @@ Before the gate is declared passed, the report must contain exact command output
 To be completed by the owner. Until this block is filled, Phase 1 remains locked.
 
 ```text
-Phase 1 authorized:      no
-D1 first slice:          (unset — A or B)
-D2 namespace:            (unset)
-D3 minSdk:               (unset)
-D4 test framework:       (unset — JUnit 4 or JUnit 5)
-D5 UI in first slice:    (unset — yes or no)
-D6 Room schema export:   (unset)
-Authorized by:           (name)
-Date:                    (YYYY-MM-DD)
-First authorized task:   (one sentence, one increment)
+Phase 1 authorized:      yes
+D1 first slice:          B — Customer + optional Vehicle
+D2 namespace:            keep io.github.chicagoist.wmp   (agent default, not owner-confirmed)
+D3 minSdk:               keep 26                       (agent default, not owner-confirmed)
+D4 test framework:       JUnit 4 (4.13.2)               (agent default, not owner-confirmed)
+D5 UI in first slice:    no
+D6 Room schema export:   app/schemas, committed         (agent default, not owner-confirmed)
+Authorized by:           Valerii Dubkoff (owner), session instruction
+Date:                    2026-12-12
+First authorized task:   Customer and optional Vehicle domain model, repository contracts,
+                         Room persistence with exported schema and unit tests — no UI.
 ```
+
+Anything the owner has not confirmed is reversible in the next increment: the namespace is the only item that becomes expensive once a migration exists, and no migration exists yet.
 
 ## 7. How to authorize
 
