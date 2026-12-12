@@ -231,6 +231,16 @@ Only the new file was staged in the site repository; `bundle install` rewrote `d
 
 Not verified: the live page was not opened in a browser — the evidence is live HTML and HTTP status; the `Check article links` job checks the staged posts in this repository, not the published pages, so a broken theme link would still pass it.
 
+## 2026-12-12 — Phase 1 accepted
+
+| Check | Result | Notes |
+|---|---|---|
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 14 files, 0 failures after the memory edits |
+| Build, unit tests, lint | **Not rerun** | Documentation-only change: no source, resource or Gradle file was touched, so the gate evidence from `19b70be` still describes the code |
+| Gate criteria | **Unchanged** | P1-01 … P1-14 as reported in `docs/PHASE_1_ACCEPTANCE.md` §1; acceptance did not reword or waive any of them |
+
+The acceptance is a decision about evidence that already existed. It is not new verification, and the limitations of that evidence — no device, no real SQLite, no migration, no release signing, no localisation — carry over unchanged.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

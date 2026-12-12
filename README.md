@@ -8,9 +8,9 @@
 
 **WMP Reifen Workshop Pilot** is the first demonstrator of the Workshop Management Platform: a universal, configurable framework for automotive workshops and vehicle-service organizations. The pilot focuses on Reifenkontrolle, tire and wheel inventory, warehouse receipt, storage, transfer, collection and disposal, and customer-owned inventory.
 
-> **Status: Phase 1 — Customer + optional Vehicle foundation, complete and awaiting owner acceptance.**
+> **Status: Phase 1 — Customer + optional Vehicle foundation, accepted by the owner on 2026-12-12. Phase 2 is not authorized.**
 > The project builds, lints, runs 32 unit tests and is wired into CI. **Customer** and **Vehicle** exist as domain models with repository contracts and Room persistence; one **customer screen** lists customers, creates one, and shows the optional vehicles of the selected customer. No Inspection, Inventory or Warehouse code exists.
-> Phase 1 was authorized on 2026-12-12 by the project owner; the record is in [`docs/PHASE_1_AUTHORIZATION.md`](docs/PHASE_1_AUTHORIZATION.md). Every further Phase 1 increment needs its own approval.
+> Phase 1 was authorized and accepted on 2026-12-12 by the project owner; the records are [`docs/PHASE_1_AUTHORIZATION.md`](docs/PHASE_1_AUTHORIZATION.md) §6–§8 and [`docs/PHASE_1_ACCEPTANCE.md`](docs/PHASE_1_ACCEPTANCE.md) §6. Every further increment needs its own approval.
 
 ## Contents
 
@@ -45,7 +45,7 @@ The pilot is **local-first**: no backend, no cloud dependency, no localhost HTTP
 | `test` | Verified | 32 unit tests, 0 failures (`testDebugUnitTest`) |
 | `lintDebug` | Verified | 0 errors, 1 reviewed warning (newer Gradle version available) |
 | Device / emulator run | Not verified | No installation performed |
-| Business features | Customer + optional Vehicle, one screen | Phase 1 gate in [`docs/PHASE_1_ACCEPTANCE.md`](docs/PHASE_1_ACCEPTANCE.md) |
+| Business features | Customer + optional Vehicle, one screen — Phase 1 accepted 2026-12-12 | Phase 1 gate in [`docs/PHASE_1_ACCEPTANCE.md`](docs/PHASE_1_ACCEPTANCE.md) |
 | CI (build, test, lint, docs) | Configured | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Release automation | Configured for debug demo builds | [`.github/workflows/release.yml`](.github/workflows/release.yml) |
 | Release signing | Not configured | No keystore exists in the repository |

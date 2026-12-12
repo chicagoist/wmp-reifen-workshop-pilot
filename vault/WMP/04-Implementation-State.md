@@ -49,7 +49,7 @@ Updated: 2026-12-12
 - Composition: `WmpApplication` + `AppContainer` (lazy `WmpDatabase` and `RoomCustomerRepository`), declared as `android:name` in the manifest; `MainActivity` hosts `CustomersRoute` instead of the Phase 0 placeholder.
 - Build: `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1; `kotlinx-coroutines-test` 1.9.0 for JVM tests only, pinned to the coroutines version the build already resolves.
 - Tests: `CustomersViewModelTest` adds 9, so the suite is 32.
-- Gate report `docs/PHASE_1_ACCEPTANCE.md`: P1-01 … P1-14 with evidence and limitations. Phase 1 stops at the gate; acceptance is the owner's decision.
+- Gate report `docs/PHASE_1_ACCEPTANCE.md`: P1-01 … P1-14 with evidence and limitations. Phase 1 was accepted by the owner on 2026-12-12 (§6 of that report).
 
 ## Not started
 
@@ -77,6 +77,7 @@ Updated: 2026-12-12
 - 2026-12-12: `19b70be` — optional vehicle panel, 5 more view-model tests (32 in total) and the Phase 1 gate report. Pushed to `origin/main`; CI run `48991635089` green in all four jobs.
 - 2026-12-12: the site repository received the fifth diary post, the entry on the Russian rewrite and the link check, as `4d27af6` on `gh-pages` (site source in `docs/`); the Pages build for that commit finished as `built` and the page is live.
 - 2026-12-12: `b67352f` corrected the post's closing sentence, which still read as "not yet published" on the live page; the site repository received it as `c54122b` on `gh-pages`, the Pages build finished as `built`, and the live page serves the corrected text. CI run `48996789680` green.
+- 2026-12-12: **Phase 1 accepted by the owner** on the gate report — all fourteen criteria P1-01…P1-14 passing, none reworded. The decision is recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 and `docs/PHASE_1_AUTHORIZATION.md` §8; README, CHANGELOG and the vault index were updated to say accepted instead of awaiting acceptance. The four agent defaults were not part of the acceptance and remain open. Phase 2 is not authorized.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked

@@ -1,9 +1,12 @@
 # Phase 1 Acceptance Report — Customer + optional Vehicle
 
-**Status: Phase 1 scope is implemented and the gate below is evaluated. Acceptance is the owner's decision; nothing in this document accepts the phase automatically.**
+**Status: accepted by the owner on 2026-12-12.** All fourteen gate criteria are evaluated as passing; the limitations in §3 and the four unconfirmed defaults in §4 stay on record. The decision itself is recorded in §6.
+
+Before acceptance this document read: *"Phase 1 scope is implemented and the gate below is evaluated. Acceptance is the owner's decision; nothing in this document accepts the phase automatically."* That sentence is kept here only as history — the owner has since accepted the phase.
 
 - Authorized: 2026-12-12, `docs/PHASE_1_AUTHORIZATION.md` §6 (first slice) and §7 (second increment).
 - Reported: 2026-12-12.
+- Accepted: 2026-12-12, §6 below and `docs/PHASE_1_AUTHORIZATION.md` §8.
 - Gate criteria: [`../prompts/PHASE_1.md`](../prompts/PHASE_1.md) P1-01 … P1-14, unchanged.
 - Branch `main`, repository `chicagoist/wmp-reifen-workshop-pilot`.
 
@@ -48,10 +51,31 @@ The coroutines warning is deliberate: `kotlinx-coroutines-test` is pinned to the
 - **No release signing.** Debug APK only.
 - **No localisation.** UI strings are English literals inside the composables; the app has no resource-based translations yet.
 
-## 4. Open decisions for the owner
+## 4. Open decisions not covered by the acceptance
 
-These four were recorded as agent defaults on 2026-12-12 and still need the owner's word (`docs/PHASE_1_AUTHORIZATION.md` §6): namespace `io.github.chicagoist.wmp`, `minSdk 26`, JUnit 4.13.2, and Room schemas committed under `app/schemas`.
+These four were recorded as agent defaults on 2026-12-12 (`docs/PHASE_1_AUTHORIZATION.md` §6) and the acceptance did not confirm them: namespace `io.github.chicagoist.wmp`, `minSdk 26`, JUnit 4.13.2, and Room schemas committed under `app/schemas`.
+
+Accepting the gate was a decision about the phase's scope and evidence, not about these four. They remain agent defaults and are still the owner's call; the namespace is the only one that becomes expensive once a migration exists, and no migration exists yet.
 
 ## 5. What comes after the gate
 
-Nothing in Phase 2 or later is authorized. Candidate next work, each requiring its own approval: Vehicle editing and customer archiving, an instrumented Room test with an emulator in CI, or the first migration with a migration test.
+Nothing in Phase 2 or later is authorized, and the acceptance did not change that. Candidate next work, each requiring its own approval: Vehicle editing and customer archiving, an instrumented Room test with an emulator in CI, or the first migration with a migration test.
+
+## 6. Acceptance record
+
+```text
+Phase 1 accepted:        yes
+Accepted by:             Valerii Dubkoff (owner), session instruction
+Date:                    2026-12-12
+Basis:                   gate table P1-01 … P1-14 in §1, commands and outcomes in §2
+Scope accepted:          Customer and optional Vehicle domain model, repository contracts,
+                         Room schema v1 with the exported schema, validation and mapping
+                         tests, and one customer screen with the optional vehicle panel
+Not covered:             the four agent defaults in §4 — namespace, minSdk, test framework,
+                         schema location — were not confirmed and stay defaults
+Carried limitations:     §3 in full — no device or emulator, no real SQLite, no migration,
+                         no release signing, no localisation
+Next phase:              not authorized; Phase 2 requires its own instruction
+```
+
+P1-06 is accepted as "schema v1 only": the non-destructive claim rests on the exported schema and the absence of `fallbackToDestructiveMigration()`, not on a tested migration. Acceptance does not upgrade that evidence.

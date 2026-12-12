@@ -23,12 +23,13 @@ tags:
 8. **Phase 1 first increment** — resolved 2026-12-12: Customer + optional Vehicle domain, repository contracts, Room schema v1 with exported schema, and 23 unit tests; committed after the owner authorized Phase 1 in session.
 9. **Article language and the stale "vault stays private" sentence** — resolved 2026-12-12: the owner asked for the articles in Russian, so all four were rewritten and republished, and the sentence now states that `vault/` is readable in the public repository. Site commit `8d89e43`.
 10. **Second Phase 1 increment** — authorized 2026-12-12: a minimal customer screen (list + create) over the existing repository; the record is `docs/PHASE_1_AUTHORIZATION.md` §7. The optional vehicle panel completed the phase's UI scope in the same increment.
+11. **Phase 1 acceptance** — accepted by the owner on 2026-12-12 on the basis of the gate report: P1-01 … P1-14 all passing, no criterion reworded. Recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 and `docs/PHASE_1_AUTHORIZATION.md` §8. The acceptance did not confirm the four agent defaults (namespace, `minSdk`, test framework, schema location); they stay open below, and Phase 2 remains unauthorized.
 
 ## Open questions
 
 1. **Namespace.** Confirm `io.github.chicagoist.wmp`. Recorded as an agent default: no migration exists yet, so a change is still cheap.
 2. **minSdk 26.** Confirm the device floor for the pilot workshops. Recorded as an agent default.
-3. **Test framework.** JUnit 4.13.2 is in use because the first tests needed a decision; confirm it, or migrate to JUnit 5 while the suite is 23 tests.
+3. **Test framework.** JUnit 4.13.2 is in use because the first tests needed a decision; confirm it, or migrate to JUnit 5 while the suite is 32 tests.
 4. **Room schema location.** `app/schemas` is committed as an agent default; confirm it stays in version control.
 5. **Release signing.** Where the keystore lives and which CI secrets hold it; not needed for the demonstration build.
 6. **Vault sync.** Which sync mechanism (Remotely Save remote, `git`, or other) is authorized per machine.
@@ -36,7 +37,6 @@ tags:
 
 ## Backlog (not authorized)
 
-- **Phase 1 acceptance** — the scope is complete and the gate table is in `docs/PHASE_1_ACCEPTANCE.md`; only the owner can accept it.
 - Next increments (each needs its own approval): customer editing/archiving, an instrumented Room test with an emulator in CI, or the first migration with a migration test.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
 - Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device, `gradle/actions/setup-gradle` v4 → v6 (still `node20`).

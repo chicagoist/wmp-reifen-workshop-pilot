@@ -38,5 +38,5 @@ Full detail: `docs/WMP_Documentation_Pack_v1.2.md`, `docs/DOMAIN_MODEL.md`, `doc
 ## Phase state
 
 - Phase 0 (repository/environment/build baseline): **completed 2026-12-11**, repository published, CI configured.
-- Phase 1 (Customer + Vehicle foundation): **scope complete 2026-12-12, awaiting owner acceptance** — domain, repository contracts, Room schema v1, 32 unit tests, and one screen holding the customer list with the optional vehicle panel. Gate report: `docs/PHASE_1_ACCEPTANCE.md`.
+- Phase 1 (Customer + Vehicle foundation): **accepted by the owner on 2026-12-12** — domain, repository contracts, Room schema v1, 32 unit tests, and one screen holding the customer list with the optional vehicle panel. Gate report and acceptance record: `docs/PHASE_1_ACCEPTANCE.md` §1 and §6.
 - Phase 2 and later: **not authorized**.

@@ -1,6 +1,6 @@
 # Phase 1 Authorization Checklist
 
-**Status: Phase 1 is authorized for the first increment (recorded 2026-12-12).** The owner instructed the session to start Phase 1, and the scope below was fixed before any code was written. Decisions D1 and D5 were explicit in that instruction; D2, D3, D4 and D6 were not, so the smallest option was taken and is marked as an agent default pending owner confirmation.
+**Status: Phase 1 was authorized on 2026-12-12 and accepted by the owner on 2026-12-12 (§8). Phase 2 is not authorized.** The owner instructed the session to start Phase 1, and the scope below was fixed before any code was written. Decisions D1 and D5 were explicit in that instruction; D2, D3, D4 and D6 were not, so the smallest option was taken and is marked as an agent default pending owner confirmation.
 
 `PROJECT_RULES.md` §9 forbids automatic phase transitions: a green build does not authorize Phase 1, and neither does this document. Phase 0 must be accepted and the owner must confirm the items below.
 
@@ -109,9 +109,24 @@ Included:                CustomersViewModel and CustomersScreen, manual AppConta
                          selected customer (create, optional plate), JVM tests for the view model
 Excluded:                editing, archiving, search, navigation, theming, localisation,
                          Hilt, instrumented tests, any invented customer or vehicle field
-Phase scope complete:    yes — gate report in PHASE_1_ACCEPTANCE.md, acceptance is the owner's decision
+Phase scope complete:    yes — gate report in PHASE_1_ACCEPTANCE.md; accepted 2026-12-12, see §8
 ```
 
-## 8. How to authorize
+## 8. Phase 1 acceptance (2026-12-12)
 
-Reply with the completed block from §6 and one sentence describing the first increment, for example: *"Option A, Customer only, no UI in the first increment, JUnit 5, schema exported to `app/schemas`."* The next session then proposes the exact file list, implements that single increment, runs the checks, updates the vault and stops at the Phase 1 gate.
+```text
+Phase 1 accepted:        yes
+Accepted by:             Valerii Dubkoff (owner), session instruction
+Date:                    2026-12-12
+Basis:                   docs/PHASE_1_ACCEPTANCE.md — gate P1-01 … P1-14 all passing,
+                         commands and outcomes in §2 of that report
+Not confirmed:           D2 namespace, D3 minSdk, D4 test framework, D6 schema location
+                         remain agent defaults (§6 above)
+Phase 2:                 not authorized; any next increment needs its own approval
+```
+
+The acceptance covers the scope and the evidence, not the four defaults. It is recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 as well, so the gate report and this checklist do not disagree.
+
+## 9. How to authorize
+
+Reply with the completed block from §6 and one sentence describing the increment, for example: *"Option A, Customer only, no UI in the first increment, JUnit 5, schema exported to `app/schemas`."* The next session then proposes the exact file list, implements that single increment, runs the checks, updates the vault and stops at the Phase 1 gate.

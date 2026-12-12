@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Phase 1 accepted by the owner on 2026-12-12 after the gate report; the decision is recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 and `docs/PHASE_1_AUTHORIZATION.md` §8. Phase 2 is not authorized.
 - `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
 - Removed the redundant launcher activity label in favour of the application label.
 - `gradle/actions/wrapper-validation` 4 → 6, so wrapper validation runs on `node24`; the Node.js 20 notice is gone from that step.

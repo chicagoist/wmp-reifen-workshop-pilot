@@ -30,7 +30,7 @@ Last updated: 2026-12-12
 | Area | State |
 |---|---|
 | Phase 0 — build baseline | **Done and verified** |
-| Phase 1 — Customer + optional Vehicle | **Scope complete** — domain, repository contracts, Room schema v1, 32 unit tests, one screen with the optional vehicle panel; gate report `docs/PHASE_1_ACCEPTANCE.md`; acceptance is the owner's decision |
+| Phase 1 — Customer + optional Vehicle | **Accepted 2026-12-12** — domain, repository contracts, Room schema v1, 32 unit tests, one screen with the optional vehicle panel; gate `docs/PHASE_1_ACCEPTANCE.md` P1-01…P1-14 all passing; decision recorded in §6 there and in `docs/PHASE_1_AUTHORIZATION.md` §8; Phase 2 not authorized |
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
