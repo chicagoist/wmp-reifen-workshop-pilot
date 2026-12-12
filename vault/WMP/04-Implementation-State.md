@@ -44,14 +44,16 @@ Updated: 2026-12-12
 
 - The owner authorized one more increment, choosing between a minimal screen and a use case. The screen was taken: a use case over the existing repository would only forward calls that already carry the rule.
 - Presentation: `ui/customers/CustomersViewModel` with one `StateFlow<CustomersUiState>` (`customers`, `nameInput`, `nameRequired`), `onNameChange` and `createCustomer`. The view model holds no validation rule: it sends the draft to the repository and renders the verdict.
-- UI: `CustomersScreen` (title, name field with a required hint, `Add customer` button, list or empty state) and `CustomersRoute`, which builds the view model through `viewModelFactory` from the repository passed in.
+- UI: `CustomersScreen` (title, name field with a required hint, `Add customer` button, list or empty state) and `CustomersRoute`, which builds the view model through `viewModelFactory` from the repositories passed in.
+- Vehicle panel: tapping a customer opens its vehicles (`observeVehiclesOf` through `flatMapLatest`), a description field with the required hint, an optional registration-plate field and `Add vehicle`. The customer id always comes from the selection, so the panel records provenance, not ownership; tapping the same customer again closes it.
 - Composition: `WmpApplication` + `AppContainer` (lazy `WmpDatabase` and `RoomCustomerRepository`), declared as `android:name` in the manifest; `MainActivity` hosts `CustomersRoute` instead of the Phase 0 placeholder.
 - Build: `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1; `kotlinx-coroutines-test` 1.9.0 for JVM tests only, pinned to the coroutines version the build already resolves.
-- Tests: `CustomersViewModelTest` adds 4, so the suite is 27.
+- Tests: `CustomersViewModelTest` adds 9, so the suite is 32.
+- Gate report `docs/PHASE_1_ACCEPTANCE.md`: P1-01 … P1-14 with evidence and limitations. Phase 1 stops at the gate; acceptance is the owner's decision.
 
 ## Not started
 
-- Vehicle **UI**, editing, archiving, search, navigation, theming and localisation; the customer screen is the only screen.
+- Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
 - Inspection, Inventory, Warehouse, Collection, Disposal.
 - Hilt, WorkManager, Retrofit, navigation, theming, localisation, instrumented/UI tests.
 - Release signing, emulator/device verification, visual icon check.
@@ -72,6 +74,7 @@ Updated: 2026-12-12
 - 2026-12-12: `56679af` — link checking for the staged articles in CI (`lycheeverse/lychee-action@v2.9.0`, `.lychee.toml`); `31fd8b5` — the four diary posts rewritten in Russian, with the vault sentence corrected. Both on `main`.
 - 2026-12-12: the site repository received the Russian articles as `8d89e43` on `gh-pages` (site source in `docs/`); the four URLs are unchanged because the filenames and categories stayed.
 - 2026-12-12: `bb0b6e3` — minimal customer screen, manual composition root and 4 view-model tests; `e3b548d` — the diary entry about the Russian switch and the link checks; `89a2da5` — memory for both. Pushed to `origin/main`; CI run `48990311351` green (wrapper validation, build/test/lint, article link check, documentation).
+- 2026-12-12: `19b70be` — optional vehicle panel, 5 more view-model tests (32 in total) and the Phase 1 gate report. Pushed to `origin/main`; CI run `48991635089` green in all four jobs.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
@@ -81,5 +84,6 @@ Updated: 2026-12-12
 
 ## Next
 
+- Phase 1 stops at the gate: read `docs/PHASE_1_ACCEPTANCE.md` and decide whether to accept it.
 - Confirm or change the four agent-default decisions (namespace, `minSdk`, test framework, schema location).
-- Next Phase 1 increment needs its own approval: candidate is a minimal read path (use case + screen) or a first instrumented Room test.
+- Nothing after Phase 1 is authorized; candidates are customer editing/archiving, an instrumented Room test in CI, or the first migration with a test.

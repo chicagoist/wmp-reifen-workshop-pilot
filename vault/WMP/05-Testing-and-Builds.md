@@ -197,6 +197,22 @@ A first run of the suite failed one test: it asserted that a rejected blank name
 
 Not verified: the screen has never been displayed — no device and no emulator image — so layout, keyboard behaviour and the empty state are build-verified only; the view model is tested on the JVM with `StandardTestDispatcher` and an in-memory repository, not through Room.
 
+## 2026-12-12 — Phase 1 closed at the gate
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` | **PASS** | `BUILD SUCCESSFUL in 4m 31s`, 54 tasks (18 executed, 36 up-to-date) |
+| `testDebugUnitTest` | **PASS** | **32 tests, 0 failures**; `CustomersViewModelTest` holds 9 (4 customer, 5 vehicle) |
+| `lintDebug` | **PASS** | **0 errors, 2 warnings**: newer Gradle 9.9.4 and the pinned `kotlinx-coroutines-test` 1.9.0 |
+| `aapt2 dump badging` | **PASS** | APK 13,399,198 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
+| Layer check: `grep -rl "androidx.room\|android\." …/domain` | **PASS** | no matches — Room and Android stay in `data/` |
+| Clock check: `grep -rn "Instant.now" …/src/main` | **PASS** | only in the UI default argument; repositories receive `now` |
+| CI run `48991635089` on `19b70be` | **PASS** | wrapper validation, build/test/lint, article link check, documentation |
+
+Gate table P1-01 … P1-14 with per-item evidence: `docs/PHASE_1_ACCEPTANCE.md`. P1-06 is recorded as "schema v1 only": the non-destructive claim rests on the exported schema and the absence of `fallbackToDestructiveMigration()`, not on a tested migration.
+
+Not verified: the vehicle panel has never been displayed (no device, no emulator); SQL and the foreign key are proven by generated code and the schema JSON, not by execution; no migration has been exercised.
+
 ## Not verified
 
 - No device or emulator execution of the APK.
