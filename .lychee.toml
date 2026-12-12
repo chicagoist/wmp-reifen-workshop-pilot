@@ -1,0 +1,13 @@
+# Link checking for the Jekyll articles staged in jekyll/_posts.
+# Every article links the project repository once and, where it names a
+# concrete file, links that file directly. Those URLs are the ones that rot
+# silently when a file is moved or the repository changes visibility again.
+
+# Retry before declaring a link broken: a 5xx or a timeout is usually weather.
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+
+exclude = [
+  "^mailto:",
+]

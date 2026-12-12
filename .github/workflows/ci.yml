@@ -83,6 +83,27 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  links:
+    name: Check article links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      # lychee resolves every link in the staged articles, including the
+      # github.com/chicagoist/wmp-reifen-workshop-pilot/... targets that a
+      # reader clicks. The token lets it use the API instead of scraping HTML,
+      # so a path that no longer exists is reported as 404 rather than a page.
+      - name: Check links in the Jekyll articles
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: >-
+            --config .lychee.toml
+            --no-progress
+            jekyll/_posts
+          token: ${{ secrets.GITHUB_TOKEN }}
+
   documentation:
     name: Validate documentation
     runs-on: ubuntu-latest
