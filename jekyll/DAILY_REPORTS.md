@@ -42,6 +42,8 @@ A good report may include:
 
 Use narrative language and restrained metaphor, but never invent events or results.
 
+Every post links the project repository once and, wherever the text names a concrete artifact — build file, workflow, manifest, resource, domain or data source, schema, test directory — links that file directly, so a reader can go from the sentence to the exact source.
+
 ## Accuracy and privacy
 
 - Never fabricate implementation, tests, commits, performance results, or deployment.

@@ -7,19 +7,19 @@ tags: [android, kotlin, ci, lint, obsidian]
 excerpt: "A small hardening pass on the WMP Reifen Workshop Pilot: the deferred artifact-action update, the first launcher icon, and a checklist that turns Phase 1 authorization into a decision instead of a conversation."
 ---
 
-The application has no customers, no vehicles, no inspections, and no inventory. What it does have, as of today, is a face and a front door: a launcher icon and a single, stable name. In a project that is still mostly architecture, that feels like more than cosmetics — an application with no icon is an application the operating system cannot properly introduce.
+The [application](https://github.com/chicagoist/wmp-reifen-workshop-pilot) has no customers, no vehicles, no inspections, and no inventory. What it does have, as of today, is a face and a front door: a launcher icon and a single, stable name. In a project that is still mostly architecture, that feels like more than cosmetics — an application with no icon is an application the operating system cannot properly introduce.
 
 ## The update that came back
 
-Seven Dependabot pull requests arrived earlier. Six went in; the seventh — `actions/upload-artifact` from 4 to 7 — was closed, not rejected. Its branch had been cut before a fix to the Android SDK setup, so it failed for a reason that had nothing to do with the action itself. The honest move was not to reopen it and wait for a rebase, but to re-apply the change on top of the current `main` and let CI speak.
+Seven Dependabot pull requests arrived earlier. Six went in; the seventh — [`actions/upload-artifact`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) from 4 to 7 — was closed, not rejected. Its branch had been cut before a fix to the Android SDK setup, so it failed for a reason that had nothing to do with the action itself. The honest move was not to reopen it and wait for a rebase, but to re-apply the change on top of the current `main` and let CI speak.
 
 It spoke quickly. The runner downloaded `upload-artifact@v7`, both artifact steps completed, and the run published a debug APK and the lint report. The Node.js 20 deprecation notice that had been trailing those steps is gone from them; it remained only for the Gradle wrapper validation action, until that one was moved forward later the same day.
 
 ## A tyre, drawn in vectors
 
-The new icon is deliberately plain: a ring for the tyre, a hub, four spokes, white on a dark slate background. It is an adaptive icon built from a vector drawable, so it needs no density-specific PNGs — `minSdk` is 26, which is exactly where adaptive icons start. There is also a monochrome layer, reusing the same vector, so Android 16+ can tint the icon with the wallpaper instead of approximating a tint from the colour version.
+The new icon is deliberately plain: a ring for the tyre, a hub, four spokes, white on a dark slate background. It is an adaptive icon ([`ic_launcher.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/mipmap-anydpi/ic_launcher.xml)) built from a vector drawable ([`ic_launcher_foreground.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/drawable/ic_launcher_foreground.xml)), so it needs no density-specific PNGs — `minSdk` is 26, which is exactly where adaptive icons start. There is also a monochrome layer, reusing the same vector, so Android 16+ can tint the icon with the wallpaper instead of approximating a tint from the colour version.
 
-The manifest changed in two directions at once. It gained `android:icon`, and it lost the label on the launcher activity — the application label already said `WMP Reifen Pilot`, so the second copy was noise. Lint had flagged both.
+The [manifest](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/AndroidManifest.xml) changed in two directions at once. It gained `android:icon`, and it lost the label on the launcher activity — the application label already said `WMP Reifen Pilot`, so the second copy was noise. Lint had flagged both.
 
 What followed was a small lesson in incremental builds. Moving the icon from `mipmap-anydpi-v26` to `mipmap-anydpi` (the `-v26` qualifier is redundant at `minSdk 26`) produced a resource-linking failure:
 
@@ -42,7 +42,7 @@ Leaving a warning with a reason is different from leaving it unnoticed. The seco
 
 A deliberate answer is only half a decision if the platform never hears it. `android:allowBackup="false"` was doing the job on older releases and saying nothing useful from Android 12 onward, where the attribute was deprecated and split in two: cloud backup, and device-to-device transfer. An application that refuses one but not the other has not really refused anything — a new phone would simply inherit the workshop.
 
-So the policy is now written twice, once per era. `res/xml/backup_rules.xml` serves Android 11 and lower through `android:fullBackupContent`; `res/xml/data_extraction_rules.xml` serves Android 12 and higher through `android:dataExtractionRules`. Both exclude the `root`, `file`, `database`, `sharedpref` and `external` domains, in the cloud-backup and device-transfer sections alike, and the old attribute stays because it still governs cloud backup below Android 12 and states the intent where a reader will look first.
+So the policy is now written twice, once per era. [`res/xml/backup_rules.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/backup_rules.xml) serves Android 11 and lower through `android:fullBackupContent`; [`res/xml/data_extraction_rules.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/data_extraction_rules.xml) serves Android 12 and higher through `android:dataExtractionRules`. Both exclude the `root`, `file`, `database`, `sharedpref` and `external` domains, in the cloud-backup and device-transfer sections alike, and the old attribute stays because it still governs cloud backup below Android 12 and states the intent where a reader will look first.
 
 There is a difference between configuration that denies access to data and configuration that is merely silent about it. Excluding every domain explicitly makes the second kind impossible to mistake for the first: nothing is included by default, because the rules say so, not because nobody asked.
 
@@ -56,7 +56,7 @@ One loose end remained outside the app. `gradle/actions` had shipped a sixth maj
 
 The project rules forbid starting Phase 1 without explicit owner authorization, and a green build has never counted as one. Until today, that authorization would have been a sentence in a chat.
 
-`docs/PHASE_1_AUTHORIZATION.md` turns it into a checklist. It lists the six decisions that actually block the first increment — which slice (Customer alone or Customer with optional Vehicle), the application namespace, the device floor, the test framework, whether UI is included at all, and where Room schemas are exported — and it ends with a fill-in record. The document states plainly that it authorizes nothing by itself. It is a place for the owner to write a decision down, not a place for an agent to infer one.
+[`docs/PHASE_1_AUTHORIZATION.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) turns it into a checklist. It lists the six decisions that actually block the first increment — which slice (Customer alone or Customer with optional Vehicle), the application namespace, the device floor, the test framework, whether UI is included at all, and where Room schemas are exported — and it ends with a fill-in record. The document states plainly that it authorizes nothing by itself. It is a place for the owner to write a decision down, not a place for an agent to infer one.
 
 ## What was verified, and what was not
 

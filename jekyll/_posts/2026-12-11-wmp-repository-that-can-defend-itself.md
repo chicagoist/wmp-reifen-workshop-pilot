@@ -13,23 +13,23 @@ A green build is a statement about one machine at one moment.
 
 That was the uncomfortable lesson of Phase 0. The Android baseline compiled, the lint task passed and the APK existed — but only on a machine that had spent an afternoon learning which JDK was a real JDK and which Android SDK package name the platform actually publishes now. Anything that depends on what a developer happens to have installed is not a baseline. It is a habit.
 
-So today the project moved from "it builds here" to "it builds there, on every push, in an environment nobody has touched."
+So today the [project](https://github.com/chicagoist/wmp-reifen-workshop-pilot) moved from "it builds here" to "it builds there, on every push, in an environment nobody has touched."
 
 ## What a repository owes its reader
 
 Before the first push, the project needed the unglamorous furniture that separates a folder of files from a repository someone can trust.
 
-A `README` that states the truth on the first screen: build baseline only, no business features, Phase 1 locked. A license — MIT, deliberately permissive, because the pilot's value is in demonstrating an architecture rather than withholding one. A `CONTRIBUTING` file that explains how to run the build and what "done" means here. A `CODE_OF_CONDUCT`, a `SECURITY` policy, a `CHANGELOG` written in the vocabulary of software releases rather than milestones-past.
+A [`README`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/README.md) that states the truth on the first screen: build baseline only, no business features, Phase 1 locked. A [license](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/LICENSE) — MIT, deliberately permissive, because the pilot's value is in demonstrating an architecture rather than withholding one. A [`CONTRIBUTING`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CONTRIBUTING.md) file that explains how to run the build and what "done" means here. A [`CODE_OF_CONDUCT`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CODE_OF_CONDUCT.md), a [`SECURITY`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/SECURITY.md) policy, a [`CHANGELOG`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CHANGELOG.md) written in the vocabulary of software releases rather than milestones-past.
 
-And then the smaller mechanisms that do quiet, constant work: issue forms that ask for a commit hash and an environment instead of accepting "it doesn't work", a pull request template with a table of verification commands and their real outcomes, `CODEOWNERS`, Dependabot for both Gradle and the actions themselves, an EditorConfig so the next editor does not argue about indentation, and a `.gitattributes` that keeps the Gradle wrapper's line endings honest across operating systems.
+And then the smaller mechanisms that do quiet, constant work: [issue forms](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/.github/ISSUE_TEMPLATE) that ask for a commit hash and an environment instead of accepting "it doesn't work", a [pull request template](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/PULL_REQUEST_TEMPLATE.md) with a table of verification commands and their real outcomes, [`CODEOWNERS`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/CODEOWNERS), [Dependabot](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/dependabot.yml) for both Gradle and the actions themselves, an [EditorConfig](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.editorconfig) so the next editor does not argue about indentation, and a [`.gitattributes`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.gitattributes) that keeps the Gradle wrapper's line endings honest across operating systems.
 
-One detail deserves its own paragraph, because it is the kind of thing that decays silently: the vault. The project's memory — decisions, implementation state, test evidence, open questions — now lives in an Obsidian vault committed inside the repository, at `vault/`. Its settings and plugins are versioned; the parts that are personal by nature are not. Workspace state is ignored, and so is any plugin file that caches credentials or remote endpoints. Memory you cannot review is not memory; it is folklore.
+One detail deserves its own paragraph, because it is the kind of thing that decays silently: the vault. The project's memory — decisions, implementation state, test evidence, open questions — now lives in an Obsidian vault committed inside the repository, at [`vault/`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault). Its settings and plugins are versioned; the parts that are personal by nature are not. Workspace state is ignored, and so is any plugin file that caches credentials or remote endpoints. Memory you cannot review is not memory; it is folklore.
 
 ## The pipeline earned its keep immediately
 
-The first workflow had three jobs: validate the Gradle wrapper, build/test/lint the application, and validate documentation.
+The [first workflow](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) had three jobs: validate the Gradle wrapper, build/test/lint the application, and validate documentation.
 
-The documentation job passed in eight seconds. It parses the YAML front matter of every Jekyll post and vault note, and refuses to let `local.properties`, the local Android SDK, or a keystore be tracked. It also rejects a repository that has grown a private file by accident.
+The documentation job passed in eight seconds. It parses the YAML front matter of every Jekyll post and vault note ([`scripts/validate-front-matter.py`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/scripts/validate-front-matter.py)), and refuses to let `local.properties`, the local Android SDK, or a keystore be tracked. It also rejects a repository that has grown a private file by accident.
 
 The wrapper job passed in seven seconds. The wrapper JAR is genuine and unmodified, verified by checksum rather than by trust.
 
@@ -58,7 +58,7 @@ Those limitations are written into the memory notes next to the successes, becau
 
 The pipeline proved it could build the application. It had not yet proved it could hand the application to anyone.
 
-So the baseline got a version. Tag `v0.1.0` was created on the commit that carries the Phase 0 state and pushed, and the release workflow did what release workflows are supposed to do: it ran tests, lint and assembly on a clean machine, copied the APK under a versioned name, and attached it to a GitHub Release. The job took fifty-five seconds.
+So the baseline got a version. Tag [`v0.1.0`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/releases/tag/v0.1.0) was created on the commit that carries the Phase 0 state and pushed, and the release workflow did what release workflows are supposed to do: it ran tests, lint and assembly on a clean machine, copied the APK under a versioned name, and attached it to a GitHub Release. The job took fifty-five seconds.
 
 A green job is not evidence about the artifact, though — only about the job. The published APK was downloaded and inspected directly: `13,032,783` bytes, package `io.github.chicagoist.wmp.debug`, `versionCode 1`, `versionName 0.1.0-phase0-debug`, `minSdk 26`, compiling and targeting API 37, signed under the standard `CN=Android Debug` certificate.
 
