@@ -12,7 +12,7 @@ tags:
 
 ## Resolved on 2026-12-11
 
-1. **Canonical repository** — decided: private GitHub repository `chicagoist/wmp-reifen-workshop-pilot`, this directory is the project root, branch `main`.
+1. **Canonical repository** — decided: GitHub repository `chicagoist/wmp-reifen-workshop-pilot`, this directory is the project root, branch `main`. It was private until 2026-12-12 and is public since then, so the repository and file links in the published articles open for anonymous readers.
 2. **Obsidian vault** — decided: `vault/` inside the repository is canonical (ADR-0006). The former `project-memory/` mirror was migrated into it.
 3. **`upload-artifact` 4→7** — resolved 2026-12-12: re-applied on current `main` as `d1e3638`, merged via PR #8 (`873ef14`), exercised by CI run `48900266256`.
 4. **Application icon and launcher label** — resolved 2026-12-12: adaptive vector icon with a monochrome layer and one application label; `MissingApplicationIcon` and `RedundantLabel` are gone.

@@ -31,11 +31,11 @@ Full detail: `docs/WMP_Documentation_Pack_v1.2.md`, `docs/DOMAIN_MODEL.md`, `doc
 
 ## Repository
 
-- `github.com/chicagoist/wmp-reifen-workshop-pilot` (private), branch `main`.
+- `github.com/chicagoist/wmp-reifen-workshop-pilot` (public since 2026-12-12), branch `main`.
 - Apache-2.0, single `:app` module, package `io.github.chicagoist.wmp`.
 - CI runs on every push and pull request; tags `v*.*.*` produce a demonstration release.
 
 ## Phase state
 
 - Phase 0 (repository/environment/build baseline): **completed 2026-12-11**, repository published, CI configured.
-- Phase 1 (Customer + Vehicle foundation): **not authorized, not started**.
+- Phase 1 (Customer + Vehicle foundation): **authorized 2026-12-12 and in progress** — domain, repository contracts, Room schema v1 and 23 unit tests exist; no UI yet.

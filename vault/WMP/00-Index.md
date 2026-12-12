@@ -10,7 +10,7 @@ tags:
 
 # WMP Project Memory — Index
 
-Canonical Obsidian vault: `vault/` in the repository. Remote: `github.com/chicagoist/wmp-reifen-workshop-pilot` (private).
+Canonical Obsidian vault: `vault/` in the repository. Remote: `github.com/chicagoist/wmp-reifen-workshop-pilot` (public since 2026-12-12).
 
 Last updated: 2026-12-12
 
@@ -31,7 +31,7 @@ Last updated: 2026-12-12
 |---|---|
 | Phase 0 — build baseline | **Done and verified** |
 | Phase 1 — Customer + optional Vehicle | **In progress** — owner authorized 2026-12-12; domain, repository contracts, Room schema v1 and 23 unit tests exist; no UI yet |
-| Repository | Private GitHub repository, `main`, pushed |
+| Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
 | Vault | Opened in Obsidian 1.15.1 and verified: daily notes, templates, 8 plugins load; credential-dependent plugins not exercised |

@@ -49,7 +49,7 @@ Updated: 2026-12-12
 
 ## Git
 
-- Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot` (private), remote `origin`.
+- Branch `main`; repository `github.com/chicagoist/wmp-reifen-workshop-pilot`, remote `origin`. Visibility was changed from private to public on 2026-12-12 so the file links inside the published diary articles resolve for anonymous readers.
 - History was rebuilt before the first push so the initial record carries only project information; the repository was never public, so no published history changed.
 - Initial published commits: `c3bef4c` (docs and rules), `a08f87e` (build baseline), `2b7175a` (governance, license, CI), `12101f6` (vault).
 - Release tag `v0.1.0` points at `1509467` (annotated tag, pushed to `origin`).

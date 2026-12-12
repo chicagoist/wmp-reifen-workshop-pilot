@@ -145,6 +145,25 @@ The tests run on the JVM: mapping is pure, and the repositories are exercised th
 
 Not covered: no test opens a real SQLite database, so SQL generation, the foreign key behaviour and DAO queries are verified only by generated code and schema JSON. An instrumented test needs an emulator, which is not installed.
 
+## 2026-12-12 — repository made public, local site build and link audit
+
+| Check | Result | Notes |
+|---|---|---|
+| `gh repo view --json visibility` before the change | **PRIVATE** | `chicagoist/wmp-reifen-workshop-pilot` |
+| `gh repo edit --visibility public --accept-visibility-change-consequences` | **PASS** | `gh repo view` then reports `PUBLIC`, `isPrivate: false` |
+| Pre-change scan of the tracked tree | **PASS** | 120 tracked files; no `local.properties`, keystore, `.env`, signing material; no token-like strings; front-matter validator 13 files, 0 failures |
+| Anonymous `curl` on 5 repository URLs | **200** | root, `blob/main/README.md`, `domain/model/Customer.kt`, the exported Room schema `1.json`, `tree/main/vault/WMP` |
+| Site build in `jekyll/jekyll:3` | **PASS** | `bundle install` from the site's own `Gemfile`/`Gemfile.lock`, `jekyll build` done in 2.1 s (Jekyll 3.9, Ruby 2.6) |
+| Link audit of the four WMP posts | **PASS** | 61 external `github.com` links, **all 200**; every internal link resolves in the built site; `BROKEN: none` |
+| Headless Chrome, 1280 px and 390 px | **PASS** | links render inline in the theme accent colour; code-styled file links render as code chips and wrap inside the column; no horizontal overflow at 390 px |
+
+Local-build caveats, both environment-only:
+
+- The host's Ruby 3.1 cannot install the site's pinned `nokogiri 1.12.5` (`requires ruby version < 3.1.dev`), and the machine has no Ruby headers for native extensions, so the build runs in the container rather than on the host.
+- The container's default timezone is US Central; a `2026-12-12 01:00:00 +0100` post date then lands on `2026/12/11`. With `TZ=UTC` the build reproduces the production URL set exactly, including `wmp/engineering/2026/12/12/wmp-front-door.html`.
+
+Not verified: no GitHub Pages build was triggered by this increment, and links were not clicked through in a graphical session — resolution was checked by HTTP status from an anonymous client plus rendered screenshots.
+
 ## Not verified
 
 - No device or emulator execution of the APK.
