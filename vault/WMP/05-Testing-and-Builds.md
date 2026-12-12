@@ -223,6 +223,9 @@ Not verified: the vehicle panel has never been displayed (no device, no emulator
 | Site commit `4d27af6` pushed to `gh-pages` | **PASS** | `8d89e43..4d27af6` |
 | GitHub Pages build for `4d27af6` | **PASS** | status `built`, 32 s (16:13:42 → 16:14:14 UTC) |
 | Live page and homepage | **PASS** | both answer 200; the live title is `WMP: Дневник переезжает на русский, ссылки под присмотром`; the homepage lists the post |
+| Correction `b67352f` (this repository) and site commit `c54122b` | **PASS** | site build `done in 2.213 seconds`; `4d27af6..c54122b` pushed; Pages build for `c54122b` status `built` |
+| Live page after `c54122b` | **PASS** | 200; the corrected sentence appears once in the live HTML; the title is unchanged |
+| CI run `48996789680` on `b67352f` | **PASS** | all jobs, including the article link check, green |
 
 Only the new file was staged in the site repository; `bundle install` rewrote `docs/Gemfile.lock` there and that change was left uncommitted and discarded with the temporary clone.
 
