@@ -21,7 +21,7 @@ Updated: 2026-12-12
 - `.gitignore` covers build output, `local.properties`, `.android-sdk/`, keystores; CI rejects those files if they become tracked.
 - `docs/BUILD_BASELINE.md` records environment, versions, failures, and gate status.
 - Repository governance: README, LICENSE (MIT), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, CHANGELOG, issue forms, pull request template, CODEOWNERS, Dependabot, `.editorconfig`.
-- CI: wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation front-matter validation, artifact upload. Release workflow produces a debug-signed demonstration APK for `v*.*.*` tags.
+- CI: wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation front-matter validation, article link checking, artifact upload. Release workflow produces a debug-signed demonstration APK for `v*.*.*` tags.
 - Demonstration release `v0.1.0` published by the tag-driven workflow: GitHub Release with `wmp-reifen-workshop-pilot-v0.1.0-debug.apk` (13,032,783 bytes), `versionName 0.1.0-phase0-debug`, `versionCode 1`, signed with the standard Android Debug certificate.
 - Canonical Obsidian vault at `vault/` with the reference vault's settings and community plugin set; memory notes migrated from the former `project-memory/` mirror.
 - The vault was opened in Obsidian 1.15.1: daily notes, templates and all eight community plugins load and behave as configured; credential-dependent features stay unconfigured.
@@ -60,6 +60,8 @@ Updated: 2026-12-12
 - 2026-12-12: the three diary posts were published to the separate site repository `chicagoist/chicagoist.github.io` (`gh-pages`, site source in `docs/`), commit `94c2851`; a fourth article for this increment followed as `e17c272`, corrected to `60c5787` after a future-dated post was skipped by Jekyll.
 - 2026-12-12: `8a94040` — Phase 1 first increment (Customer + Vehicle domain, repository contracts, Room schema v1, 23 tests). Pushed to `origin/main`; CI run `48974370216` green.
 - 2026-12-12: `c1007e8` — memory records the repository becoming public, the local Jekyll build, the 61-link audit and the `TZ=UTC` caveat. Pushed to `origin/main`; CI run `48984142564` green (wrapper validation, build/test/lint, documentation).
+- 2026-12-12: `56679af` — link checking for the staged articles in CI (`lycheeverse/lychee-action@v2.9.0`, `.lychee.toml`); `31fd8b5` — the four diary posts rewritten in Russian, with the vault sentence corrected. Both on `main`.
+- 2026-12-12: the site repository received the Russian articles as `8d89e43` on `gh-pages` (site source in `docs/`); the four URLs are unchanged because the filenames and categories stayed.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked

@@ -164,6 +164,21 @@ Local-build caveats, both environment-only:
 
 Not verified: no GitHub Pages build was triggered by this increment, and links were not clicked through in a graphical session — resolution was checked by HTTP status from an anonymous client plus rendered screenshots.
 
+## 2026-12-12 — articles in Russian, link check in CI
+
+| Check | Result | Notes |
+|---|---|---|
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 13 files, 0 failures |
+| `python3 -c "yaml.safe_load(open('.github/workflows/ci.yml'))"` | **PASS** | Workflow YAML parses after the new job |
+| `docker run … lycheeverse/lychee:latest --config .lychee.toml jekyll/_posts` | **PASS** | 52 links (43 unique), **0 errors** — this is what the CI job runs |
+| Site build in `jekyll/jekyll:3` with `TZ=UTC` | **PASS** | `jekyll build` done in 2.2 s; the four page paths are unchanged |
+| Rendered pages | **PASS** | Russian `<title>` on all four; 9, 17, 8 and 18 `github.com` links per page; no English section headings left |
+| Site commit `8d89e43` pushed to `gh-pages` | **PASS** | `60d5b0c..8d89e43` |
+
+CI addition: `.github/workflows/ci.yml` gained a `Check article links` job — `lycheeverse/lychee-action@v2.9.0` over `jekyll/_posts` with `.lychee.toml` (3 retries, 30 s timeout, `mailto:` excluded) and the workflow's `GITHUB_TOKEN`, so GitHub paths are resolved through the API rather than scraped from HTML.
+
+Not verified: the link job has not yet run on GitHub's runners (the local lychee run is equivalent input but not the same environment), and the published pages were not inspected in a browser after the Russian rewrite — the evidence is the built HTML and the live HTTP status.
+
 ## Not verified
 
 - No device or emulator execution of the APK.
