@@ -71,7 +71,7 @@ Updated: 2026-12-12
 - 2026-12-12: `c1007e8` — memory records the repository becoming public, the local Jekyll build, the 61-link audit and the `TZ=UTC` caveat. Pushed to `origin/main`; CI run `48984142564` green (wrapper validation, build/test/lint, documentation).
 - 2026-12-12: `56679af` — link checking for the staged articles in CI (`lycheeverse/lychee-action@v2.9.0`, `.lychee.toml`); `31fd8b5` — the four diary posts rewritten in Russian, with the vault sentence corrected. Both on `main`.
 - 2026-12-12: the site repository received the Russian articles as `8d89e43` on `gh-pages` (site source in `docs/`); the four URLs are unchanged because the filenames and categories stayed.
-- 2026-12-12: `bb0b6e3` — minimal customer screen, manual composition root and 4 view-model tests; `e3b548d` — the diary entry about the Russian switch and the link checks. Both on `main`.
+- 2026-12-12: `bb0b6e3` — minimal customer screen, manual composition root and 4 view-model tests; `e3b548d` — the diary entry about the Russian switch and the link checks; `89a2da5` — memory for both. Pushed to `origin/main`; CI run `48990311351` green (wrapper validation, build/test/lint, article link check, documentation).
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
