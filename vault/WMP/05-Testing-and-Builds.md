@@ -213,6 +213,21 @@ Gate table P1-01 … P1-14 with per-item evidence: `docs/PHASE_1_ACCEPTANCE.md`.
 
 Not verified: the vehicle panel has never been displayed (no device, no emulator); SQL and the foreign key are proven by generated code and the schema JSON, not by execution; no migration has been exercised.
 
+## 2026-12-12 — the Russian diary entry published
+
+| Check | Result | Notes |
+|---|---|---|
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 14 files, 0 failures, before the site commit |
+| Site build in `jekyll/jekyll:3` with `TZ=UTC` | **PASS** | `done in 2.091 seconds` |
+| Built page `/wmp/engineering/2026/12/12/wmp-diary-in-russian-and-link-checks.html` | **PASS** | 17,583 bytes; Russian `<title>`; the index links the post |
+| Site commit `4d27af6` pushed to `gh-pages` | **PASS** | `8d89e43..4d27af6` |
+| GitHub Pages build for `4d27af6` | **PASS** | status `built`, 32 s (16:13:42 → 16:14:14 UTC) |
+| Live page and homepage | **PASS** | both answer 200; the live title is `WMP: Дневник переезжает на русский, ссылки под присмотром`; the homepage lists the post |
+
+Only the new file was staged in the site repository; `bundle install` rewrote `docs/Gemfile.lock` there and that change was left uncommitted and discarded with the temporary clone.
+
+Not verified: the live page was not opened in a browser — the evidence is live HTML and HTTP status; the `Check article links` job checks the staged posts in this repository, not the published pages, so a broken theme link would still pass it.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

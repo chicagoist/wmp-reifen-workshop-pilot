@@ -75,6 +75,7 @@ Updated: 2026-12-12
 - 2026-12-12: the site repository received the Russian articles as `8d89e43` on `gh-pages` (site source in `docs/`); the four URLs are unchanged because the filenames and categories stayed.
 - 2026-12-12: `bb0b6e3` — minimal customer screen, manual composition root and 4 view-model tests; `e3b548d` — the diary entry about the Russian switch and the link checks; `89a2da5` — memory for both. Pushed to `origin/main`; CI run `48990311351` green (wrapper validation, build/test/lint, article link check, documentation).
 - 2026-12-12: `19b70be` — optional vehicle panel, 5 more view-model tests (32 in total) and the Phase 1 gate report. Pushed to `origin/main`; CI run `48991635089` green in all four jobs.
+- 2026-12-12: the site repository received the fifth diary post, the entry on the Russian rewrite and the link check, as `4d27af6` on `gh-pages` (site source in `docs/`); the Pages build for that commit finished as `built` and the page is live.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
