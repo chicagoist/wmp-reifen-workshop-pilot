@@ -1,71 +1,71 @@
 ---
 layout: post
-title: "WMP: A Repository That Can Defend Itself"
+title: "WMP: Репозиторий, который умеет себя защищать"
 date: 2026-12-11 22:05:00 +0100
 categories: [wmp, engineering]
 tags: [github-actions, android, licensing, repository, obsidian, offline-first]
-excerpt: "The Workshop Management Platform got a public shape: a license, contributor rules, machine-checked documentation and a pipeline that failed on its first run — which is exactly what it was built to do."
+excerpt: "У Workshop Management Platform появилась публичная форма: лицензия, правила для участников, проверяемая машиной документация и пайплайн, который на первом запуске упал — ровно так, как и должен был."
 ---
 
-# A repository that can defend itself
+# Репозиторий, который умеет себя защищать
 
-A green build is a statement about one machine at one moment.
+Зелёная сборка — это утверждение об одной машине в один момент времени.
 
-That was the uncomfortable lesson of Phase 0. The Android baseline compiled, the lint task passed and the APK existed — but only on a machine that had spent an afternoon learning which JDK was a real JDK and which Android SDK package name the platform actually publishes now. Anything that depends on what a developer happens to have installed is not a baseline. It is a habit.
+В этом был неудобный урок Фазы 0. Android-основа компилировалась, задача lint проходила, APK существовал — но только на машине, которая потратила половину дня на выяснение того, какой JDK является настоящим JDK и какое имя пакета Android SDK платформа публикует сегодня. Всё, что зависит от того, что случайно установлено у разработчика, — не базовая сборка, а привычка.
 
-So today the [project](https://github.com/chicagoist/wmp-reifen-workshop-pilot) moved from "it builds here" to "it builds there, on every push, in an environment nobody has touched."
+Поэтому сегодня [проект](https://github.com/chicagoist/wmp-reifen-workshop-pilot) перешёл от «собирается здесь» к «собирается там, на каждый push, в окружении, которого никто не касался руками».
 
-## What a repository owes its reader
+## Что репозиторий должен своему читателю
 
-Before the first push, the project needed the unglamorous furniture that separates a folder of files from a repository someone can trust.
+До первого push проекту нужна была та негламурная обстановка, которая отличает папку с файлами от репозитория, которому можно доверять.
 
-A [`README`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/README.md) that states the truth on the first screen: build baseline only, no business features, Phase 1 locked. A [license](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/LICENSE) — MIT, deliberately permissive, because the pilot's value is in demonstrating an architecture rather than withholding one. A [`CONTRIBUTING`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CONTRIBUTING.md) file that explains how to run the build and what "done" means here. A [`CODE_OF_CONDUCT`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CODE_OF_CONDUCT.md), a [`SECURITY`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/SECURITY.md) policy, a [`CHANGELOG`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CHANGELOG.md) written in the vocabulary of software releases rather than milestones-past.
+[`README`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/README.md), который говорит правду на первом экране: только базовая сборка, никаких бизнес-функций, Фаза 1 заблокирована. [Лицензия](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/LICENSE) — MIT, намеренно разрешительная, потому что ценность пилота в демонстрации архитектуры, а не в её утаивании. [`CONTRIBUTING`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CONTRIBUTING.md), объясняющий, как запустить сборку и что здесь означает «готово». [`CODE_OF_CONDUCT`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CODE_OF_CONDUCT.md), политика [`SECURITY`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/SECURITY.md), [`CHANGELOG`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/CHANGELOG.md), написанный на языке релизов, а не «пройденных вех».
 
-And then the smaller mechanisms that do quiet, constant work: [issue forms](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/.github/ISSUE_TEMPLATE) that ask for a commit hash and an environment instead of accepting "it doesn't work", a [pull request template](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/PULL_REQUEST_TEMPLATE.md) with a table of verification commands and their real outcomes, [`CODEOWNERS`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/CODEOWNERS), [Dependabot](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/dependabot.yml) for both Gradle and the actions themselves, an [EditorConfig](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.editorconfig) so the next editor does not argue about indentation, and a [`.gitattributes`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.gitattributes) that keeps the Gradle wrapper's line endings honest across operating systems.
+А затем — более мелкие механизмы, которые делают тихую постоянную работу: [формы для issue](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/.github/ISSUE_TEMPLATE), которые просят хеш коммита и описание окружения вместо того, чтобы принимать «не работает», [шаблон pull request](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/PULL_REQUEST_TEMPLATE.md) с таблицей команд проверки и их реальных результатов, [`CODEOWNERS`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/CODEOWNERS), [Dependabot](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/dependabot.yml) и для Gradle, и для самих actions, [EditorConfig](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.editorconfig), чтобы следующий редактор не спорил об отступах, и [`.gitattributes`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.gitattributes), который сохраняет переводы строк Gradle wrapper честными на разных операционных системах.
 
-One detail deserves its own paragraph, because it is the kind of thing that decays silently: the vault. The project's memory — decisions, implementation state, test evidence, open questions — now lives in an Obsidian vault committed inside the repository, at [`vault/`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault). Its settings and plugins are versioned; the parts that are personal by nature are not. Workspace state is ignored, and so is any plugin file that caches credentials or remote endpoints. Memory you cannot review is not memory; it is folklore.
+Одна деталь заслуживает отдельного абзаца, потому что именно такие вещи тихо разрушаются: хранилище. Память проекта — решения, состояние реализации, свидетельства тестов, открытые вопросы — теперь живёт в Obsidian-хранилище, закоммиченном внутрь репозитория, в каталоге [`vault/`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault). Его настройки и плагины версионируются; то, что по своей природе личное, — нет. Состояние рабочего пространства игнорируется, как и любой файл плагина, кеширующий учётные данные или удалённые адреса. Память, которую нельзя проверить, — не память, а фольклор.
 
-## The pipeline earned its keep immediately
+## Пайплайн сразу оправдал себя
 
-The [first workflow](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) had three jobs: validate the Gradle wrapper, build/test/lint the application, and validate documentation.
+У [первого workflow](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) было три job: проверить Gradle wrapper, собрать/протестировать/проверить lint приложение и проверить документацию.
 
-The documentation job passed in eight seconds. It parses the YAML front matter of every Jekyll post and vault note ([`scripts/validate-front-matter.py`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/scripts/validate-front-matter.py)), and refuses to let `local.properties`, the local Android SDK, or a keystore be tracked. It also rejects a repository that has grown a private file by accident.
+Job документации прошёл за восемь секунд. Он разбирает YAML front matter каждой Jekyll-статьи и каждой заметки хранилища ([`scripts/validate-front-matter.py`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/scripts/validate-front-matter.py)) и не позволяет держать в репозитории `local.properties`, локальный Android SDK или keystore. Он же отвергает репозиторий, в который случайно попал приватный файл.
 
-The wrapper job passed in seven seconds. The wrapper JAR is genuine and unmodified, verified by checksum rather than by trust.
+Job wrapper прошёл за семь секунд. JAR wrapper настоящий и немодифицированный — проверено контрольной суммой, а не доверием.
 
-The build job failed before it compiled a single line of Kotlin:
+А job сборки упал ещё до того, как скомпилировал хоть одну строку Kotlin:
 
 ```text
 Warning: Failed to find package 'tools'
 Error: The process 'sdkmanager' failed with exit code 1
 ```
 
-The SDK setup action installs a default package list that still names `tools`, a package the Android repository no longer publishes. Nothing was wrong with the project. Something was wrong with the assumption that a setup step configured two years ago still describes today's SDK.
+Action для настройки SDK ставит список пакетов по умолчанию, в котором до сих пор упомянут `tools` — пакет, который репозиторий Android больше не публикует. С проектом всё было в порядке. Что-то было не в порядке с допущением, будто шаг настройки, написанный два года назад, всё ещё описывает сегодняшний SDK.
 
-The fix was to install only what the build needs — `platform-tools`, the `android-37.2` platform, build tools `37.0.0` — and to state in a comment why the default is not used. The second run finished green in six minutes and twelve seconds, with the debug APK and the lint report attached as artifacts.
+Исправление — ставить только то, что нужно сборке: `platform-tools`, платформу `android-37.2`, build tools `37.0.0`, — и написать в комментарии, почему значение по умолчанию не используется. Второй запуск стал зелёным за шесть минут двенадцать секунд, с debug APK и отчётом lint в артефактах.
 
-The failure is worth more than the pass. A pipeline that never fails has not been tested; it has only been started. This one demonstrated, on its first day, that it can catch a real environmental break before a human notices.
+Падение ценнее прохода. Пайплайн, который никогда не падал, не проверен — его всего лишь запускали. Этот же в первый же день показал, что умеет поймать настоящую поломку окружения раньше человека.
 
-## What is still not true
+## Что пока не стало правдой
 
-The build is verified; the application is not. No unit tests exist, so the `test` task is green in the narrow sense that it has nothing to run. No emulator has drawn the placeholder screen. The release workflow has never executed, because no tag exists yet, and the artifacts it would publish are debug-signed: there is no keystore, and inventing one for a pilot would be theatre.
+Сборка проверена; приложение — нет. Юнит-тестов не существует, поэтому задача `test` зелёная в узком смысле: ей нечего запускать. Ни один эмулятор не нарисовал заглушечный экран. Release-workflow ни разу не выполнялся, потому что тега ещё нет, а артефакты, которые он опубликовал бы, подписаны debug-ключом: keystore отсутствует, и выдумывать его для пилота было бы театром.
 
-The vault is configured on disk but has not been opened in the Obsidian application. Settings and plugin manifests are versioned; whether the calendar and template wiring behaves exactly as expected is a question for the first human who opens it.
+Хранилище настроено на диске, но не открывалось в приложении Obsidian. Настройки и манифесты плагинов версионируются; вопрос, ведёт ли себя связка календаря и шаблонов ровно так, как ожидается, — вопрос к первому человеку, который его откроет.
 
-Those limitations are written into the memory notes next to the successes, because a project that only remembers what worked cannot be trusted with what comes next.
+Эти ограничения записаны в заметках памяти рядом с успехами, потому что проекту, который помнит только то, что получилось, нельзя доверить следующее.
 
-## A tag is a promise, checked
+## Тег — это обещание, которое проверяют
 
-The pipeline proved it could build the application. It had not yet proved it could hand the application to anyone.
+Пайплайн доказал, что умеет собирать приложение. Он ещё не доказал, что умеет передать его кому-либо.
 
-So the baseline got a version. Tag [`v0.1.0`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/releases/tag/v0.1.0) was created on the commit that carries the Phase 0 state and pushed, and the release workflow did what release workflows are supposed to do: it ran tests, lint and assembly on a clean machine, copied the APK under a versioned name, and attached it to a GitHub Release. The job took fifty-five seconds.
+Поэтому у базовой сборки появилась версия. Тег [`v0.1.0`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/releases/tag/v0.1.0) был создан на коммите с состоянием Фазы 0 и запушен, а release-workflow сделал то, что release-workflow и должен делать: прогнал тесты, lint и сборку на чистой машине, скопировал APK под версионированным именем и прикрепил к GitHub Release. Job занял пятьдесят пять секунд.
 
-A green job is not evidence about the artifact, though — only about the job. The published APK was downloaded and inspected directly: `13,032,783` bytes, package `io.github.chicagoist.wmp.debug`, `versionCode 1`, `versionName 0.1.0-phase0-debug`, `minSdk 26`, compiling and targeting API 37, signed under the standard `CN=Android Debug` certificate.
+Зелёный job, однако, не свидетельство об артефакте — только о job. Опубликованный APK был скачан и осмотрен напрямую: `13 032 783` байта, пакет `io.github.chicagoist.wmp.debug`, `versionCode 1`, `versionName 0.1.0-phase0-debug`, `minSdk 26`, компиляция и target API 37, подпись стандартным сертификатом `CN=Android Debug`.
 
-That last fact is the honest part. The release channel works; release *signing* does not exist yet. There is no keystore and no signing secret in this repository, so the artifact says `debug` in its own name and must not be treated as production software. A demonstration release is a promise about the pipeline, not about the product — and the difference should be legible in the file name.
+Последний факт — честная часть. Канал релизов работает; релизной *подписи* ещё не существует. В репозитории нет ни keystore, ни секрета подписи, поэтому артефакт сам говорит `debug` в своём имени, и обращаться с ним как с продакшн-софтом нельзя. Демонстрационный релиз — обещание о пайплайне, а не о продукте, и эта разница должна читаться в имени файла.
 
-## Clean before loud
+## Сначала чисто, потом громко
 
-One decision is worth recording plainly: the history that had accumulated locally, never pushed anywhere, was rebuilt into a small set of commits that describe the project — rules, build baseline, governance, vault. Nothing public was rewritten, because nothing was public. The record now says what the software is, and nothing about the circumstances of its typing.
+Одно решение стоит записать прямо: история, накопившаяся локально и никуда не запушенная, была пересобрана в небольшой набор коммитов, описывающих проект — правила, базовую сборку, управление, хранилище. Ничего публичного не переписывалось, потому что публичного не было. Теперь запись говорит о том, что представляет собой софт, и ничего — об обстоятельствах его набора с клавиатуры.
 
-Phase 1 remains locked. A repository that can defend itself is a gate worth standing behind — and today the gate has a checksum, a pipeline, and a diary of its own failures.
+Фаза 1 остаётся заблокированной. Репозиторий, который умеет себя защищать, — ворота, за которыми стоит стоять, и сегодня у этих ворот есть контрольная сумма, пайплайн и собственный дневник неудач.
