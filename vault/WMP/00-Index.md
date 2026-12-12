@@ -30,7 +30,7 @@ Last updated: 2026-12-12
 | Area | State |
 |---|---|
 | Phase 0 — build baseline | **Done and verified** |
-| Phase 1 — Customer + optional Vehicle | **In progress** — owner authorized 2026-12-12; domain, repository contracts, Room schema v1 and 23 unit tests exist; no UI yet |
+| Phase 1 — Customer + optional Vehicle | **In progress** — owner authorized 2026-12-12; domain, repository contracts, Room schema v1, 27 unit tests and one customer screen exist; Vehicle has no UI |
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |

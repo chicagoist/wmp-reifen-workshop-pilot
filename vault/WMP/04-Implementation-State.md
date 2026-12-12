@@ -40,9 +40,18 @@ Updated: 2026-12-12
 - Build: Room 2.8.5, KSP 2.3.15, JUnit 4.13.2.
 - Tests: 23 JVM unit tests (validation 9, mapping 5, repository 9) — all green.
 
+## Done (Phase 1, second increment — 2026-12-12)
+
+- The owner authorized one more increment, choosing between a minimal screen and a use case. The screen was taken: a use case over the existing repository would only forward calls that already carry the rule.
+- Presentation: `ui/customers/CustomersViewModel` with one `StateFlow<CustomersUiState>` (`customers`, `nameInput`, `nameRequired`), `onNameChange` and `createCustomer`. The view model holds no validation rule: it sends the draft to the repository and renders the verdict.
+- UI: `CustomersScreen` (title, name field with a required hint, `Add customer` button, list or empty state) and `CustomersRoute`, which builds the view model through `viewModelFactory` from the repository passed in.
+- Composition: `WmpApplication` + `AppContainer` (lazy `WmpDatabase` and `RoomCustomerRepository`), declared as `android:name` in the manifest; `MainActivity` hosts `CustomersRoute` instead of the Phase 0 placeholder.
+- Build: `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1; `kotlinx-coroutines-test` 1.9.0 for JVM tests only, pinned to the coroutines version the build already resolves.
+- Tests: `CustomersViewModelTest` adds 4, so the suite is 27.
+
 ## Not started
 
-- Customer and Vehicle **UI**, use cases, editing and archiving; no screen reads or writes the new tables.
+- Vehicle **UI**, editing, archiving, search, navigation, theming and localisation; the customer screen is the only screen.
 - Inspection, Inventory, Warehouse, Collection, Disposal.
 - Hilt, WorkManager, Retrofit, navigation, theming, localisation, instrumented/UI tests.
 - Release signing, emulator/device verification, visual icon check.
@@ -62,6 +71,7 @@ Updated: 2026-12-12
 - 2026-12-12: `c1007e8` — memory records the repository becoming public, the local Jekyll build, the 61-link audit and the `TZ=UTC` caveat. Pushed to `origin/main`; CI run `48984142564` green (wrapper validation, build/test/lint, documentation).
 - 2026-12-12: `56679af` — link checking for the staged articles in CI (`lycheeverse/lychee-action@v2.9.0`, `.lychee.toml`); `31fd8b5` — the four diary posts rewritten in Russian, with the vault sentence corrected. Both on `main`.
 - 2026-12-12: the site repository received the Russian articles as `8d89e43` on `gh-pages` (site source in `docs/`); the four URLs are unchanged because the filenames and categories stayed.
+- 2026-12-12: `bb0b6e3` — minimal customer screen, manual composition root and 4 view-model tests; `e3b548d` — the diary entry about the Russian switch and the link checks. Both on `main`.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked

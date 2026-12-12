@@ -181,6 +181,22 @@ CI addition: `.github/workflows/ci.yml` gained a `Check article links` job — `
 
 Not verified: the published pages were not inspected in a browser after the Russian rewrite — the evidence is the built HTML and the live HTTP status. The link job checks the staged posts, not the built site, so a broken theme link would not be caught by it.
 
+## 2026-12-12 — minimal customer screen
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` | **PASS** | `BUILD SUCCESSFUL in 3m 2s`, 54 tasks (8 executed, 46 up-to-date) |
+| `testDebugUnitTest` | **PASS** | **27 tests, 0 failures** (23 existing + 4 in `CustomersViewModelTest`) |
+| `lintDebug` | **PASS** | **0 errors, 2 warnings**: newer Gradle 9.9.4, and `kotlinx-coroutines-test` 1.9.0 while 1.11.0 exists |
+| `aapt2 dump badging` | **PASS** | 13,368,037 bytes; `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37` |
+| `aapt2 dump xmltree … AndroidManifest.xml` | **PASS** | `application android:name="io.github.chicagoist.wmp.WmpApplication"`, launcher `MainActivity` |
+
+A first run of the suite failed one test: it asserted that a rejected blank name produced zero repository calls, while the fake counted the attempt before validating. The assertion was wrong, not the behaviour — the draft does reach the repository, which refuses it — so the test now asserts one attempt and an empty customer list.
+
+`kotlinx-coroutines-test` is pinned to 1.9.0 deliberately: that is the `kotlinx-coroutines-core` version the existing dependencies resolve to, and a newer test artifact than the core would be a mismatch.
+
+Not verified: the screen has never been displayed — no device and no emulator image — so layout, keyboard behaviour and the empty state are build-verified only; the view model is tested on the JVM with `StandardTestDispatcher` and an in-memory repository, not through Room.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

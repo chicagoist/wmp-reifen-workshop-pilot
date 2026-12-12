@@ -22,6 +22,7 @@ tags:
 
 8. **Phase 1 first increment** — resolved 2026-12-12: Customer + optional Vehicle domain, repository contracts, Room schema v1 with exported schema, and 23 unit tests; committed after the owner authorized Phase 1 in session.
 9. **Article language and the stale "vault stays private" sentence** — resolved 2026-12-12: the owner asked for the articles in Russian, so all four were rewritten and republished, and the sentence now states that `vault/` is readable in the public repository. Site commit `8d89e43`.
+10. **Second Phase 1 increment** — authorized 2026-12-12: a minimal customer screen (list + create) over the existing repository; the record is `docs/PHASE_1_AUTHORIZATION.md` §7.
 
 ## Open questions
 
@@ -35,7 +36,7 @@ tags:
 
 ## Backlog (not authorized)
 
-- Phase 1 next increment: a minimal UI or use case over the existing repositories, and/or the first instrumented Room test.
+- Phase 1 next increment (needs its own approval): Vehicle UI, customer editing/archiving, or the first instrumented Room test.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
 - Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device, `gradle/actions/setup-gradle` v4 → v6 (still `node20`).
 - Article link checking is in CI (the `Check article links` job); its coverage is the staged posts only, not the built site, and it needs network access to GitHub. The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.
