@@ -17,6 +17,8 @@ tags:
 3. **`upload-artifact` 4→7** — resolved 2026-12-12: re-applied on current `main` as `d1e3638`, merged via PR #8 (`873ef14`), exercised by CI run `48900266256`.
 4. **Application icon and launcher label** — resolved 2026-12-12: adaptive vector icon with a monochrome layer and one application label; `MissingApplicationIcon` and `RedundantLabel` are gone.
 5. **Phase 1 authorization format** — resolved 2026-12-12: `docs/PHASE_1_AUTHORIZATION.md` collects the six blocking decisions and a fill-in record; it is not an authorization.
+6. **Backup configuration** — resolved 2026-12-12: `res/xml/backup_rules.xml` and `res/xml/data_extraction_rules.xml` exclude every storage domain, so `DataExtractionRules` no longer warns; the decision is recorded in `docs/BUILD_BASELINE.md` §12.
+7. **`gradle/actions/wrapper-validation` runtime** — resolved 2026-12-12: bumped 4 → 6 (`node24`).
 
 ## Open questions
 
@@ -31,7 +33,7 @@ tags:
 
 - Phase 1: Customer + optional Vehicle domain, repository contracts, Room persistence, explicit migrations, validation tests.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
-- Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device. The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.
+- Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device, `gradle/actions/setup-gradle` v4 → v6 (still `node20`). The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.
 
 ## Constraints to keep
 

@@ -13,7 +13,7 @@ The application has no customers, no vehicles, no inspections, and no inventory.
 
 Seven Dependabot pull requests arrived earlier. Six went in; the seventh — `actions/upload-artifact` from 4 to 7 — was closed, not rejected. Its branch had been cut before a fix to the Android SDK setup, so it failed for a reason that had nothing to do with the action itself. The honest move was not to reopen it and wait for a rebase, but to re-apply the change on top of the current `main` and let CI speak.
 
-It spoke quickly. The runner downloaded `upload-artifact@v7`, both artifact steps completed, and the run published a debug APK and the lint report. The Node.js 20 deprecation notice that had been trailing those steps is gone from them; it now appears only for the Gradle wrapper validation action, which is a separate dependency.
+It spoke quickly. The runner downloaded `upload-artifact@v7`, both artifact steps completed, and the run published a debug APK and the lint report. The Node.js 20 deprecation notice that had been trailing those steps is gone from them; it remained only for the Gradle wrapper validation action, until that one was moved forward later the same day.
 
 ## A tyre, drawn in vectors
 
@@ -31,12 +31,26 @@ The source was correct; `merged_res` was stale and still contained only the draw
 
 ## Two warnings left, and why they stay
 
-Lint went from five warnings to two. The remaining pair is not an oversight:
+Lint went from five warnings to two. The remaining pair was not an oversight:
 
 - `AndroidGradlePluginVersion` reports that a newer Gradle exists. Upgrading a toolchain is a decision with its own verification, not a side effect of adding an icon.
 - `DataExtractionRules` reports that `android:allowBackup` is deprecated and should be replaced by a data-extraction-rules resource. Choosing what a local-first application may or may not back up is a product decision, and the current answer — back up nothing — is deliberate.
 
-Leaving a warning with a reason is different from leaving it unnoticed.
+Leaving a warning with a reason is different from leaving it unnoticed. The second one did not survive the afternoon.
+
+## What may not leave the device
+
+A deliberate answer is only half a decision if the platform never hears it. `android:allowBackup="false"` was doing the job on older releases and saying nothing useful from Android 12 onward, where the attribute was deprecated and split in two: cloud backup, and device-to-device transfer. An application that refuses one but not the other has not really refused anything — a new phone would simply inherit the workshop.
+
+So the policy is now written twice, once per era. `res/xml/backup_rules.xml` serves Android 11 and lower through `android:fullBackupContent`; `res/xml/data_extraction_rules.xml` serves Android 12 and higher through `android:dataExtractionRules`. Both exclude the `root`, `file`, `database`, `sharedpref` and `external` domains, in the cloud-backup and device-transfer sections alike, and the old attribute stays because it still governs cloud backup below Android 12 and states the intent where a reader will look first.
+
+There is a difference between configuration that denies access to data and configuration that is merely silent about it. Excluding every domain explicitly makes the second kind impossible to mistake for the first: nothing is included by default, because the rules say so, not because nobody asked.
+
+Lint agreed. One warning remains, the newer-Gradle notice, and it is the only one that still asks a question with no engineering answer inside this increment.
+
+## The last Node.js 20 notice
+
+One loose end remained outside the app. `gradle/actions` had shipped a sixth major, and `wrapper-validation` was still pinned to v4, running on a runtime GitHub is retiring. Version 6 runs on `node24` and takes the same inputs, so the change is a version string and a green wrapper job. `setup-gradle`, still on v4 and therefore still on `node20`, is the one member of that family left behind; moving it is a separate change with its own risk, not a reflexive bump.
 
 ## Making authorization a document
 

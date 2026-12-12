@@ -113,9 +113,18 @@ Not verified: an actual Remotely Save sync (no remote configured), any Copilot r
 | Artifacts of run `48900266256` | **Uploaded** | `wmp-debug-apk` 12,541,083 bytes, `wmp-lint-report` 24,462 bytes |
 | CI run `48900865851` on `main` (`ab36850`) | **PASS** | Post-merge run: wrapper, build/test/lint, documentation |
 
-Lint warnings went 5 → 4 → 2. Fixed: `MissingApplicationIcon`, `RedundantLabel`, `MonochromeLauncherIcon`, `ObsoleteSdkInt`. Remaining and deliberately left: `AndroidGradlePluginVersion` (Gradle 9.9.4 available) and `DataExtractionRules` (deprecated `android:allowBackup`, which needs a product decision).
+Lint warnings went 5 → 4 → 2 → 1. Fixed: `MissingApplicationIcon`, `RedundantLabel`, `MonochromeLauncherIcon`, `ObsoleteSdkInt`, and later `DataExtractionRules` (resolved by writing real backup rules, not by suppression). Remaining and deliberately left: `AndroidGradlePluginVersion` (Gradle 9.9.4 available).
 
-`actions/upload-artifact` 4 → 7 is now on `main` and was exercised by the runner (`SHA:cf430e0…`). The Node.js 20 notice no longer comes from the artifact steps; it remains only for `gradle/actions/wrapper-validation@v4`.
+`actions/upload-artifact` 4 → 7 is now on `main` and was exercised by the runner (`SHA:cf430e0…`). The Node.js 20 notice no longer comes from the artifact steps; `gradle/actions/wrapper-validation` was then bumped 4 → 6 (`node24`, unchanged inputs). `gradle/actions/setup-gradle` is still v4 (`node20`), so it is the only remaining action of that family that could still surface the notice.
+
+## 2026-12-12 — backup policy and wrapper validation v6
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew --no-daemon lintDebug assembleDebug` | **PASS** | `BUILD SUCCESSFUL in 2m 37s`; lint **0 errors, 1 warning** (only `AndroidGradlePluginVersion`) |
+| `aapt2 dump xmltree app-debug.apk --file AndroidManifest.xml` | **PASS** | `allowBackup=false`, `fullBackupContent=@xml/backup_rules`, `dataExtractionRules=@xml/data_extraction_rules` |
+| `unzip -l app-debug.apk` | **PASS** | `res/xml/backup_rules.xml` and `res/xml/data_extraction_rules.xml` are packaged |
+| CI run `48915407044` on `main` (`26838ae`) | **PASS** | wrapper validation on `@v6`, build/test/lint, documentation |
 
 Not verified: the icon has not been seen on a launcher — no device or emulator is available, so visual quality and monochrome tinting are unchecked.
 
