@@ -12,12 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - CI workflow (Gradle wrapper validation, `assembleDebug`, `test`, `lintDebug`, documentation validation, artifact upload) and tag-driven demonstration release workflow.
 - Canonical Obsidian vault at `vault/` with versioned settings, templates and the WMP project memory migrated from the former `project-memory/` mirror.
 - Adaptive launcher icon (vector tyre, hub and spokes on a dark background, plus a monochrome layer) and the stable launcher label `WMP Reifen Pilot`.
+- Explicit backup policy: `res/xml/backup_rules.xml` and `res/xml/data_extraction_rules.xml` exclude every storage domain from cloud backup and device transfer, matching the local-first rule.
 - `docs/PHASE_1_AUTHORIZATION.md`: the checklist the owner completes to authorize the first Phase 1 slice explicitly.
 
 ### Changed
 
 - `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
 - Removed the redundant launcher activity label in favour of the application label.
+- `gradle/actions/wrapper-validation` 4 → 6, so wrapper validation runs on `node24`; the Node.js 20 notice is gone from that step.
 
 ## [0.1.0] — 2026-12-11
 

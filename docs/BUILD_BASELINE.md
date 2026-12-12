@@ -90,7 +90,7 @@ AGP 9 has **built-in Kotlin**, so `org.jetbrains.kotlin.android` is not applied;
 | `gradle/wrapper/*`, `gradlew`, `gradlew.bat` | Reproducible Gradle 9.6.0 |
 | `app/build.gradle.kts` | App module, Compose enabled, no business dependencies |
 | `app/proguard-rules.pro` | Referenced by the release block; intentionally empty |
-| `app/src/main/AndroidManifest.xml` | One launcher activity, no permissions, `allowBackup="false"` |
+| `app/src/main/AndroidManifest.xml` | One launcher activity, no permissions; backup disabled via `allowBackup="false"`, `android:fullBackupContent` and `android:dataExtractionRules` |
 | `app/src/main/res/values/strings.xml` | Single `app_name` string |
 | `app/src/main/java/io/github/chicagoist/wmp/MainActivity.kt` | Compose shell with a placeholder text only |
 | `.gitignore` | Excludes build output, `local.properties`, `.android-sdk/`, keystores, IDE files |
@@ -144,7 +144,7 @@ Failures encountered and fixed during the same session (kept here for honesty an
 - The build depends on machine-local paths (`local.properties`, chosen `JAVA_HOME`); CI was added later the same day (§9).
 - `minSdk 26`, `targetSdk 37`, no signing configuration, no app icon — all Phase 0 defaults.
 - The package directory is the project root; Gradle files and the `app/` module must move together if the layout ever changes.
-- `allowBackup="false"` is a conservative default for local-first data; export/backup is an explicit future decision.
+- Backup is disabled by policy: `res/xml/backup_rules.xml` (API 26–30) and `res/xml/data_extraction_rules.xml` (API 31+) exclude every storage domain, and `allowBackup="false"` stays (§12). Export is an explicit future decision.
 
 ## 8. Phase 1 prerequisites
 
@@ -188,4 +188,13 @@ Limitation: the APK is debug-signed because no keystore or signing secret exists
 - The application gained an adaptive launcher icon and keeps the launcher label defined once, on `<application>`; `MissingApplicationIcon` and `RedundantLabel` are therefore gone.
 - `docs/PHASE_1_AUTHORIZATION.md` records the decisions the owner must take before Phase 1 can start. It is a checklist, not an authorization.
 
-The lint warnings that remain are unrelated to these changes: a newer Gradle/Kotlin version notice and the deprecated `android:allowBackup` attribute, each requiring a separate decision.
+The lint warnings that remain are unrelated to these changes: a newer Gradle/Kotlin version notice and the deprecated `android:allowBackup` attribute, each requiring a separate decision. The backup decision was taken later the same day (§12).
+
+## 12. Addendum — backup policy and action runtime
+
+The deprecated `android:allowBackup` warning was resolved by implementing the policy instead of suppressing it:
+
+- `res/xml/backup_rules.xml` (`android:fullBackupContent`, Android 11 and lower) and `res/xml/data_extraction_rules.xml` (`android:dataExtractionRules`, Android 12 and higher) exclude the `root`, `file`, `database`, `sharedpref` and `external` domains, for cloud backup and device transfer alike. `allowBackup="false"` stays: it still governs cloud backup below Android 12 and records the intent next to the rules.
+- Rationale: WMP is local-first, so workshop, customer and inventory data must not leave the device through system backup or device-to-device transfer. A future export feature will be explicit product functionality, not OS backup.
+- Verified: `lintDebug` and `assembleDebug` pass; lint is **0 errors, 1 warning** (only the newer-Gradle notice). `aapt2 dump xmltree` shows `allowBackup=false`, `fullBackupContent=@xml/backup_rules` and `dataExtractionRules=@xml/data_extraction_rules` in the packaged manifest, and both XML resources are in the APK.
+- `gradle/actions/wrapper-validation` 4 → 6 in `ci.yml` (the v6 major runs on `node24` with unchanged inputs). `gradle/actions/setup-gradle` remains at v4 (`node20`); moving it to v6 is a separate change.
