@@ -34,7 +34,7 @@ Last updated: 2026-12-12
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
-| Articles | Five WMP diary posts, since 2026-12-12 written in Russian and published on `chicagoist.github.io`; the latest, on the Russian rewrite and the article link check, went live as site commit `4d27af6`, corrected by `c54122b` |
+| Articles | Six WMP diary posts, since 2026-12-12 written in Russian. Five are published on `chicagoist.github.io` (last live: site commit `c54122b`); the sixth, on the Phase 1 gate, is written and validated but **not published** — publication needs explicit authorization |
 | Vault | Opened in Obsidian 1.15.1 and verified: daily notes, templates, 8 plugins load; credential-dependent plugins not exercised |
 
 ## Status vocabulary

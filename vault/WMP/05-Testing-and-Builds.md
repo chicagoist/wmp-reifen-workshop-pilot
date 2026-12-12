@@ -241,6 +241,17 @@ Not verified: the live page was not opened in a browser — the evidence is live
 
 The acceptance is a decision about evidence that already existed. It is not new verification, and the limitations of that evidence — no device, no real SQLite, no migration, no release signing, no localisation — carry over unchanged.
 
+## 2026-12-12 — diary entry on the Phase 1 gate
+
+| Check | Result | Notes |
+|---|---|---|
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 15 files (6 posts, 9 notes), 0 failures |
+| `lycheeverse/lychee --config .lychee.toml jekyll/_posts` | **PASS** | 65 checks, 48 unique links, **0 errors** in 3.3 s |
+| Post date and path | **PASS** | `2026-12-12 17:10:00 +0100` → `/wmp/engineering/2026/12/12/wmp-phase-1-gate.html`; the time is before the current UTC time, so Jekyll will not treat it as future-dated |
+| Site build | **Not run** | the site repository is not checked out locally; the build was verified for the previous post only |
+
+Not verified: the article has not been rendered by Jekyll or read in a browser — only front matter and link resolution were checked. It is not published; publication needs an explicit instruction.
+
 ## Not verified
 
 - No device or emulator execution of the APK.
