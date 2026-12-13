@@ -99,12 +99,17 @@ fun CustomersScreen(
             value = state.nameInput,
             onValueChange = onNameChange,
             label = { Text("Customer name") },
+            placeholder = { Text("e.g. Autohaus Nord") },
             singleLine = true,
             isError = state.nameRequired,
-            supportingText = if (state.nameRequired) {
-                { Text("A customer needs a name.") }
-            } else {
-                null
+            supportingText = {
+                Text(
+                    if (state.nameRequired) {
+                        "A customer needs a name."
+                    } else {
+                        "The name is the owner of every vehicle in this panel."
+                    },
+                )
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -162,9 +167,11 @@ fun CustomersScreen(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         } else {
-                            state.vehicles.forEach { vehicle ->
+                            state.vehicles.forEachIndexed { index, vehicle ->
                                 VehicleRow(
+                                    number = index + 1,
                                     vehicle = vehicle,
+                                    owner = state.selectedCustomerName,
                                     values = state.vehicleSpecs[vehicle.id]
                                         ?.let { spec -> wheelValuesLine(spec) },
                                 )
@@ -183,12 +190,18 @@ fun CustomersScreen(
                             value = state.vehicleDescription,
                             onValueChange = onVehicleDescriptionChange,
                             label = { Text("Vehicle description") },
+                            placeholder = { Text("e.g. BMW 320d, black") },
                             singleLine = true,
                             isError = state.vehicleDescriptionRequired,
-                            supportingText = if (state.vehicleDescriptionRequired) {
-                                { Text("A vehicle needs a description.") }
-                            } else {
-                                null
+                            supportingText = {
+                                Text(
+                                    if (state.vehicleDescriptionRequired) {
+                                        "A vehicle needs a description."
+                                    } else {
+                                        "Make, model and colour. Two cars with the same text are " +
+                                            "told apart by the plate or the VIN."
+                                    },
+                                )
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -197,7 +210,11 @@ fun CustomersScreen(
                             value = state.vehiclePlate,
                             onValueChange = onVehiclePlateChange,
                             label = { Text("Registration plate (optional)") },
+                            placeholder = { Text("e.g. B-AB 1234") },
                             singleLine = true,
+                            supportingText = {
+                                Text("Optional. A plate makes the car easy to find on the yard.")
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         )
 
@@ -206,12 +223,15 @@ fun CustomersScreen(
                             value = state.vehicleVin,
                             onValueChange = onVehicleVinChange,
                             label = { Text("VIN (optional)") },
+                            placeholder = { Text("17 characters, e.g. WBA…") },
                             singleLine = true,
                             isError = vinError != null,
-                            supportingText = if (vinError != null) {
-                                { Text(vinError) }
-                            } else {
-                                null
+                            supportingText = {
+                                Text(
+                                    vinError
+                                        ?: "17 characters, no I, O or Q. The VIN brings the " +
+                                        "wheel values to this row.",
+                                )
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -229,25 +249,28 @@ fun CustomersScreen(
 /**
  * One vehicle of a customer.
  *
- * The wheel values come from the vehicle data screen, keyed by the VIN. A
- * vehicle without a VIN, or without a stored value, says so instead of showing
- * a number the workshop never confirmed.
+ * The number and the owner are shown because a workshop often has two cars
+ * with the same description. The wheel values come from the vehicle data
+ * screen, keyed by the VIN; a vehicle without a VIN, or without a stored
+ * value, says so instead of showing a number the workshop never confirmed.
  */
 @Composable
-private fun VehicleRow(vehicle: Vehicle, values: String?) {
+private fun VehicleRow(vehicle: Vehicle, number: Int, owner: String?, values: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = vehicle.registrationPlate
+            text = "Vehicle $number · " + (vehicle.registrationPlate
                 ?.let { plate -> "${vehicle.description} · $plate" }
-                ?: vehicle.description,
+                ?: vehicle.description),
             style = MaterialTheme.typography.bodyMedium,
         )
-        vehicle.vin?.let { vin ->
-            Text(
-                text = "VIN: ${vin.value}",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(
+            text = "Owner: ${owner ?: "not known"}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            text = vehicle.vin?.let { vin -> "VIN: ${vin.value}" } ?: "VIN: not entered",
+            style = MaterialTheme.typography.bodySmall,
+        )
         Text(
             text = values ?: "No wheel values for this vehicle yet.",
             style = MaterialTheme.typography.bodySmall,

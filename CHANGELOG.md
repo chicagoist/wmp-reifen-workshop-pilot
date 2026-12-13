@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `docs/DATA_SOURCE_REQUESTS.md`: contact addresses of TecAlliance, Autodata, HaynesPro and Hella Gutmann, their trial terms, and a ready message in German and English that asks for a trial, a price, and an advertising-funded model.
 - Room schema 4 with `MIGRATION_3_4`, which adds the nullable `bodyType`, `fuelType`, `tyreSize` and `boltCount` columns to `wheel_specs`; the exported schema 4 matches it.
 - `WheelSpecValidator` now needs the make and the model, and accepts a tyre size or a bolt count as a stored value. 7 more unit tests for these rules, plus the view-model and repository cases for the new fields.
+- Every field on both screens now carries a hint: a grey example inside the empty field and one line under it that says what to enter and where to find it. The dropdowns show the same line under the button.
+- A vehicle row on the customer screen now shows a number, the owner and `VIN: not entered` when the VIN is missing, so three cars with the same description can be told apart.
 
 ### Changed
 

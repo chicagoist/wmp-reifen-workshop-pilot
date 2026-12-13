@@ -141,12 +141,15 @@ fun VinScreen(
             value = state.vinInput,
             onValueChange = onVinChange,
             label = { Text("VIN") },
+            placeholder = { Text("17 characters, e.g. WBADT43452G296706") },
             singleLine = true,
             isError = vinError != null,
-            supportingText = if (vinError != null) {
-                { Text(vinError) }
-            } else {
-                null
+            supportingText = {
+                Text(
+                    vinError
+                        ?: "Printed on the VIN plate under the windscreen and in the " +
+                        "registration document. 17 characters, no I, O or Q.",
+                )
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -245,8 +248,8 @@ fun VinScreen(
             }
 
             Text(
-                text = "Values from bar are stored as kPa. Write down the source, so the " +
-                    "workshop can check the number later.",
+                text = "The values stay on this phone. To correct a value, save a newer one: " +
+                    "the older row stays in the database as the history.",
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -254,39 +257,45 @@ fun VinScreen(
                 text = "Vehicle",
                 style = MaterialTheme.typography.titleSmall,
             )
-            Text(
-                text = "The VIN answer fills these fields. Correct them when the vehicle " +
-                    "document says something else.",
-                style = MaterialTheme.typography.bodySmall,
-            )
             OutlinedTextField(
                 value = state.makeInput,
                 onValueChange = onMakeChange,
                 label = { Text("Make") },
+                placeholder = { Text("e.g. BMW") },
                 singleLine = true,
+                supportingText = {
+                    Text("Filled from the VIN. Correct it from the registration document.")
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.modelInput,
                 onValueChange = onModelChange,
                 label = { Text("Model") },
+                placeholder = { Text("e.g. 320d") },
                 singleLine = true,
+                supportingText = {
+                    Text("Filled from the VIN. A European car often comes without a model.")
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             ChoiceField(
                 label = "Model year",
+                hint = "As printed in the registration document (field B).",
                 selected = state.yearInput.toIntOrNull(),
                 options = modelYears,
                 onSelect = { year -> onYearChange(year?.toString()) },
             )
             ChoiceField(
                 label = "Body type",
+                hint = "Pick the closest shape. It is workshop wording, not a legal class.",
                 selected = state.bodyTypeInput,
                 options = bodyTypes,
                 onSelect = onBodyTypeChange,
             )
             ChoiceField(
                 label = "Fuel type",
+                hint = "As printed in the registration document (field P.3).",
                 selected = state.fuelTypeInput,
                 options = fuelTypes,
                 onSelect = onFuelTypeChange,
@@ -300,12 +309,14 @@ fun VinScreen(
                 value = state.tyreSizeInput,
                 onValueChange = onTyreSizeChange,
                 label = { Text("Tyre size") },
-                placeholder = { Text("205/55 R16 91V") },
+                placeholder = { Text("e.g. 205/55 R16 91V") },
                 singleLine = true,
+                supportingText = { Text("On the tyre sidewall, and on the door-frame label.") },
                 modifier = Modifier.fillMaxWidth(),
             )
             ChoiceField(
                 label = "Wheel bolts",
+                hint = "Count the bolts on one wheel. A centre-lock wheel has one nut.",
                 selected = state.boltCountInput,
                 options = boltCounts,
                 onSelect = onBoltCountChange,
@@ -314,8 +325,12 @@ fun VinScreen(
                 value = state.torqueInput,
                 onValueChange = onTorqueChange,
                 label = { Text("Wheel bolt torque (N·m)") },
+                placeholder = { Text("e.g. 130") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                supportingText = {
+                    Text("Newton metres, one value for one bolt. From the manual or the journal.")
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -327,24 +342,32 @@ fun VinScreen(
                 value = state.pressureFrontInput,
                 onValueChange = onPressureFrontChange,
                 label = { Text("Tyre pressure front (bar)") },
+                placeholder = { Text("e.g. 2.2") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                supportingText = { Text("bar, as on the door-frame label or in the manual.") },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.pressureRearInput,
                 onValueChange = onPressureRearChange,
                 label = { Text("Tyre pressure rear (bar)") },
+                placeholder = { Text("e.g. 2.4") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                supportingText = { Text("bar. A loaded car often needs more; write that in the note.") },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.sourceNoteInput,
                 onValueChange = onSourceNoteChange,
                 label = { Text("Where do the values come from?") },
+                placeholder = { Text("e.g. Door-frame label, checked 13.12.2026") },
                 singleLine = false,
                 isError = manualError != null,
+                supportingText = {
+                    Text("Required. A page and a date in the workshop journal are enough.")
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (manualError != null) {
@@ -377,6 +400,7 @@ fun VinScreen(
 @Composable
 private fun <T> ChoiceField(
     label: String,
+    hint: String,
     selected: T?,
     options: List<Choice<T>>,
     onSelect: (T?) -> Unit,
@@ -386,34 +410,43 @@ private fun <T> ChoiceField(
     val selectedLabel = options.firstOrNull { option -> option.value == selected }?.label
         ?: "not specified"
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        OutlinedButton(
-            onClick = { expanded = true },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("$label: $selectedLabel")
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            DropdownMenuItem(
-                text = { Text("Not specified") },
-                onClick = {
-                    onSelect(null)
-                    expanded = false
-                },
-            )
-            options.forEach { option ->
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("$label: $selectedLabel")
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text("Not specified") },
                     onClick = {
-                        onSelect(option.value)
+                        onSelect(null)
                         expanded = false
                     },
                 )
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.label) },
+                        onClick = {
+                            onSelect(option.value)
+                            expanded = false
+                        },
+                    )
+                }
             }
         }
+        Text(
+            text = hint,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
