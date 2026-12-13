@@ -286,3 +286,19 @@ Not verified: no device or emulator, so the dropdowns, the hint block and the pr
 - No UI renders the new domain models — the increment ships no screen.
 - No release-signed artifact; release workflow publishes debug-signed demonstration builds only.
 - No performance or startup measurement.
+
+## 2026-12-13 — vehicle identity, change and delete; authorship check
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew :app:assembleDebug :app:testDebugUnitTest` | **PASS** | `BUILD SUCCESSFUL in 16s`; **109 tests, 0 failures, 0 errors, 0 skipped** (was 88) |
+| `./gradlew :app:lintDebug` | **PASS** | `BUILD SUCCESSFUL in 48s`, 0 errors |
+| `python3 scripts/check-authorship.py` before the rewrite | **FAIL (exit 1)** | 10 findings: the fixture footer in the five unpushed commits |
+| `python3 scripts/check-authorship.py` after the rewrite | **PASS (exit 0)** | `OK: authors are Valerii Dubkoff aka chicagoist, no AI attribution (origin/main..HEAD)` |
+| `git push origin main` | **PASS** | `99dac55..359ed8c  main -> main` |
+
+The first version of the script also matched the word `copilot`, which is the name of an Obsidian community plugin in `vault/README.md`. The file scan now matches only an authorship credit (a tool name in a footer, a co-author trailer, a generated-by line, the robot emoji); the commit scan keeps the wider tool list. A note that must quote the forbidden form carries the marker `check-authorship: allow` on that line, and the scan skips it.
+
+Compile errors found and fixed: `RoomVehicleRepositoryTest` used a `dao` variable that the test did not declare, and `FakeVehicleDao` had a property and a function with the same name.
+
+Not verified: the edit and delete controls, the confirm dialogs and the VIN-or-plate error were never displayed — no device and no emulator. No test opens a real SQLite database, so the new DAO queries are checked by generated code only.

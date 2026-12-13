@@ -92,11 +92,14 @@ Proposed slices (each needs its own authorization):
 12. **VIN on non-US cars.** Answered for now: when vPIC returns nothing usable, the app shows the WMI data and says the model and year are missing; when the WMI is not in the bundled list either, it says that no data exists. No invented values.
 13. **Bundled test database licence.** The `vin_cut` variant is committed to the repository as a test dataset. Confirm that this is allowed, and replace it with the purchased database or remove it after the trial.
 14. **Size of the camera model.** The ML Kit text model is bundled so recognition works offline; the debug APK grew to 61,981,677 bytes. Open: is that size acceptable on the workshop devices, and should the release package use ABI splits? The download variant of ML Kit is not an option while the pilot is offline-first.
-15. **VIN formats the camera cannot read.** A VIN printed with hyphens (`WBA-DT43-…`) is refused on purpose, because a 17-character cut out of a longer run would be a wrong identifier. Open: does the owner want hyphen groups accepted when the whole line is a VIN, or is typing the fallback good enough?
+15. **Vehicle identity at intake.** Resolved 2026-12-13 by the owner: a vehicle needs a VIN or a registration plate. `VehicleValidator` rejects a vehicle with neither; the VIN stays nullable in the database.
+16. **Editing and deleting a customer or a vehicle.** Resolved 2026-12-13 by the owner: both exist. A change keeps the identifier, the customer link and the creation time; a delete asks for confirmation; a deleted customer leaves its vehicles without an owner.
+17. **Tool attribution in commits.** Resolved 2026-12-13: a tool footer was found in five unpushed commits and removed before the push. `PROJECT_RULES.md` §5 now names the owner as the only author, and `scripts/check-authorship.py` fails the check on any tool credit. The twelve older commits that are already published still carry the footer in their message; they are not rewritten, because that needs a force-push.
+18. **VIN formats the camera cannot read.** A VIN printed with hyphens (`WBA-DT43-…`) is refused on purpose, because a 17-character cut out of a longer run would be a wrong identifier. Open: does the owner want hyphen groups accepted when the whole line is a VIN, or is typing the fallback good enough?
 
 ## Backlog (not authorized)
 
-- Next increments (each needs its own approval): customer editing/archiving, an instrumented Room test with an emulator in CI, or the first migration with a migration test.
+- Next increments (each needs its own approval): customer archiving (customer and vehicle editing and deleting exist since 2026-12-13), an instrumented Room test with an emulator in CI, or the first migration with a migration test.
 - Later: inspection capture, inventory, warehouse transfers, collection, disposal.
 - Tooling: release signing, emulator smoke test in CI, visual check of the launcher icon on a device, `gradle/actions/setup-gradle` v4 → v6 (still `node20`).
 - Article link checking is in CI (the `Check article links` job); its coverage is the staged posts only, not the built site, and it needs network access to GitHub. The tag-driven release workflow itself is verified (`v0.1.0`), only production signing is missing.

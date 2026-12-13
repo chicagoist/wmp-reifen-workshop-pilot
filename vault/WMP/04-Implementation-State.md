@@ -141,6 +141,14 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - 2026-12-13: `f2580e3` — camera VIN reading and the wheel values on the customer's vehicle row: CameraX and the bundled ML Kit model, `VinTextFinder`, schema 3 with `MIGRATION_2_3`, the VIN field and the value lines, 20 more tests (78 in total).
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
+## Done (owner identity, vehicle identity, change and delete — 2026-12-13)
+
+- Authorship rule: `PROJECT_RULES.md` §5 "The author is always the owner" names Valerii Dubkoff aka chicagoist as the only author of every commit, push, pull request, tag and release. No tool footer, no co-author trailer from software, no generated-by line. `scripts/check-authorship.py` checks the unpushed commits and the notes; it exits 1 on a match.
+- The five local commits `a783335`, `64690a8`, `388404b`, `9002b79`, `89ae30d` carried a tool footer. The footer was removed from their messages before the push (they were not published yet); the rewritten range `99dac55..359ed8c` went to `origin/main`.
+- `VehicleValidator` needs a VIN or a registration plate (`VehicleValidationError.IdentifierRequired`).
+- `CustomerRepository.update/delete` and `VehicleRepository.update/delete`, with DAO `update`/`deleteById`; a change keeps the identifier, the customer link and the creation time.
+- Customer screen: `Edit name`, `Delete`, `Save name`, `Cancel`, and per vehicle `Edit` and `Delete`, each delete behind a confirm dialog. A deleted customer leaves its vehicles without an owner; a deleted vehicle leaves the wheel values stored by VIN.
+
 ## Blocked
 
 - Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
