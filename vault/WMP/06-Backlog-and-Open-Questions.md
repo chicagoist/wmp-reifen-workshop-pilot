@@ -2,7 +2,7 @@
 type: wmp-backlog
 project: WMP
 status: open
-updated: 2026-12-12
+updated: 2026-12-13
 tags:
   - wmp
   - backlog
@@ -27,6 +27,39 @@ tags:
 
 12. **Language and standard of the articles** — resolved 2026-12-13: every article is German at B2 or lower, in the owner's first person, in `README.md` structure, with one closing article per phase. The rule is in `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md`; all six staged posts were rewritten and published to the site repository as `c6d2369` on `gh-pages`.
 
+## Owner goal — vehicle data by VIN (recorded 2026-12-13, not authorized)
+
+On 2026-12-13 the owner described the production flow he wants. It is a goal, not an approved scope. The current app does none of it: it stores a customer name, a vehicle description and an optional plate.
+
+Owner's flow:
+
+1. Open the app and read the VIN (Fahrgestellnummer) with the camera.
+2. If the camera fails, type the VIN by hand.
+3. The app fetches the vehicle data from the internet while no local database exists.
+4. The result is cached in local SQLite and reused next time.
+5. For a tire workshop the pilot must deliver tire pressure and wheel bolt torque for that model.
+
+The owner asked for open sources, open databases, public vehicle documents, and several search engines (Google, Bing, Yahoo).
+
+Limits checked on 2026-12-13 (facts, not opinions):
+
+- The Bing Search APIs were retired on 2025-08-11; no key works and there is no sign-up.
+- The Google Custom Search JSON API is closed to new customers since 2026-01-20 and ends for existing customers on 2027-01-01.
+- Yahoo has no public search API; its results come from Bing.
+- Reading search result pages with a script breaks the terms of those engines and they block it.
+- The free NHTSA vPIC decoder needs no key and returns about 140 fields: make, model, model year, body, engine, plant. It returns no tire pressure and no torque.
+- No open, verifiable dataset for pressure and torque is known to this project. These values sit in commercial databases (TecDoc, Autodata, Hella Gutmann, Bosch ESI) or in manufacturer documents.
+- Project rule: no measurement without a verified, versioned source, and no zero for a missing value. A wrong torque damages bolts and rims, so an unverified number is worse than no number.
+
+Proposed slices (each needs its own authorization):
+
+1. Data model and cache: a vehicle data record with value, unit, source URL, source type, retrieval date, confidence and confirmation by the mechanic. Missing values stay empty.
+2. VIN decode through vPIC, saved locally. No tyre data yet.
+3. Pressure and torque from one named source per record, with a source badge and a manual confirm step.
+4. Camera: read the VIN, and read the pressure sticker in the door frame, which is the most reliable source for pressure.
+5. Search layer only if a licensed search API is bought (Brave or a SERP API); results are suggestions, never stored as facts without confirmation.
+6. Model-name lookup and multi-source merge with a conflict view.
+
 ## Open questions
 
 1. **Namespace.** Confirm `io.github.chicagoist.wmp`. Recorded as an agent default: no migration exists yet, so a change is still cheap.
@@ -36,6 +69,11 @@ tags:
 5. **Release signing.** Where the keystore lives and which CI secrets hold it; not needed for the demonstration build.
 6. **Vault sync.** Which sync mechanism (Remotely Save remote, `git`, or other) is authorized per machine.
 7. **Room DAO verification.** An instrumented test would need an emulator; decide whether CI should run one.
+8. **Network access.** The offline-only rule needs an explicit owner decision before any lookup code exists: which domains, whether a proxy is allowed, and what the app does with no connection.
+9. **Source for pressure and torque.** Choose one: a licensed database (TecDoc, Autodata, Hella Gutmann), a bought search API, the manufacturer documents, or a workshop table kept by the owner. The choice decides whether the values can be shown as verified.
+10. **Search engines.** Google, Bing and Yahoo cannot be used as planned (see above). Which paid search API, if any, is acceptable?
+11. **Vehicle data contract.** Which fields are mandatory for the pilot: tire size, pressure front/rear, torque, bolt count and thread, rim type? The owner must name them, because pressure depends on tire size and load, and torque depends on bolt and rim.
+12. **VIN on non-US cars.** vPIC covers US-market filings. Decide what the app shows for a vehicle that the decoder cannot identify.
 
 ## Backlog (not authorized)
 
