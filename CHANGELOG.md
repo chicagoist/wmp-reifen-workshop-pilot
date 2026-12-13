@@ -45,6 +45,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 21 more JVM unit tests (109 in total) for the identifier rule, the change path and the delete path.
 - `scripts/check-authorship.py`: fails on a tool footer, a co-author trailer from software, or a foreign author in a commit message, and on an authorship credit in a note. `PROJECT_RULES.md` §5 names the owner as the only author of every commit, push, pull request and release.
 
+### Fixed
+
+- The `Wheels by VIN` tab could not be tapped on a device or an emulator. The app draws edge to edge, and the tab row sat entirely under the status bar, which took the touches. `MainActivity` now applies `safeDrawingPadding()` to its content column, so the tab row starts below the status bar and the content ends above the navigation bar.
+
 ### Changed
 
 - Jekyll article standard: every article is German at B2 or lower, in the owner's first person and in the `README.md` structure, with one closing article per phase. The rule is in `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md`, and all six staged posts were rewritten.

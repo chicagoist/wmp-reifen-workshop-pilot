@@ -149,10 +149,21 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - `CustomerRepository.update/delete` and `VehicleRepository.update/delete`, with DAO `update`/`deleteById`; a change keeps the identifier, the customer link and the creation time.
 - Customer screen: `Edit name`, `Delete`, `Save name`, `Cancel`, and per vehicle `Edit` and `Delete`, each delete behind a confirm dialog. A deleted customer leaves its vehicles without an owner; a deleted vehicle leaves the wheel values stored by VIN.
 
+## Done (tab row under the status bar — 2026-12-13, emulator)
+
+- The owner deleted large files and asked for the emulator again. The earlier attempt (`emulator` 37.3.10, AOSP image `system-images;android-36;default;x86_64`, AVD `wmp_pilot_api36`, `-memory 1024 -cores 1 -feature -Vulkan`) was still running after 45 minutes with 8.2 GiB RAM available, so it was reused.
+- Bug found on the emulator: the `Wheels by VIN` tab did not react to a tap. Cause: `targetSdk 37` draws edge to edge, the status bar occupies `[0,0][1080,128]`, and the tab row was laid out at `[0,0][1080,126]`, so the system window took every touch.
+- Fix: `MainActivity` applies `safeDrawingPadding()` to the content column. The tab row now starts at y=128 and the content ends above the navigation bar. No other layout change.
+- Seen on the emulator after the fix: tab switching in both directions; customer rename (`Nord Garage`); the delete dialog (`Delete this customer? … Its vehicles stay in the app, without an owner.`) and the empty list afterwards.
+- Seen on the emulator, `Wheels by VIN`: vPIC lookup of `1HGCM82633A004352` returned `HONDA Accord 2003`, `Type: PASSENGER CAR`, `Plant country: UNITED STATES (USA)`; make and model were prefilled.
+- Manual entry saved and rendered: `Tyre size: 205/60 R16 92H`, `Wheel bolts: 5`, `Wheel bolt torque: 120 N·m`, `Tyre pressure front: 2,30 bar (230 kPa)`, `Tyre pressure rear: 2,10 bar (210 kPa)`, `Source: Door label checked 13.12.2026`, `Entered 2026-12-13`; the button became `Add a newer value`.
+- After a force-stop and a new lookup the value came back with `This answer comes from the local cache.` and the same six lines, so the write and the read path work against real SQLite.
+- 109 tests, 0 failures; `lintDebug` clean.
+
 ## Blocked
 
 - Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
-- Device/emulator run: no device is attached and no emulator image is installed. The VIN screen and the schema 1→2 migration are therefore unverified on a device; the migration SQL was compared by hand with the exported schema 2.
+- No physical device is attached. The emulator is API 36 (AOSP), while the APK targets 37, so a device-specific layout problem on the owner's phone is still possible. The schema migrations 1→2, 2→3 and 3→4 still never ran on a database that was created by an older version; the emulator database was created by the current schema.
 - Wheel bolt torque and tyre pressure have no verified open source: vPIC contains neither. The values exist only through manual entry with a source note, until a licensed database is bought.
 - The camera path was never executed: no device, no emulator. The preview, the permission request and the ML Kit call are compiled and linted only; `VinTextFinder` is unit-tested without a camera.
 - The `MIGRATION_2_3` and `MIGRATION_3_4` steps and the SQL join behind the customer row were never run against SQLite; Room checks them at compile time only.

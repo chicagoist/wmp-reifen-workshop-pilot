@@ -99,3 +99,23 @@ Die Zahl der Tests ist von 88 auf 109 gewachsen. Neu sind Tests für die Identit
 Ich öffne die neue Version auf meinem Handy. Ich lege zwei Autos mit demselben Text an und prüfe, ob ich sie am Kennzeichen oder an der VIN unterscheide. Danach ändere ich einen Kundennamen und lösche ein Testfahrzeug.
 
 Wenn das sauber läuft, ist die nächste Frage die Archivierung: soll ein alter Kunde verschwinden, oder soll er nur aus der Liste? Löschen ist heute endgültig.
+
+## Nachtrag am Abend: der Tab, den kein Finger erreicht
+
+Am Abend habe ich auf meinem Rechner einen Emulator gestartet. Das Bild ist Android 36 ohne Google-Dienste, ein Gigabyte Arbeitsspeicher, ein Kern. Es reicht für mein Fenster.
+
+Dort habe ich einen Fehler gesehen, den mein Handy versteckt hat. Der Tab `Wheels by VIN` reagierte nicht. Ich habe ihn angetippt, und die Liste der Kunden blieb stehen. Der Grund ist die Zeichnung des Fensters: die App malt bis an den Rand, wie Android 15 und neuer es verlangen. Die Statusleiste liegt über den oberen 128 Pixeln. Meine Tab-Zeile war 126 Pixel hoch und lag genau darunter. Jeder Tipp ging an die Statusleiste, nicht an die App.
+
+Die Korrektur ist eine Zeile: `safeDrawingPadding()` an der Spalte des Inhalts. Danach beginnt die Tab-Zeile unter der Statusleiste, und der Inhalt endet über der Navigationsleiste.
+
+Geprüft habe ich danach mehr als den Tab:
+
+- Ich habe einen Kunden von `Autohaus Nord` in `Nord Garage` umbenannt und gespeichert.
+- Ich habe den Dialog vor dem Löschen gelesen: `Delete this customer? Nord Garage will be removed. Its vehicles stay in the app, without an owner.` Danach war die Liste leer.
+- Ich habe `1HGCM82633A004352` eingegeben. Die Antwort war `HONDA Accord 2003`, `Type: PASSENGER CAR`, `Plant country: UNITED STATES (USA)`.
+- Ich habe die Werte von Hand eingetragen: Reifengröße `205/60 R16 92H`, fünf Radbolzen, `120 N·m`, vorn `2,30 bar`, hinten `2,10 bar`, Quelle `Door label checked 13.12.2026`.
+- Nach einem Neustart der App kamen dieselben Werte zurück, mit dem Satz `This answer comes from the local cache.` Das war der erste Beweis, dass Schreiben und Lesen gegen eine echte SQLite-Datei laufen.
+
+109 Tests laufen grün, `lintDebug` ist sauber. Was ich nicht gesehen habe: die Kamera (der Emulator hat kein Bild), die Migrationen (die Datenbank war neu) und dein Handy.
+
+Nebenbei: mein Swap war aus. Das Modul `zramswap` ist aktiviert, aber ein `swapoff -a` vom 3. Dezember hat es abgeschaltet, und `swapon -a` hilft nicht, weil in `/etc/fstab` keine Swap-Zeile steht. Der Befehl ist `sudo systemctl restart zramswap.service`.

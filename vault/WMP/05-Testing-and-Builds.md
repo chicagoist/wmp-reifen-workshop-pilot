@@ -44,6 +44,25 @@ CI job results for the green run: *Verify Gradle wrapper* 7s, *Validate document
 
 Annotations still present (non-blocking): several actions emit Node.js 20 deprecation notice although they run on Node 24; `actions/setup-java@v4` was deprecated during the run and has been bumped to `v5`.
 
+## 2026-12-13 — Emulator (API 36, AOSP)
+
+- Local emulator: `emulator` 37.3.10 and `system-images;android-36;default;x86_64` inside `.android-sdk/`; AVD `wmp_pilot_api36`; start with `-no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 1024 -cores 1 -no-metrics -feature -Vulkan`. Boot takes 75–130 s.
+- The host has 15 GiB of RAM and no active swap (`/proc/swaps` is empty; the `zramswap` unit is enabled but was switched off with `swapoff -a` on 2026-12-03, and `/etc/fstab` has no swap line). Below about 3 GiB free the emulator dies with SIGSEGV (exit 139). Stop the Gradle and Kotlin daemons to release memory.
+- The input method is the only one on the image (`com.android.inputmethod.latin/.LatinIME`). `adb shell ime disable` keeps the keyboard out of the way while `adb shell input text` fills a form; re-enable it afterwards.
+
+| Check | Result | Notes |
+|---|---|---|
+| `adb install -r app-debug.apk` | PASS | Install over the running app keeps the database |
+| Tab row after `safeDrawingPadding()` | PASS | Taps at y=190 switch both tabs; before the fix the row was under the status bar at `[0,0][1080,126]` and took no tap |
+| Customer rename and delete | PASS | `Nord Garage`, dialog text, `No customers yet.` |
+| vPIC lookup `1HGCM82633A004352` | PASS | `HONDA Accord 2003`; make and model prefilled in the manual form |
+| Manual wheel values | PASS | Saved and rendered: 120 N·m, 2,30 bar / 230 kPa, 2,10 bar / 210 kPa, source and entry date |
+| Relaunch and second lookup | PASS | `This answer comes from the local cache.` and all six value lines return |
+| `./gradlew :app:assembleDebug :app:testDebugUnitTest` | PASS | 109 tests, 0 failures |
+| `./gradlew :app:lintDebug` | PASS | BUILD SUCCESSFUL, 0 errors |
+
+Not run on the emulator: the camera path (no camera frame), the migrations, and the owner's own device.
+
 ## CI pipeline
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request:
