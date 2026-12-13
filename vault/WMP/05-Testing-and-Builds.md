@@ -265,6 +265,20 @@ Not verified: the article has not been rendered by Jekyll or read in a browser �
 
 Not verified: the live site still serves the Russian versions, and no page was opened in a browser. Publication needs an explicit instruction.
 
+## 2026-12-13 — separate wheel fields and schema 4
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew :app:assembleDebug :app:testDebugUnitTest` | **PASS** | `BUILD SUCCESSFUL in 1m 21s` |
+| Unit tests | **PASS** | **88 tests, 0 failures, 0 errors, 0 skipped** (was 78): `WheelSpecValidatorTest` 7, two view-model cases and one repository case |
+| `./gradlew :app:lintDebug` | **PASS** | **0 errors, 3 warnings**: newer Gradle 9.9.4, `kotlinx-coroutines-test` 1.11.0, `kotlinx-serialization-json` 1.13.0 — version notices only |
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 16 files, 0 failures |
+| `app/schemas/…/4.json` | **Generated** | `wheel_specs` has nullable `bodyType TEXT`, `fuelType TEXT`, `tyreSize TEXT`, `boltCount INTEGER`; every other column, the primary key and the index are unchanged |
+
+A first compile failed: this Compose Material 3 release has no `MenuAnchorType`, so `ExposedDropdownMenuBox` would not build. The form uses a button and a plain `DropdownMenu` instead, which is a stable API. No test caught it because the failure is a compile error.
+
+Not verified: no device or emulator, so the dropdowns, the hint block and the prefilled fields were never seen; `MIGRATION_3_4` never ran against SQLite — Room validates the SQL at compile time only.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

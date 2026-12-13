@@ -87,6 +87,17 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - Tests: 78 in total (+20): `VinTextFinderTest` 10, `CustomersViewModelTest` +4, `MappingsTest` +2, `RoomVehicleRepositoryTest` +3, plus the fake in `VinViewModelTest` and the DAO in `RoomVehicleDataRepositoryTest`.
 - Shared texts: `ui/vin/VinTexts.kt` holds `describeVin`, `torqueText`, `pressureText` and `wheelValuesLine`, so both screens say the same thing.
 
+## Done (separate wheel fields and data-source contacts — 2026-12-13, owner-instructed)
+
+- The manual form shows one field per value: make, model, model year, body type, fuel type, tyre size, wheel bolts, bolt torque, front and rear pressure, source note.
+- Model year (1980–2028), body type, fuel type and bolt count (1, 3, 4, 5, 6, 8, 10) are closed lists with a `Not specified` entry. Make and model stay free text, filled from the VIN answer and editable, so a European car that vPIC cannot name is still recordable.
+- `Where to look` block in the form: tyre sidewall, door-frame and fuel-flap label, owner's manual, manufacturer portal, registration document (Zulassungsbescheinigung Teil I) and the workshop journal.
+- Room schema **4** with `MIGRATION_3_4`: nullable `bodyType`, `fuelType`, `tyreSize`, `boltCount` on `wheel_specs`; schema exported to `app/schemas/…/4.json` and compared with the migration.
+- `WheelSpecValidator`: make and model required; `MakeOrModelRequired`; a tyre size or a bolt count alone is a value; `Bolt count` checked greater than zero.
+- The customer's vehicle row now shows the tyre size and the bolt count when they are stored.
+- `docs/DATA_SOURCE_REQUESTS.md`: contacts for TecAlliance, Autodata, HaynesPro and Hella Gutmann, their trial terms, the answer on free use with advertising, and a ready request in German and English. Nothing was sent.
+- Tests: 88 in total (+10): `WheelSpecValidatorTest` 7, two view-model cases (separate fields, a lookup that must not overwrite the form) and a repository case (tyre size alone accepted, blank make refused).
+
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
@@ -128,7 +139,8 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - Device/emulator run: no device is attached and no emulator image is installed. The VIN screen and the schema 1→2 migration are therefore unverified on a device; the migration SQL was compared by hand with the exported schema 2.
 - Wheel bolt torque and tyre pressure have no verified open source: vPIC contains neither. The values exist only through manual entry with a source note, until a licensed database is bought.
 - The camera path was never executed: no device, no emulator. The preview, the permission request and the ML Kit call are compiled and linted only; `VinTextFinder` is unit-tested without a camera.
-- The `MIGRATION_2_3` step and the SQL join behind the customer row were never run against SQLite; Room checks both at compile time.
+- The `MIGRATION_2_3` and `MIGRATION_3_4` steps and the SQL join behind the customer row were never run against SQLite; Room checks them at compile time only.
+- The new form was never opened: no device and no emulator. The dropdowns, the hint block and the prefilled vehicle fields are compiled, linted and covered by view-model tests, not seen on a screen.
 
 ## Next
 

@@ -69,6 +69,13 @@ Proposed slices (each needs its own authorization):
 5. Search layer only if a licensed search API is bought (Brave or a SERP API); results are suggestions, never stored as facts without confirmation.
 6. Model-name lookup and multi-source merge with a conflict view.
 
+## Data source answered in part — 2026-12-13
+
+- Both ways stay open, as the owner asked: a licence, or the workshop journal. The journal works today: the source note accepts a page and a date.
+- `docs/DATA_SOURCE_REQUESTS.md` lists the contact addresses (TecAlliance, Autodata, HaynesPro, Hella Gutmann), the trial terms read on the vendors' own pages, and a ready request in German and English.
+- A free tier with advertising is not published by any of the four vendors. The request asks for it as one option, not as a promise.
+- Nothing was sent. No VIN, customer name or plate may go into the first message.
+
 ## Open questions
 
 1. **Namespace.** Confirm `io.github.chicagoist.wmp`. Recorded as an agent default: no migration exists yet, so a change is still cheap.
@@ -81,7 +88,7 @@ Proposed slices (each needs its own authorization):
 8. **Network access.** Answered 2026-12-13: vPIC only. Implemented that way. Still open: whether a proxy is needed at a workshop site.
 9. **Source for pressure and torque.** Answered for now: manual entry with a mandatory source note (no licensed database yet). Open: which licensed source (TecDoc, Autodata, Hella Gutmann) or the owner's workshop table, and who confirms each value.
 10. **Search engines.** Google, Bing and Yahoo cannot be used by a script (see above). Open only if a paid search API is ever bought; the manual path works without it.
-11. **Vehicle data contract.** Answered in part 2026-12-13: torque and pressure front/rear. Open: tire size, bolt count and thread, rim type — pressure depends on the tire and load, torque on bolt and rim, so the key may need to grow.
+11. **Vehicle data contract.** Answered in part 2026-12-13: torque, pressure front/rear. Answered again on 2026-12-13: tyre size, bolt count, body type, fuel type and model year are separate fields; the year, body type, fuel type and bolt count are closed lists. Still open: bolt thread, rim type and load, which decide the torque and the rear pressure of a loaded car.
 12. **VIN on non-US cars.** Answered for now: when vPIC returns nothing usable, the app shows the WMI data and says the model and year are missing; when the WMI is not in the bundled list either, it says that no data exists. No invented values.
 13. **Bundled test database licence.** The `vin_cut` variant is committed to the repository as a test dataset. Confirm that this is allowed, and replace it with the purchased database or remove it after the trial.
 14. **Size of the camera model.** The ML Kit text model is bundled so recognition works offline; the debug APK grew to 61,981,677 bytes. Open: is that size acceptable on the workshop devices, and should the release package use ABI splits? The download variant of ML Kit is not an option while the pilot is offline-first.

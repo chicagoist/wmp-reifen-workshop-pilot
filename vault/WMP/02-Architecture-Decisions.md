@@ -86,9 +86,21 @@ tags:
 - adding a vehicle with a VIN asks vPIC once, and a failure is reported in the panel.
 **Consequence:** the customer screen now needs `VehicleDataRepository`; the row updates by itself when the VIN screen stores a new row. The join is checked by Room at compile time only, because no emulator exists, and the 2→3 migration was never executed against a real database.
 
+## ADR-0011 — One field per wheel value, and the workshop journal is a source (accepted 2026-12-13)
+
+**Context:** the owner asked for separate fields — tyre size, bolt count, bolt torque, model, year, body type, fuel type — with dropdowns for the closed ones. He also said he will enter the data during workshop work, and a licensed database is not bought yet.
+**Decision:**
+- `wheel_specs` grows four nullable columns in schema 4 (`MIGRATION_3_4`): `bodyType`, `fuelType`, `tyreSize`, `boltCount`;
+- the model year, the body type, the fuel type and the bolt count are closed lists in the form, each with a `Not specified` entry; the make and the model stay free text, filled from the VIN answer and editable;
+- a closed choice is stored by its enum name; an unknown name reads back as `null`, never as a crash;
+- a record needs the make, the model, at least one value and the source note; a tyre size or a bolt count alone counts as a value;
+- the source note accepts a page in the workshop journal, so the workshop can start without a contract;
+- `docs/DATA_SOURCE_REQUESTS.md` holds the vendor contacts, the trial terms and a ready request in German and English.
+**Consequence:** there is still no plausibility range and no tyre-size format rule, because no verified rule source exists. The values stay per make, model and year; the app does not check that a stored tyre size matches the car.
+
 ## Pending decisions
 
 - Package namespace confirmation (`io.github.chicagoist.wmp`) before the first published artifact.
 - Release signing strategy (keystore location, CI secrets) — not needed for the pilot demonstration build.
 - JUnit 4 vs JUnit 5: JUnit 4.13.2 is in use, 58 tests.
-- Licensed source for pressure and torque (TecDoc, Autodata, Hella Gutmann, or the owner's workshop table).
+- Licensed source for pressure, torque and tyre size (TecAlliance, Autodata, HaynesPro, Hella Gutmann, or the workshop journal). The contact addresses, the trial terms and the request text are in `docs/DATA_SOURCE_REQUESTS.md`; nothing has been sent.
