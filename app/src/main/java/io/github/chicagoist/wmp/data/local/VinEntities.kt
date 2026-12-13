@@ -54,6 +54,10 @@ data class VehicleWheelSpecRow(
     val make: String,
     val model: String,
     val modelYear: Int?,
+    val bodyType: String?,
+    val fuelType: String?,
+    val tyreSize: String?,
+    val boltCount: Int?,
     val boltTorqueNm: Int?,
     val pressureFrontKpa: Int?,
     val pressureRearKpa: Int?,
@@ -63,9 +67,12 @@ data class VehicleWheelSpecRow(
 )
 
 /**
- * Wheel bolt torque and tyre pressures for one make, model and optional model
- * year. The rows are append-only: a correction is a new row, and the newest
- * row for a key wins.
+ * Wheel data for one make, model and optional model year: tyre size, bolt
+ * count, bolt torque and the tyre pressures. The rows are append-only: a
+ * correction is a new row, and the newest row for a key wins.
+ *
+ * A closed choice such as the body type is stored by its enum name; an unknown
+ * name reads back as `null` instead of crashing.
  */
 @Entity(tableName = "wheel_specs", indices = [Index(value = ["make", "model"])])
 data class WheelSpecEntity(
@@ -73,6 +80,10 @@ data class WheelSpecEntity(
     val make: String,
     val model: String,
     val modelYear: Int?,
+    val bodyType: String?,
+    val fuelType: String?,
+    val tyreSize: String?,
+    val boltCount: Int?,
     val boltTorqueNm: Int?,
     val pressureFrontKpa: Int?,
     val pressureRearKpa: Int?,

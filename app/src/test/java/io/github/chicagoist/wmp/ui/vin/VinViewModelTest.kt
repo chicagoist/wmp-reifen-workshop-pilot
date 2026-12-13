@@ -1,6 +1,8 @@
 package io.github.chicagoist.wmp.ui.vin
 
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
+import io.github.chicagoist.wmp.domain.vin.BodyType
+import io.github.chicagoist.wmp.domain.vin.FuelType
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.Vin
 import io.github.chicagoist.wmp.domain.vin.VinError
@@ -170,7 +172,7 @@ class VinViewModelTest {
     }
 
     @Test
-    fun `the manual form refuses to open without a make and a model`() = runTest(dispatcher) {
+    fun `the manual form opens without a make and a model and waits for them`() = runTest(dispatcher) {
         repository.outcome = VinLookupOutcome.Resolved(
             vehicle = vehicle(make = null, model = null, decodedOnline = false),
             spec = null,
@@ -184,8 +186,61 @@ class VinViewModelTest {
         viewModel.openManual()
         advanceUntilIdle()
 
-        assertFalse(viewModel.state.value.manualOpen)
-        assertTrue(viewModel.state.value.manualError != null)
+        assertTrue(viewModel.state.value.manualOpen)
+        assertEquals("", viewModel.state.value.makeInput)
+        assertEquals("", viewModel.state.value.modelInput)
+    }
+
+    @Test
+    fun `the form keeps the separate vehicle and wheel fields`() = runTest(dispatcher) {
+        repository.outcome = VinLookupOutcome.Resolved(vehicle(), spec = null, fromCache = false)
+        val viewModel = viewModel()
+        viewModel.onVinChange("WBADT43452G296706")
+        viewModel.lookup()
+        advanceUntilIdle()
+
+        viewModel.openManual()
+        advanceUntilIdle()
+        viewModel.onModelChange("525i Touring")
+        viewModel.onYearChange("2003")
+        viewModel.onBodyTypeChange(BodyType.ESTATE)
+        viewModel.onFuelTypeChange(FuelType.DIESEL)
+        viewModel.onTyreSizeChange(" 225/50 R17 98W ")
+        viewModel.onBoltCountChange(5)
+        viewModel.onTorqueChange("140")
+        viewModel.onSourceNoteChange("Workshop journal, page 12")
+        viewModel.saveManual()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.manualOpen.not())
+        val draft = repository.savedDraft!!
+        assertEquals("BMW", draft.make)
+        assertEquals("525i Touring", draft.model)
+        assertEquals(2003, draft.modelYear)
+        assertEquals(BodyType.ESTATE, draft.bodyType)
+        assertEquals(FuelType.DIESEL, draft.fuelType)
+        assertEquals(" 225/50 R17 98W ", draft.tyreSize)
+        assertEquals(5, draft.boltCount)
+        assertEquals(140, draft.boltTorqueNm)
+        assertEquals("Workshop journal, page 12", draft.sourceNote)
+    }
+
+    @Test
+    fun `a lookup never overwrites a form the mechanic is filling in`() = runTest(dispatcher) {
+        repository.outcome = VinLookupOutcome.Resolved(vehicle(), spec = null, fromCache = false)
+        val viewModel = viewModel()
+        viewModel.onVinChange("WBADT43452G296706")
+        viewModel.lookup()
+        advanceUntilIdle()
+        viewModel.openManual()
+        advanceUntilIdle()
+        viewModel.onModelChange("E39")
+
+        viewModel.lookup()
+        advanceUntilIdle()
+
+        assertEquals("E39", viewModel.state.value.modelInput)
+        assertTrue(viewModel.state.value.manualOpen)
     }
 
     private fun parseVin(): Vin = (Vin.parse("WBADT43452G296706") as VinParseResult.Valid).vin
@@ -216,6 +271,10 @@ class VinViewModelTest {
                 make = "BMW",
                 model = "525i",
                 modelYear = 2002,
+                bodyType = null,
+                fuelType = null,
+                tyreSize = null,
+                boltCount = null,
                 boltTorqueNm = 130,
                 pressureFrontKpa = null,
                 pressureRearKpa = null,

@@ -3,6 +3,8 @@ package io.github.chicagoist.wmp.ui.vin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
+import io.github.chicagoist.wmp.domain.vin.BodyType
+import io.github.chicagoist.wmp.domain.vin.FuelType
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.Vin
 import io.github.chicagoist.wmp.domain.vin.VinLookupOutcome
@@ -29,6 +31,13 @@ data class VinUiState(
     val spec: WheelSpec? = null,
     val fromCache: Boolean = false,
     val manualOpen: Boolean = false,
+    val makeInput: String = "",
+    val modelInput: String = "",
+    val yearInput: String = "",
+    val bodyTypeInput: BodyType? = null,
+    val fuelTypeInput: FuelType? = null,
+    val tyreSizeInput: String = "",
+    val boltCountInput: Int? = null,
     val torqueInput: String = "",
     val pressureFrontInput: String = "",
     val pressureRearInput: String = "",
@@ -42,6 +51,9 @@ data class VinUiState(
  * The view model validates nothing itself: the VIN rules live in the domain
  * and the value rules live in [io.github.chicagoist.wmp.domain.vin.WheelSpecValidator].
  * It only turns the verdict into a sentence and keeps the input fields.
+ *
+ * The vehicle fields are filled from the VIN answer and stay editable, because
+ * vPIC often has no model for a European car and the workshop document does.
  */
 class VinViewModel(
     private val repository: VehicleDataRepository,
@@ -78,15 +90,22 @@ class VinViewModel(
                     )
                 }
 
-                is VinLookupOutcome.Resolved -> _state.update {
-                    it.copy(
+                is VinLookupOutcome.Resolved -> _state.update { current ->
+                    val resolved = current.copy(
                         busy = false,
                         vinInput = outcome.vehicle.vin.value,
                         vehicle = outcome.vehicle,
                         spec = outcome.spec,
                         fromCache = outcome.fromCache,
                         notice = outcome.problem,
-                        manualOpen = it.manualOpen && outcome.vehicle.makeAndModel != null,
+                        manualOpen = current.manualOpen && outcome.vehicle.makeAndModel != null,
+                    )
+                    // A fresh answer fills the form, but never overwrites text the
+                    // mechanic is already typing.
+                    if (current.manualOpen) resolved else resolved.copy(
+                        makeInput = outcome.vehicle.make.orEmpty(),
+                        modelInput = outcome.vehicle.model.orEmpty(),
+                        yearInput = outcome.vehicle.modelYear?.toString().orEmpty(),
                     )
                 }
 
@@ -103,21 +122,56 @@ class VinViewModel(
         }
     }
 
+    /**
+     * Opens the form with the vehicle fields the VIN answer gave.
+     *
+     * The form opens even when vPIC returned no make or no model: a workshop
+     * takes the model from the vehicle itself, and the stored values are
+     * refused until the make and the model are present.
+     */
     fun openManual() {
-        _state.update { state ->
-            if (state.vehicle?.makeAndModel == null) {
-                state.copy(
-                    manualError = "The make and the model are unknown, so no value can be " +
-                        "stored for this vehicle yet.",
-                )
-            } else {
-                state.copy(manualOpen = true, manualError = null)
-            }
+        val vehicle = _state.value.vehicle ?: return
+        _state.update {
+            it.copy(
+                manualOpen = true,
+                manualError = null,
+                makeInput = it.makeInput.ifBlank { vehicle.make.orEmpty() },
+                modelInput = it.modelInput.ifBlank { vehicle.model.orEmpty() },
+                yearInput = it.yearInput.ifBlank { vehicle.modelYear?.toString().orEmpty() },
+            )
         }
     }
 
     fun closeManual() {
         _state.update { it.copy(manualOpen = false, manualError = null) }
+    }
+
+    fun onMakeChange(value: String) {
+        _state.update { it.copy(makeInput = value, manualError = null) }
+    }
+
+    fun onModelChange(value: String) {
+        _state.update { it.copy(modelInput = value, manualError = null) }
+    }
+
+    fun onYearChange(value: String?) {
+        _state.update { it.copy(yearInput = value.orEmpty(), manualError = null) }
+    }
+
+    fun onBodyTypeChange(value: BodyType?) {
+        _state.update { it.copy(bodyTypeInput = value, manualError = null) }
+    }
+
+    fun onFuelTypeChange(value: FuelType?) {
+        _state.update { it.copy(fuelTypeInput = value, manualError = null) }
+    }
+
+    fun onTyreSizeChange(value: String) {
+        _state.update { it.copy(tyreSizeInput = value.take(MAX_TYRE_CHARS), manualError = null) }
+    }
+
+    fun onBoltCountChange(value: Int?) {
+        _state.update { it.copy(boltCountInput = value, manualError = null) }
     }
 
     fun onTorqueChange(value: String) {
@@ -144,13 +198,16 @@ class VinViewModel(
      */
     fun saveManual() {
         val state = _state.value
-        val vehicle = state.vehicle ?: return
-        val (make, model) = vehicle.makeAndModel ?: return
+        if (state.vehicle == null) return
 
         val draft = WheelSpecDraft(
-            make = make,
-            model = model,
-            modelYear = vehicle.modelYear,
+            make = state.makeInput,
+            model = state.modelInput,
+            modelYear = state.yearInput.toIntOrNull(),
+            bodyType = state.bodyTypeInput,
+            fuelType = state.fuelTypeInput,
+            tyreSize = state.tyreSizeInput,
+            boltCount = state.boltCountInput,
             boltTorqueNm = state.torqueInput.takeUnless { it.isEmpty() }?.toIntOrNull(),
             pressureFrontKpa = state.pressureFrontInput.barToKpa(),
             pressureRearKpa = state.pressureRearInput.barToKpa(),
@@ -164,6 +221,10 @@ class VinViewModel(
                         spec = result.spec,
                         manualOpen = false,
                         manualError = null,
+                        bodyTypeInput = null,
+                        fuelTypeInput = null,
+                        tyreSizeInput = "",
+                        boltCountInput = null,
                         torqueInput = "",
                         pressureFrontInput = "",
                         pressureRearInput = "",
@@ -182,10 +243,14 @@ class VinViewModel(
         errors.joinToString(" ") { error ->
             when (error) {
                 WheelSpecValidationError.NoValues -> "Enter at least one value."
+                WheelSpecValidationError.MakeOrModelRequired ->
+                    "Enter the make and the model."
+
                 WheelSpecValidationError.SourceNoteRequired ->
                     "Write down where the values come from."
 
                 is WheelSpecValidationError.NotPositive -> when (error.field) {
+                    WheelSpecField.BOLT_COUNT -> "The number of bolts must be greater than zero."
                     WheelSpecField.TORQUE -> "The torque must be greater than zero."
                     WheelSpecField.PRESSURE_FRONT -> "The front pressure must be greater than zero."
                     WheelSpecField.PRESSURE_REAR -> "The rear pressure must be greater than zero."
@@ -207,5 +272,6 @@ class VinViewModel(
     private companion object {
         const val MAX_TORQUE_DIGITS = 4
         const val MAX_BAR_CHARS = 5
+        const val MAX_TYRE_CHARS = 24
     }
 }

@@ -33,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `VehicleValidator` rejects a typed VIN that breaks the 17-character rule or contains I, O or Q, and `Vehicle` carries the VIN as a value object.
 - Room schema 3 with an explicit `MIGRATION_2_3` that adds the nullable `vehicles.vin` column; the exported schema 3 matches it.
 - Tests are 78 in total: 20 more for the camera text finder, the VIN field on a vehicle, the mapping and the customer view model.
+- Separate wheel data fields (owner-instructed): tyre size, bolt count, body type and fuel type next to the torque and the two pressures. Model year, body type, fuel type and bolt count are closed lists with a `Not specified` entry; make and model stay editable, so a vehicle that vPIC cannot name can still be recorded.
+- A `Where to look` hint in the manual form: tyre sidewall, door-frame and fuel-flap label, owner's manual, manufacturer portal, registration document and the workshop journal.
+- `docs/DATA_SOURCE_REQUESTS.md`: contact addresses of TecAlliance, Autodata, HaynesPro and Hella Gutmann, their trial terms, and a ready message in German and English that asks for a trial, a price, and an advertising-funded model.
+- Room schema 4 with `MIGRATION_3_4`, which adds the nullable `bodyType`, `fuelType`, `tyreSize` and `boltCount` columns to `wheel_specs`; the exported schema 4 matches it.
+- `WheelSpecValidator` now needs the make and the model, and accepts a tyre size or a bolt count as a stored value. 7 more unit tests for these rules, plus the view-model and repository cases for the new fields.
 
 ### Changed
 

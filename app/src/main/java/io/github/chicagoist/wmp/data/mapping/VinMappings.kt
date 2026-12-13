@@ -5,6 +5,8 @@ import io.github.chicagoist.wmp.data.local.VehicleWheelSpecRow
 import io.github.chicagoist.wmp.data.local.VinWmiEntity
 import io.github.chicagoist.wmp.data.local.WheelSpecEntity
 import io.github.chicagoist.wmp.data.vin.VinWmiRow
+import io.github.chicagoist.wmp.domain.vin.BodyType
+import io.github.chicagoist.wmp.domain.vin.FuelType
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.Vin
 import io.github.chicagoist.wmp.domain.vin.VinParseResult
@@ -16,7 +18,9 @@ import java.util.UUID
  * Entity/domain conversions for the vehicle data tables.
  *
  * `toDomain` returns `null` for a cached row whose VIN no longer parses: the
- * cache is derived data, so a broken row is skipped instead of crashing.
+ * cache is derived data, so a broken row is skipped instead of crashing. The
+ * same holds for a closed choice: an unknown stored name becomes `null`, so a
+ * renamed enum never breaks an old row.
  */
 fun VinWmiRow.toEntity(): VinWmiEntity = VinWmiEntity(
     wmi = wmi,
@@ -65,6 +69,10 @@ fun VehicleWheelSpecRow.toDomain(): WheelSpec = WheelSpec(
     make = make,
     model = model,
     modelYear = modelYear,
+    bodyType = bodyType.toBodyType(),
+    fuelType = fuelType.toFuelType(),
+    tyreSize = tyreSize,
+    boltCount = boltCount,
     boltTorqueNm = boltTorqueNm,
     pressureFrontKpa = pressureFrontKpa,
     pressureRearKpa = pressureRearKpa,
@@ -78,6 +86,10 @@ fun WheelSpecEntity.toDomain(): WheelSpec = WheelSpec(
     make = make,
     model = model,
     modelYear = modelYear,
+    bodyType = bodyType.toBodyType(),
+    fuelType = fuelType.toFuelType(),
+    tyreSize = tyreSize,
+    boltCount = boltCount,
     boltTorqueNm = boltTorqueNm,
     pressureFrontKpa = pressureFrontKpa,
     pressureRearKpa = pressureRearKpa,
@@ -91,6 +103,10 @@ fun WheelSpec.toEntity(): WheelSpecEntity = WheelSpecEntity(
     make = make,
     model = model,
     modelYear = modelYear,
+    bodyType = bodyType?.name,
+    fuelType = fuelType?.name,
+    tyreSize = tyreSize,
+    boltCount = boltCount,
     boltTorqueNm = boltTorqueNm,
     pressureFrontKpa = pressureFrontKpa,
     pressureRearKpa = pressureRearKpa,
@@ -98,3 +114,9 @@ fun WheelSpec.toEntity(): WheelSpecEntity = WheelSpecEntity(
     sourceUrl = sourceUrl,
     enteredAtUtc = enteredAt.toUtcEpochMilli(),
 )
+
+private fun String?.toBodyType(): BodyType? =
+    this?.let { name -> BodyType.entries.firstOrNull { it.name == name } }
+
+private fun String?.toFuelType(): FuelType? =
+    this?.let { name -> FuelType.entries.firstOrNull { it.name == name } }

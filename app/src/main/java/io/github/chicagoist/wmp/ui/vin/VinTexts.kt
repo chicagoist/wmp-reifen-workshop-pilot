@@ -23,7 +23,9 @@ fun pressureText(kpa: Int?): String =
     kpa?.let { String.format(Locale.GERMAN, "%.2f bar (%d kPa)", it / 100.0, it) } ?: "no data"
 
 /** One line for a customer's vehicle row, so the values fit next to the VIN. */
-fun wheelValuesLine(spec: WheelSpec): String = listOf(
+fun wheelValuesLine(spec: WheelSpec): String = listOfNotNull(
+    spec.tyreSize?.let { size -> "Tyre $size" },
+    spec.boltCount?.let { count -> "$count bolts" },
     "Bolt torque ${torqueText(spec.boltTorqueNm)}",
     "front ${pressureText(spec.pressureFrontKpa)}",
     "rear ${pressureText(spec.pressureRearKpa)}",

@@ -4,6 +4,23 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
+ * Schema 3 → 4: tyre size, bolt count, body type and fuel type of a wheel
+ * record.
+ *
+ * Four nullable columns, so every existing row stays valid and nothing is
+ * filled in: a row entered before this schema keeps no tyre size and no body
+ * type instead of a guessed one.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `wheel_specs` ADD COLUMN `bodyType` TEXT")
+        db.execSQL("ALTER TABLE `wheel_specs` ADD COLUMN `fuelType` TEXT")
+        db.execSQL("ALTER TABLE `wheel_specs` ADD COLUMN `tyreSize` TEXT")
+        db.execSQL("ALTER TABLE `wheel_specs` ADD COLUMN `boltCount` INTEGER")
+    }
+}
+
+/**
  * Schema 2 → 3: the optional VIN of a vehicle.
  *
  * A nullable column, so every existing row stays valid and nothing is filled

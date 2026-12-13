@@ -9,7 +9,9 @@ import io.github.chicagoist.wmp.data.local.WheelSpecDao
 import io.github.chicagoist.wmp.data.local.WheelSpecEntity
 import io.github.chicagoist.wmp.data.vin.VinWmiRow
 import io.github.chicagoist.wmp.data.vin.VinWmiSeeder
+import io.github.chicagoist.wmp.domain.vin.BodyType
 import io.github.chicagoist.wmp.domain.vin.DecodedVehicle
+import io.github.chicagoist.wmp.domain.vin.FuelType
 import io.github.chicagoist.wmp.domain.vin.Vin
 import io.github.chicagoist.wmp.domain.vin.VinDecodeAttempt
 import io.github.chicagoist.wmp.domain.vin.VinDecoder
@@ -148,6 +150,10 @@ class RoomVehicleDataRepositoryTest {
                 make = "BMW",
                 model = "525i",
                 modelYear = 2002,
+                bodyType = BodyType.SALOON,
+                fuelType = FuelType.PETROL,
+                tyreSize = "225/55 R16 95W",
+                boltCount = 5,
                 boltTorqueNm = 130,
                 pressureFrontKpa = 220,
                 pressureRearKpa = 240,
@@ -161,10 +167,35 @@ class RoomVehicleDataRepositoryTest {
 
         val outcome = repository.lookup("WBADT43452G296706", now)
         val spec = (outcome as VinLookupOutcome.Resolved).spec
+        assertEquals("225/55 R16 95W", spec?.tyreSize)
+        assertEquals(5, spec?.boltCount)
+        assertEquals(BodyType.SALOON, spec?.bodyType)
+        assertEquals(FuelType.PETROL, spec?.fuelType)
         assertEquals(130, spec?.boltTorqueNm)
         assertEquals(220, spec?.pressureFrontKpa)
         assertEquals(240, spec?.pressureRearKpa)
         assertEquals(now, spec?.enteredAt)
+    }
+
+    @Test
+    fun `a tyre size alone is a value and a blank make is rejected`() = runBlocking {
+        val repository = repository()
+
+        val tyreOnly = repository.saveWheelSpec(
+            WheelSpecDraft(make = "BMW", model = "525i", tyreSize = "225/55 R16", sourceNote = "tyre"),
+            now,
+        )
+        val noMake = repository.saveWheelSpec(
+            WheelSpecDraft(make = "  ", model = "525i", boltTorqueNm = 130, sourceNote = "manual"),
+            now,
+        )
+
+        assertTrue(tyreOnly is WheelSpecSaveResult.Saved)
+        assertEquals(
+            listOf(WheelSpecValidationError.MakeOrModelRequired),
+            (noMake as WheelSpecSaveResult.Rejected).errors,
+        )
+        assertEquals(1, wheelSpecDao.rows.size)
     }
 
     @Test
@@ -209,6 +240,10 @@ class RoomVehicleDataRepositoryTest {
         make = "BMW",
         model = "525i",
         modelYear = year,
+        bodyType = null,
+        fuelType = null,
+        tyreSize = null,
+        boltCount = null,
         boltTorqueNm = torque,
         pressureFrontKpa = null,
         pressureRearKpa = null,
