@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.PrimaryTabRow
@@ -24,6 +25,10 @@ import io.github.chicagoist.wmp.ui.vin.VinRoute
  * Two screens share one activity, switched by a tab row: the Phase 1 customer
  * list and the vehicle data screen with its VIN field. A navigation library
  * would add a graph with two destinations and no arguments.
+ *
+ * The activity draws edge to edge, as Android 15 and newer require. Without
+ * the inset padding the tab row sits under the status bar and the system takes
+ * its taps, so the second tab can never be opened.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +39,11 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var screen by remember { mutableStateOf(WmpScreen.CUSTOMERS) }
 
-                    Column(modifier = Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding(),
+                    ) {
                         PrimaryTabRow(selectedTabIndex = screen.ordinal) {
                             WmpScreen.entries.forEach { tab ->
                                 Tab(
