@@ -51,6 +51,14 @@ Updated: 2026-12-12
 - Tests: `CustomersViewModelTest` adds 9, so the suite is 32.
 - Gate report `docs/PHASE_1_ACCEPTANCE.md`: P1-01 … P1-14 with evidence and limitations. Phase 1 was accepted by the owner on 2026-12-12 (§6 of that report).
 
+## Done (article standard — 2026-12-13)
+
+- `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md` now require German at level B2 or lower, the typical mistakes of a B2 learner, the owner's first person, and the structure of `README.md`.
+- Each phase has one closing article: `2026-12-11-wmp-phase-0-build-baseline.md` (Phase 0) and `2026-12-12-wmp-phase-1-gate.md` (Phase 1), both with a `## Phase-Abschluss` table.
+- All six staged posts were rewritten in German; filenames, dates, categories and tags are unchanged, so the published URLs keep their paths.
+- Checks: front-matter validator 15 files / 0 failures; lychee 62 checks / 49 unique / 0 errors; local site build 2.588 s with all six pages generated; no Cyrillic left in `jekyll/_posts`.
+- Not published: the live site still serves the Russian versions.
+
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.

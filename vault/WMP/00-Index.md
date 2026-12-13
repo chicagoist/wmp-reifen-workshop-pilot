@@ -2,7 +2,7 @@
 type: wmp-index
 project: WMP
 status: active
-updated: 2026-12-12
+updated: 2026-12-13
 tags:
   - wmp
   - index
@@ -12,7 +12,7 @@ tags:
 
 Canonical Obsidian vault: `vault/` in the repository. Remote: `github.com/chicagoist/wmp-reifen-workshop-pilot` (public since 2026-12-12).
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ## Notes
 
@@ -24,6 +24,7 @@ Last updated: 2026-12-12
 - [[06-Backlog-and-Open-Questions]]
 - [[Daily/2026-12-11]]
 - [[Daily/2026-12-12]]
+- [[Daily/2026-12-13]]
 
 ## Status at a glance
 
@@ -34,7 +35,7 @@ Last updated: 2026-12-12
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
-| Articles | Six WMP diary posts, since 2026-12-12 written in Russian. Five are published on `chicagoist.github.io` (last live: site commit `c54122b`); the sixth, on the Phase 1 gate, is written and validated but **not published** — publication needs explicit authorization |
+| Articles | Six WMP articles, rewritten in German at B2 on 2026-12-13: first person, `README.md` structure, one closing article per phase. The live site still serves the Russian versions of five of them (last live: site commit `c54122b`); the German files are staged, validated and built locally but **not published** — publication needs explicit authorization |
 | Vault | Opened in Obsidian 1.15.1 and verified: daily notes, templates, 8 plugins load; credential-dependent plugins not exercised |
 
 ## Status vocabulary

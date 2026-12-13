@@ -252,6 +252,19 @@ The acceptance is a decision about evidence that already existed. It is not new 
 
 Not verified: the article has not been rendered by Jekyll or read in a browser — only front matter and link resolution were checked. It is not published; publication needs an explicit instruction.
 
+## 2026-12-13 — articles rewritten in German at B2
+
+| Check | Result | Notes |
+|---|---|---|
+| `python3 scripts/validate-front-matter.py jekyll/_posts vault/WMP` | **PASS** | 15 files (6 posts, 9 notes), 0 failures |
+| Cyrillic scan of `jekyll/_posts` | **PASS** | no character in the Cyrillic range is left |
+| `lychee --config .lychee.toml jekyll/_posts` | **PASS** | 62 checks, 49 unique links, **0 errors** in 3.3 s |
+| Local site build (`jekyll/jekyll:3`, `TZ=UTC`) | **PASS** | `done in 2.588 seconds`; all six pages at their unchanged paths |
+| Rendered titles and `Phase-Abschluss` sections | **PASS** | German `<title>` on both closing articles; the section appears once in each |
+| Build, unit tests, lint | **Not run** | documentation-only change: no source, resource or Gradle file was touched; the gate evidence from `19b70be` still describes the code |
+
+Not verified: the live site still serves the Russian versions, and no page was opened in a browser. Publication needs an explicit instruction.
+
 ## Not verified
 
 - No device or emulator execution of the APK.

@@ -25,6 +25,8 @@ tags:
 10. **Second Phase 1 increment** — authorized 2026-12-12: a minimal customer screen (list + create) over the existing repository; the record is `docs/PHASE_1_AUTHORIZATION.md` §7. The optional vehicle panel completed the phase's UI scope in the same increment.
 11. **Phase 1 acceptance** — accepted by the owner on 2026-12-12 on the basis of the gate report: P1-01 … P1-14 all passing, no criterion reworded. Recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 and `docs/PHASE_1_AUTHORIZATION.md` §8. The acceptance did not confirm the four agent defaults (namespace, `minSdk`, test framework, schema location); they stay open below, and Phase 2 remains unauthorized.
 
+12. **Language and standard of the articles** — resolved 2026-12-13: every article is German at B2 or lower, in the owner's first person, in `README.md` structure, with one closing article per phase. The rule is in `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md`; all six staged posts were rewritten.
+
 ## Open questions
 
 1. **Namespace.** Confirm `io.github.chicagoist.wmp`. Recorded as an agent default: no migration exists yet, so a change is still cheap.
