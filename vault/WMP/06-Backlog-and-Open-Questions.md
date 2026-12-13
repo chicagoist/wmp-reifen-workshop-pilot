@@ -58,7 +58,7 @@ Limits checked on 2026-12-13 (facts, not opinions):
 3. **Network.** Access to vPIC (NHTSA) is allowed. Done: `VpicClient`, `INTERNET` permission, the only remote call in the app.
 4. **No data.** Use Google and enter the result by hand to update the cache. Done as manual entry with a required source note. Google itself cannot be used by a script (see the limits above), so the mechanic looks it up and types it in.
 
-Slices 1–2 are implemented (see `04-Implementation-State.md`). Slices 3–6 still need their own authorization.
+Slices 1–3 and the VIN part of slice 4 are implemented (see `04-Implementation-State.md`). Reading the pressure sticker in the door frame, and slices 5–6, still need their own authorization.
 
 Proposed slices (each needs its own authorization):
 
@@ -84,6 +84,8 @@ Proposed slices (each needs its own authorization):
 11. **Vehicle data contract.** Answered in part 2026-12-13: torque and pressure front/rear. Open: tire size, bolt count and thread, rim type — pressure depends on the tire and load, torque on bolt and rim, so the key may need to grow.
 12. **VIN on non-US cars.** Answered for now: when vPIC returns nothing usable, the app shows the WMI data and says the model and year are missing; when the WMI is not in the bundled list either, it says that no data exists. No invented values.
 13. **Bundled test database licence.** The `vin_cut` variant is committed to the repository as a test dataset. Confirm that this is allowed, and replace it with the purchased database or remove it after the trial.
+14. **Size of the camera model.** The ML Kit text model is bundled so recognition works offline; the debug APK grew to 61,981,677 bytes. Open: is that size acceptable on the workshop devices, and should the release package use ABI splits? The download variant of ML Kit is not an option while the pilot is offline-first.
+15. **VIN formats the camera cannot read.** A VIN printed with hyphens (`WBA-DT43-…`) is refused on purpose, because a 17-character cut out of a longer run would be a wrong identifier. Open: does the owner want hyphen groups accepted when the whole line is a VIN, or is typing the fallback good enough?
 
 ## Backlog (not authorized)
 

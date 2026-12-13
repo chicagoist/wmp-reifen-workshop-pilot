@@ -72,6 +72,21 @@ Not a phase increment: the owner asked for this feature directly and authorized 
 - Manifest: `android.permission.INTERNET`. Dependency: `kotlinx-serialization-json` 1.8.1 (tree parsing, no compiler plugin).
 - Tests: 58 in total (+26): `VinTest` 4, `VinCutParserTest` 3 (one reads the real bundled CSVs), `VpicParserTest` 3, `RoomVehicleDataRepositoryTest` 9, `VinViewModelTest` 7.
 
+## Done (camera VIN and wheel values on the customer row — 2026-12-13, owner-instructed)
+
+Still not a phase increment: two owner requests on top of the VIN feature.
+
+- Camera: `ui/vin/VinCameraScanner` binds CameraX 1.7.0 (preview + `ImageAnalysis`) and reads the frame text with `com.google.mlkit:text-recognition` 16.0.1, whose model is bundled in the APK. Frames are closed in memory; nothing is stored or sent. A denied permission falls back to the typed field.
+- Domain: `VinTextFinder` — ISO 3779 alphabet, an OCR O is a zero and an I is a one, spaces dropped, any other character ends a candidate, at least one digit required, check digit used only to rank. Ten unit tests.
+- `Wheels by VIN`: a `Read with the camera` button opens the scanner and fills the VIN field; the field stays editable before the lookup.
+- Customer's vehicle: optional `vin` on `Vehicle` (`Vin` value object), `VehicleValidationError.InvalidVin`, a VIN field in the vehicle panel, and one line per vehicle with bolt torque, front and rear pressure.
+- Room schema **3** with `MIGRATION_2_3` (`ALTER TABLE vehicles ADD COLUMN vin TEXT`), no destructive fallback, schema exported to `app/schemas/…/3.json`.
+- Data: `WheelSpecDao.observeForVins` joins `wheel_specs` with the VIN cache; `VehicleDataRepository.observeWheelSpecs` groups the newest row per VIN, so the customer row follows a new value.
+- Adding a vehicle with a VIN also asks vPIC once; a failure is shown in the panel, never hidden.
+- Build: CameraX 1.7.0 (4 artifacts), ML Kit text recognition 16.0.1, `androidx.lifecycle:lifecycle-runtime-compose` 2.11.1. Manifest: `CAMERA`, plus `<uses-feature android.required="false">` for the camera.
+- Tests: 78 in total (+20): `VinTextFinderTest` 10, `CustomersViewModelTest` +4, `MappingsTest` +2, `RoomVehicleRepositoryTest` +3, plus the fake in `VinViewModelTest` and the DAO in `RoomVehicleDataRepositoryTest`.
+- Shared texts: `ui/vin/VinTexts.kt` holds `describeVin`, `torqueText`, `pressureText` and `wheelValuesLine`, so both screens say the same thing.
+
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
@@ -102,7 +117,9 @@ Not a phase increment: the owner asked for this feature directly and authorized 
 - 2026-12-12: `jekyll/_posts/2026-12-12-wmp-phase-1-gate.md` — a diary entry on the closed gate: the fourteen criteria, the numbers, and the limitations the acceptance did not remove. Validated (`15 files, 0 failures`; lychee `65 checks / 48 unique / 0 errors`), **not published**. Committed as `04462b9`, pushed to `origin/main`; CI run `48998307769` green.
 - 2026-12-12: `a08a93e` closed the session — the daily note records the state, the blockers and the next step; pushed to `origin/main`; CI run `49012397909` green.
 - 2026-12-13: `d7437fd` — the article standard (German B2, first person, README structure, one closing article per phase) and all six posts rewritten; `a812e3c` — the vault notes. Pushed to `origin/main`; CI run `49093146311` green.
-- 2026-12-13: `78a01b4` — the owner's VIN goal and its limits in the backlog (local only, not pushed). `5a0d918` — vehicle data by VIN: vPIC client, vPIC cache, bundled `vin_cut` seed, `wheel_specs`, the second screen, 26 new tests and `docs/VIN_LOOKUP.md`. Local only; no push was authorized in this session.
+- 2026-12-13: `78a01b4` — the owner's VIN goal and its limits in the backlog. `5a0d918` — vehicle data by VIN: vPIC client, vPIC cache, bundled `vin_cut` seed, `wheel_specs`, the second screen, 26 new tests and `docs/VIN_LOOKUP.md`. `1756c40` — the vault record of that increment.
+- 2026-12-13: the owner authorized the push, so `78a01b4`, `5a0d918` and `1756c40` went to `origin/main` (`009ad12..1756c40`).
+- 2026-12-13: `f2580e3` — camera VIN reading and the wheel values on the customer's vehicle row: CameraX and the bundled ML Kit model, `VinTextFinder`, schema 3 with `MIGRATION_2_3`, the VIN field and the value lines, 20 more tests (78 in total).
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
@@ -110,9 +127,12 @@ Not a phase increment: the owner asked for this feature directly and authorized 
 - Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
 - Device/emulator run: no device is attached and no emulator image is installed. The VIN screen and the schema 1→2 migration are therefore unverified on a device; the migration SQL was compared by hand with the exported schema 2.
 - Wheel bolt torque and tyre pressure have no verified open source: vPIC contains neither. The values exist only through manual entry with a source note, until a licensed database is bought.
+- The camera path was never executed: no device, no emulator. The preview, the permission request and the ML Kit call are compiled and linted only; `VinTextFinder` is unit-tested without a camera.
+- The `MIGRATION_2_3` step and the SQL join behind the customer row were never run against SQLite; Room checks both at compile time.
 
 ## Next
 
 - Phase 1 stops at the gate: read `docs/PHASE_1_ACCEPTANCE.md` and decide whether to accept it.
 - Confirm or change the four agent-default decisions (namespace, `minSdk`, test framework, schema location).
 - Nothing after Phase 1 is authorized; candidates are customer editing/archiving, an instrumented Room test in CI, or the first migration with a test.
+- Answer question 14 (APK size of the bundled text model) and question 15 (hyphen groups in a VIN) in `06-Backlog-and-Open-Questions.md`.

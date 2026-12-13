@@ -32,6 +32,7 @@ Last updated: 2026-12-13
 |---|---|
 | Phase 0 — build baseline | **Done and verified** |
 | Phase 1 — Customer + optional Vehicle | **Accepted 2026-12-12** — domain, repository contracts, Room schema v1, 32 unit tests, one screen with the optional vehicle panel; gate `docs/PHASE_1_ACCEPTANCE.md` P1-01…P1-14 all passing; decision recorded in §6 there and in `docs/PHASE_1_AUTHORIZATION.md` §8; Phase 2 not authorized |
+| Vehicle data by VIN (owner-instructed, outside the gates) | **Done, not device-verified** — vPIC lookup with a local cache, the bundled `vin_cut` WMI cut, camera VIN reading on the device, manual torque and pressure, and the values on the customer's vehicle row; schema 3, 78 tests. The camera, the migrations and the customer-row join never ran on a device (no emulator). |
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |

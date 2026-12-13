@@ -63,6 +63,29 @@ tags:
 - a missing number is `NULL`; nothing is zero-filled and nothing is guessed.
 **Consequence:** the app now needs `android.permission.INTERNET` and one new runtime dependency (`kotlinx-serialization-json`, tree parsing, no compiler plugin). Search engines are not used: their APIs are closed or absent, and scraping breaks their terms. Because vPIC has no torque and no pressure, the two requested numbers depend on manual entry until a licensed database is bought.
 
+## ADR-0009 — The camera reads the VIN on the device (accepted 2026-12-13)
+
+**Context:** the owner asked that the mechanic no longer types the 17 characters. The pilot is offline-first, and ADR-0008 allows exactly one remote source.
+**Decision:**
+- CameraX 1.7.0 (preview + `ImageAnalysis`); no barcode dependency, no cloud call;
+- `com.google.mlkit:text-recognition` 16.0.1 with the model **bundled in the APK**, not the Play-services download variant, so recognition works without a network;
+- every frame is analysed in memory and closed; no picture is written to storage and none is sent;
+- the rules live in `VinTextFinder` in the domain, in pure Kotlin, and are unit-tested on the JVM;
+- a candidate is a 17-character group inside one run of text, needs at least one digit, and is never cut out of a longer run; the ISO 3779 check digit only ranks candidates;
+- the camera fills the typed field, which stays the fallback; `CAMERA` is declared with `<uses-feature android:required="false">`.
+**Consequence:** ADR-0008 still holds — nothing new is remote. The bundled model adds about 20 MB of native libraries: the debug APK measured 61,981,677 bytes. The camera path is unverified on a device, and a release package with ABI splits was not measured.
+
+## ADR-0010 — A vehicle may carry a VIN, and its wheel values show on the customer row (accepted 2026-12-13)
+
+**Context:** the two numbers the owner asked for existed only on the `Wheels by VIN` tab, while a workshop looks at the customer's vehicle.
+**Decision:**
+- `vehicles.vin` is nullable (schema 3, `MIGRATION_2_3`, `ALTER TABLE … ADD COLUMN`, no destructive fallback); an existing row keeps no VIN;
+- the value object `Vin` validates the typed characters, so a vehicle obeys the same rules as the VIN screen;
+- the vehicle row shows the values found through the VIN cache: VIN → make and model → the newest `wheel_specs` row, exact model year first;
+- no VIN, no stored value or a failed lookup shows a sentence, never a number;
+- adding a vehicle with a VIN asks vPIC once, and a failure is reported in the panel.
+**Consequence:** the customer screen now needs `VehicleDataRepository`; the row updates by itself when the VIN screen stores a new row. The join is checked by Room at compile time only, because no emulator exists, and the 2→3 migration was never executed against a real database.
+
 ## Pending decisions
 
 - Package namespace confirmation (`io.github.chicagoist.wmp`) before the first published artifact.
