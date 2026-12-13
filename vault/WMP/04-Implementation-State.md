@@ -102,6 +102,7 @@ Not a phase increment: the owner asked for this feature directly and authorized 
 - 2026-12-12: `jekyll/_posts/2026-12-12-wmp-phase-1-gate.md` — a diary entry on the closed gate: the fourteen criteria, the numbers, and the limitations the acceptance did not remove. Validated (`15 files, 0 failures`; lychee `65 checks / 48 unique / 0 errors`), **not published**. Committed as `04462b9`, pushed to `origin/main`; CI run `48998307769` green.
 - 2026-12-12: `a08a93e` closed the session — the daily note records the state, the blockers and the next step; pushed to `origin/main`; CI run `49012397909` green.
 - 2026-12-13: `d7437fd` — the article standard (German B2, first person, README structure, one closing article per phase) and all six posts rewritten; `a812e3c` — the vault notes. Pushed to `origin/main`; CI run `49093146311` green.
+- 2026-12-13: `78a01b4` — the owner's VIN goal and its limits in the backlog (local only, not pushed). `5a0d918` — vehicle data by VIN: vPIC client, vPIC cache, bundled `vin_cut` seed, `wheel_specs`, the second screen, 26 new tests and `docs/VIN_LOOKUP.md`. Local only; no push was authorized in this session.
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Blocked
