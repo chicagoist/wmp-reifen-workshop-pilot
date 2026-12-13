@@ -160,13 +160,19 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - After a force-stop and a new lookup the value came back with `This answer comes from the local cache.` and the same six lines, so the write and the read path work against real SQLite.
 - 109 tests, 0 failures; `lintDebug` clean.
 
+## Done (camera and migrations checked on the emulator — 2026-12-13)
+
+- Migrations `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4` ran on a real SQLite file: an APK per schema, each installed over the previous one. `user_version` went 1 → 2 → 3 → 4, the customer and the vehicle kept their ids, values and timestamps, and every new table and column appeared as the exported schemas describe. Details in `05-Testing-and-Builds.md`.
+- Camera screen seen on the emulator: the button opens the scanner, the system permission dialog appears, a denial shows the fallback screen, `Type the VIN by hand` returns to the field, and a grant shows the preview area and the fallback link. No frame was ever delivered, so the preview stayed black.
+- **Defect found:** on a device with no camera (`Number of camera devices: 0`) the app crashes when `Read with the camera` is pressed after the permission is granted — `CameraUnavailableException: … Available cameras: 0` at `VinCameraScanner.kt:141`, where the failed `ProcessCameraProvider` future is read without a catch. Not fixed: no fix was authorized.
+
 ## Blocked
 
 - Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
-- No physical device is attached. The emulator is API 36 (AOSP), while the APK targets 37, so a device-specific layout problem on the owner's phone is still possible. The schema migrations 1→2, 2→3 and 3→4 still never ran on a database that was created by an older version; the emulator database was created by the current schema.
+- No physical device is attached. The emulator is API 36 (AOSP), while the APK targets 37, so a device-specific layout problem on the owner's phone is still possible. The migrations did run on the emulator from an older database (2026-12-13), but not on a database that already held wheel values.
 - Wheel bolt torque and tyre pressure have no verified open source: vPIC contains neither. The values exist only through manual entry with a source note, until a licensed database is bought.
-- The camera path was never executed: no device, no emulator. The preview, the permission request and the ML Kit call are compiled and linted only; `VinTextFinder` is unit-tested without a camera.
-- The `MIGRATION_2_3` and `MIGRATION_3_4` steps and the SQL join behind the customer row were never run against SQLite; Room checks them at compile time only.
+- The camera path was executed without a frame: the preview stays black on the emulator, so the ML Kit text call never read a VIN. Only `VinTextFinder` is unit-tested.
+- A device without a camera crashes the app when the camera button is pressed (see the section above). Until a fix is authorized, that is the known behaviour behind the manifest's `required="false"`.
 - The new form was never opened: no device and no emulator. The dropdowns, the hint block and the prefilled vehicle fields are compiled, linted and covered by view-model tests, not seen on a screen.
 
 ## Next

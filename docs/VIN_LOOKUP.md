@@ -163,9 +163,14 @@ one unit and the German screen shows `2.20 bar (220 kPa)`.
   that they match the car.
 - The body type, fuel type and bolt count lists are workshop vocabulary, not a
   legal or manufacturer classification.
-- The migrations have no instrumented test: no emulator or device was available.
-- Neither screen was opened on a device, and the camera path was never executed:
-  only the build, the lint run and the JVM unit tests ran.
+- The three migrations ran on a real SQLite file on an emulator: schema 1 → 4 with an
+  old APK per step, and the customer and vehicle rows survived with the same ids and
+  values. There is still no instrumented migration test in CI, and no migration has
+  run on a database that already held wheel values.
+- Both screens were opened on an emulator. The camera path ran without a frame, so no
+  VIN was ever read by OCR. On a device with no camera the `Read with the camera`
+  button crashes the app: the failed `ProcessCameraProvider` future at
+  `VinCameraScanner.kt` is read without a catch. A fix is not authorized yet.
 - The join that finds a customer vehicle's values is checked by Room at compile
   time only; no test runs it against SQLite.
 - The camera adds about 4 MB to the APK, because the text model is bundled

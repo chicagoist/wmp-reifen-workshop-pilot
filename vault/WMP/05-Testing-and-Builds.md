@@ -61,7 +61,47 @@ Annotations still present (non-blocking): several actions emit Node.js 20 deprec
 | `./gradlew :app:assembleDebug :app:testDebugUnitTest` | PASS | 109 tests, 0 failures |
 | `./gradlew :app:lintDebug` | PASS | BUILD SUCCESSFUL, 0 errors |
 
-Not run on the emulator: the camera path (no camera frame), the migrations, and the owner's own device.
+Not run in that session: the camera path (no camera frame), the migrations, and the owner's own device. The camera and the migrations were checked later on the same day; see the two sections below.
+
+## 2026-12-13 — camera screen (emulator, API 36)
+
+| Check | Result | Notes |
+|---|---|---|
+| `Read with the camera` opens the scanner | **PASS** | `Read the VIN`, the one-line instruction and the preview area |
+| Permission request | **PASS** | System dialog: `Allow WMP Reifen Pilot to take pictures and record video?` with `WHILE USING THE APP`, `ONLY THIS TIME`, `DON'T ALLOW` |
+| `DON'T ALLOW` | **PASS** | `Read the VIN` stays, with `Allow the camera` and `Type the VIN by hand`; no crash |
+| `Type the VIN by hand` | **PASS** | Returns to the VIN field and both buttons |
+| `WHILE USING THE APP` | **PASS** | Scanner with `Hold the VIN in the frame…`, the preview area and `Type the VIN by hand`; no crash |
+| Camera frame | **Not verified** | The emulator delivers no frame, so the preview area is black; ML Kit never saw text |
+| Device without a camera | **FAIL (app crash)** | See below |
+
+The emulator was restarted with `-camera-back none -camera-front none`; `dumpsys media.camera` then reported `Number of camera devices: 0`, while `pm list features` still listed the camera features. With the permission granted, the app died:
+
+```
+java.lang.RuntimeException: java.lang.reflect.InvocationTargetException
+Caused by: java.util.concurrent.ExecutionException:
+  androidx.camera.core.InitializationException:
+  androidx.camera.core.CameraUnavailableException: Device reporting less cameras than
+  anticipated. … Available cameras: 0
+  at io.github.chicagoist.wmp.ui.vin.VinCameraScannerKt.CameraPreview$lambda$6$0$0$0(VinCameraScanner.kt:141)
+```
+
+Line 141 is `val provider = pending.get()`: the failed future is read without a catch, so the exception reaches the main thread and the activity is finished. The manifest promise (`<uses-feature android:required="false">`, so a device without a camera can install the app) holds for installation and typing, but the `Read with the camera` button is shown on such a device and crashes the app when pressed. Not fixed: no fix was authorized.
+
+## 2026-12-13 — Room migrations 1→2, 2→3, 3→4 (emulator, real SQLite)
+
+Method: an APK for every schema built from the last commit of that schema (`78a01b4` = 1, `1756c40` = 2, `99dac55` = 3, current `main` = 4), installed with `adb install -r` over the previous one, opened once, then force-stopped; `wmp.db`, `wmp.db-wal` and `wmp.db-shm` were copied out with `run-as` and read with Python's `sqlite3`.
+
+| Step | Result | Notes |
+|---|---|---|
+| Schema 1 start | **PASS** | Customer `MigrationTestAG`, vehicle `AudiA4Avant` / `MWMP1` created through the v1 screen; `PRAGMA user_version` = 1 |
+| 1→2 | **PASS** | `user_version` = 2; `vin_wmi`, `vehicle_vin_cache`, `wheel_specs` and `index_wheel_specs_make_model` created; customer and vehicle rows identical (same ids, values, timestamps) |
+| 2→3 | **PASS** | `user_version` = 3; `vehicles.vin` added and `NULL` for the existing row; all other rows identical |
+| 3→4 | **PASS** | `user_version` = 4; `wheel_specs` gained `bodyType`, `fuelType`, `tyreSize`, `boltCount`; all other rows identical |
+| App after each upgrade | **PASS** | Every version listed `MigrationTestAG`; the last one also showed `Edit name` and `Delete` |
+| Crash or Room exception | **None** | No `FATAL EXCEPTION`, no `SQLiteException`, no destructive fallback |
+
+Not verified: a migration of a database that already holds wheel values (`wheel_specs` had 0 rows), a downgrade, an instrumented migration test in CI, and the owner's phone.
 
 ## CI pipeline
 

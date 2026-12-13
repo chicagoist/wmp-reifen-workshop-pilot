@@ -119,3 +119,25 @@ Geprüft habe ich danach mehr als den Tab:
 109 Tests laufen grün, `lintDebug` ist sauber. Was ich nicht gesehen habe: die Kamera (der Emulator hat kein Bild), die Migrationen (die Datenbank war neu) und dein Handy.
 
 Nebenbei: mein Swap war aus. Das Modul `zramswap` ist aktiviert, aber ein `swapoff -a` vom 3. Dezember hat es abgeschaltet, und `swapon -a` hilft nicht, weil in `/etc/fstab` keine Swap-Zeile steht. Der Befehl ist `sudo systemctl restart zramswap.service`.
+
+## Nachtrag in der Nacht: zwei Versprechen, die ich halten konnte
+
+Am selben Abend habe ich zwei Dinge nachgeholt, die ich oben als „nicht gesehen“ aufgeschrieben habe. Das gehört sich so: ein Versprechen auf Papier ist keine Prüfung.
+
+**Die Kamera.** Ich habe den Emulator ohne Kamera gestartet, mit dem Befehl `-camera-back none`. Danach sagte das System: `Number of camera devices: 0`. Die App ließ sich installieren, das ist der Sinn von `android:required="false"` im Manifest. Dann habe ich `Read with the camera` gedrückt und die Berechtigung erlaubt. Die App ist abgestürzt:
+
+```
+androidx.camera.core.InitializationException:
+CameraUnavailableException: Device reporting less cameras than anticipated.
+Available cameras: 0
+```
+
+Die Zeile in meinem Code ist `VinCameraScanner.kt:141`. Dort frage ich die Kamera ab, ohne den Fall zu behandeln, dass keine da ist. Der Knopf ist also auf einem Gerät ohne Kamera sichtbar und beendet die App. Das ist ein echter Fehler, und ich habe ihn noch nicht korrigiert — er braucht eine Entscheidung, nicht nur eine Zeile.
+
+Mit Kamera war das Bild dagegen in Ordnung. Der Dialog `Allow WMP Reifen Pilot to take pictures and record video?` erscheint. Bei `DON'T ALLOW` bleibt der Bildschirm `Read the VIN` stehen und bietet `Allow the camera` und `Type the VIN by hand` an. Bei `WHILE USING THE APP` erscheint die Vorschau. Sie bleibt schwarz, weil der Emulator kein Bild liefert. Einen VIN hat die Kamera also nie gelesen.
+
+**Die Migrationen.** Bis heute hatte ich nur die Behauptung, dass meine drei Migrationen die Daten behalten. Jetzt habe ich es getestet. Ich habe für jedes Schema eine alte APK gebaut, aus dem letzten Commit mit dieser Schemaversion. Dann: Schema 1 installieren, einen Kunden `MigrationTestAG` und ein Auto `AudiA4Avant` mit dem Kennzeichen `MWMP1` anlegen, App schließen, Datenbank mit den Journal-Dateien herauskopieren. Dann die nächste APK darüber installieren, die App einmal öffnen, wieder herauskopieren. Und so weiter bis Schema 4.
+
+Das Ergebnis: `PRAGMA user_version` ging 1 → 2 → 3 → 4. Die Tabellen `vin_wmi`, `vehicle_vin_cache` und `wheel_specs` kamen hinzu, die Spalte `vehicles.vin` und die vier Spalten für Reifengröße, Radbolzen, Karosserie und Kraftstoff auch. Der Kunde und das Auto haben jede Runde überlebt, mit denselben Kennungen, denselben Werten und denselben Zeitstempeln. Die neuen Spalten sind bei den alten Zeilen leer. Ich fülle nichts mit einem geratenen Wert.
+
+Eine Lücke bleibt: in `wheel_specs` lagen keine Zeilen, als die Migration von Schema 3 auf 4 lief. Für eine leere Tabelle ist eine additive Migration leicht. Eine Werkstatt mit tausend Reifensätzen ist ein anderer Test, und den habe ich noch nicht gemacht.
