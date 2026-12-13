@@ -21,6 +21,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Vehicle panel on the customer screen: selecting a customer shows its vehicles and a form that creates one with an optional registration plate. The customer link is always set from the selection, so the screen records provenance, never ownership.
 - 9 JVM unit tests for the view model (customers and vehicles), bringing the suite to 32.
 - `docs/PHASE_1_ACCEPTANCE.md`: the Phase 1 gate table (P1-01…P1-14) with evidence and limitations, ready for the owner's decision.
+- Vehicle data by VIN (owner-instructed, outside the phase gates): a `Wheels by VIN` tab with the VIN field, the vehicle card and the two values the workshop needs — wheel bolt torque and tyre pressure.
+- NHTSA vPIC lookup through `VpicClient` (`DecodeVinValuesExtended`, no key) with the answer cached per VIN in Room; the owner authorized this one remote source.
+- The owner's `vin_cut` test database is bundled unmodified in `app/src/main/assets/vin_cut` and seeded into `vin_wmi` once, so a lookup without a network still returns the manufacturer, the plant country and the vehicle type.
+- `WheelSpec` with append-only rows per make, model and optional model year, a mandatory source note and nullable numbers: a missing value stays missing. Manual entry types pressures in bar and stores kPa.
+- `docs/VIN_LOOKUP.md`: the sources, the units, the reason the app does not call Google/Bing/Yahoo, and the limits of the feature.
+- 26 more JVM unit tests (58 in total) for the VIN rules, the bundled CSV parser, the vPIC JSON reader, the repository and the view model.
 
 ### Changed
 
@@ -29,7 +35,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
 - Removed the redundant launcher activity label in favour of the application label.
 - `gradle/actions/wrapper-validation` 4 → 6, so wrapper validation runs on `node24`; the Node.js 20 notice is gone from that step.
-- New build dependencies: Room 2.8.5, KSP 2.3.15 (annotation processing), JUnit 4.13.2 and kotlinx-coroutines-test 1.9.0 (unit tests only), plus `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1 for the screen's view model.
+- New build dependencies: Room 2.8.5, KSP 2.3.15 (annotation processing), JUnit 4.13.2 and kotlinx-coroutines-test 1.9.0 (unit tests only), plus `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1 for the screen's view model, and kotlinx-serialization-json 1.8.1 for the vPIC answer.
+- Room schema 2 with an explicit `MIGRATION_1_2` and no destructive fallback; the migration SQL matches the exported schema.
+- The manifest now asks for `android.permission.INTERNET`, because the VIN screen calls vPIC; every other screen still works offline.
+- `MainActivity` hosts two screens behind a `PrimaryTabRow` instead of one, without adding a navigation library.
 
 ## [0.1.0] — 2026-12-11
 

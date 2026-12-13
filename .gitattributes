@@ -9,3 +9,7 @@ gradle/wrapper/gradle-wrapper.jar binary
 # Vendored Obsidian community plugins are third-party artefacts and must not
 # be reformatted or counted as first-party source.
 vault/.obsidian/plugins/** linguist-vendored -text
+
+# The bundled VIN cut is the owner's vendor export and stays byte-identical,
+# so the rows can be compared with the purchased database later.
+app/src/main/assets/vin_cut/** -text linguist-vendored

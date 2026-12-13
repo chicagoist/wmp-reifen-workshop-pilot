@@ -3,18 +3,22 @@ package io.github.chicagoist.wmp
 import android.app.Application
 import android.content.Context
 import io.github.chicagoist.wmp.data.local.WmpDatabase
+import io.github.chicagoist.wmp.data.remote.VpicClient
 import io.github.chicagoist.wmp.data.repository.RoomCustomerRepository
+import io.github.chicagoist.wmp.data.repository.RoomVehicleDataRepository
 import io.github.chicagoist.wmp.data.repository.RoomVehicleRepository
+import io.github.chicagoist.wmp.data.vin.AssetVinCutSource
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
+import io.github.chicagoist.wmp.domain.vin.VinDecoder
 
 /**
  * Composition root.
  *
  * The pilot wires its objects by hand instead of pulling in a DI framework:
- * there is exactly one screen and one repository, and Hilt would be a
- * dependency with no problem to solve yet. The container is created lazily, so
- * the database is opened when something actually reads a customer.
+ * two screens and three repositories do not yet justify one. The container is
+ * created lazily, so the database is opened when something actually reads.
  */
 class WmpApplication : Application() {
     val container: AppContainer by lazy { AppContainer(this) }
@@ -22,7 +26,11 @@ class WmpApplication : Application() {
 
 class AppContainer(context: Context) {
 
-    private val database by lazy { WmpDatabase.build(context) }
+    private val appContext = context.applicationContext
+
+    private val database by lazy { WmpDatabase.build(appContext) }
+
+    private val vinDecoder: VinDecoder by lazy { VpicClient() }
 
     val customerRepository: CustomerRepository by lazy {
         RoomCustomerRepository(database.customerDao())
@@ -30,5 +38,19 @@ class AppContainer(context: Context) {
 
     val vehicleRepository: VehicleRepository by lazy {
         RoomVehicleRepository(database.vehicleDao())
+    }
+
+    /**
+     * The owner authorized network access to NHTSA vPIC only; no other remote
+     * service is wired anywhere in the application.
+     */
+    val vehicleDataRepository: VehicleDataRepository by lazy {
+        RoomVehicleDataRepository(
+            vehicleDataDao = database.vehicleDataDao(),
+            wheelSpecDao = database.wheelSpecDao(),
+            vinWmiDao = database.vinWmiDao(),
+            seeder = AssetVinCutSource(appContext.assets),
+            decoder = vinDecoder,
+        )
     }
 }

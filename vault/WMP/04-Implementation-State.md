@@ -3,7 +3,7 @@ type: wmp-implementation-state
 project: WMP
 phase: 1
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags:
   - wmp
   - implementation-state
@@ -11,7 +11,7 @@ tags:
 
 # WMP — Implementation State
 
-Updated: 2026-12-12
+Updated: 2026-12-13
 
 ## Done (Phase 0)
 
@@ -59,6 +59,19 @@ Updated: 2026-12-12
 - Checks: front-matter validator 15 files / 0 failures; lychee 62 checks / 49 unique / 0 errors; local site build 2.588 s with all six pages generated; no Cyrillic left in `jekyll/_posts`.
 - Published on 2026-12-13 after the owner authorized it: site commit `c6d2369` on `gh-pages` (`chicagoist/chicagoist.github.io`), copied from `jekyll/_posts` into the site root `docs/_posts`; local build with `TZ=UTC` exited 0 and all six live pages answer 200 with German titles. The phase 1 closing article is live for the first time.
 
+## Done (vehicle data by VIN — 2026-12-13, owner-instructed)
+
+Not a phase increment: the owner asked for this feature directly and authorized network access to NHTSA vPIC.
+
+- Domain: `Vin` (17 characters, no I/O/Q; the check digit is a hint, not a rejection), `VehicleData`, `WheelSpec` + `WheelSpecDraft` + `WheelSpecValidator`, `VinDecoder` contract, `VinLookupOutcome`, `VehicleDataRepository`.
+- Data: Room schema **2** with `MIGRATION_1_2` (no destructive fallback): `vin_wmi`, `vehicle_vin_cache`, `wheel_specs` (append-only, index on make+model). Schema exported to `app/schemas/…/2.json`; the migration SQL matches it.
+- Bundled test database: the owner's `vin_cut` test variant is copied unmodified into `app/src/main/assets/vin_cut` (6 WMIs: WBY, WBS, JM1, JM2, JM3, JC1 — BMW and Mazda). `VinCutParser` reads four of its CSVs; the rows are seeded into `vin_wmi` once, `INSERT OR IGNORE`.
+- Remote: `VpicClient` calls `DecodeVinValuesExtended` with `HttpURLConnection`; every failure becomes `Unavailable("…")`. No Retrofit/OkHttp, no key, no other remote source.
+- Cache: a cached VIN answers without a network call; only vPIC answers are cached, so a network failure is retried on the next lookup.
+- UI: second tab `Wheels by VIN` (`ui/vin`), VIN field, vehicle card, the two requested values with their source and entry date, and a manual-entry form (torque in N·m, pressures typed in bar, stored in kPa, source note required).
+- Manifest: `android.permission.INTERNET`. Dependency: `kotlinx-serialization-json` 1.8.1 (tree parsing, no compiler plugin).
+- Tests: 58 in total (+26): `VinTest` 4, `VinCutParserTest` 3 (one reads the real bundled CSVs), `VpicParserTest` 3, `RoomVehicleDataRepositoryTest` 9, `VinViewModelTest` 7.
+
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
@@ -94,7 +107,8 @@ Updated: 2026-12-12
 ## Blocked
 
 - Release signing: no keystore and no signing secrets exist. Demonstration builds stay debug-signed.
-- Device/emulator run: no device is attached and no emulator image is installed.
+- Device/emulator run: no device is attached and no emulator image is installed. The VIN screen and the schema 1→2 migration are therefore unverified on a device; the migration SQL was compared by hand with the exported schema 2.
+- Wheel bolt torque and tyre pressure have no verified open source: vPIC contains neither. The values exist only through manual entry with a source note, until a licensed database is bought.
 
 ## Next
 

@@ -9,6 +9,7 @@ coreKtx = "1.19.1"
 lifecycleRuntimeKtx = "2.11.1"
 lifecycleViewModelCompose = "2.11.1"
 coroutines = "1.9.0"
+serializationJson = "1.8.1"
 room = "2.8.5"
 ksp = "2.3.15"
 junit = "4.13.2"
@@ -28,6 +29,7 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

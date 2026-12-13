@@ -8,15 +8,23 @@ import androidx.room.RoomDatabase
 /**
  * The pilot database.
  *
- * Schema version 1 is the initial Phase 1 schema. Schemas are exported to
- * `app/schemas` so the first migration can be reviewed as a diff.
+ * Schema 1 was the Phase 1 customer/vehicle schema. Schema 2 adds the vehicle
+ * data tables: the bundled WMI list, the vPIC cache and the wheel
+ * specifications. Schemas are exported to `app/schemas` so every migration is
+ * reviewed as a diff.
  *
  * There is deliberately no `fallbackToDestructiveMigration()`: losing a
  * workshop's data because a schema changed is not an acceptable failure mode.
  */
 @Database(
-    entities = [CustomerEntity::class, VehicleEntity::class],
-    version = 1,
+    entities = [
+        CustomerEntity::class,
+        VehicleEntity::class,
+        VinWmiEntity::class,
+        VehicleDataEntity::class,
+        WheelSpecEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 abstract class WmpDatabase : RoomDatabase() {
@@ -25,11 +33,18 @@ abstract class WmpDatabase : RoomDatabase() {
 
     abstract fun vehicleDao(): VehicleDao
 
+    abstract fun vinWmiDao(): VinWmiDao
+
+    abstract fun vehicleDataDao(): VehicleDataDao
+
+    abstract fun wheelSpecDao(): WheelSpecDao
+
     companion object {
         const val NAME = "wmp.db"
 
         fun build(context: Context): WmpDatabase = Room
             .databaseBuilder(context.applicationContext, WmpDatabase::class.java, NAME)
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
 }

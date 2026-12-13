@@ -36,6 +36,7 @@ import java.time.Instant
 fun CustomersRoute(
     customerRepository: CustomerRepository,
     vehicleRepository: VehicleRepository,
+    modifier: Modifier = Modifier,
     now: () -> Instant = Instant::now,
 ) {
     val viewModel: CustomersViewModel = viewModel(
@@ -47,6 +48,7 @@ fun CustomersRoute(
 
     CustomersScreen(
         state = state,
+        modifier = modifier,
         onNameChange = viewModel::onNameChange,
         onCreateCustomer = viewModel::createCustomer,
         onSelectCustomer = viewModel::selectCustomer,

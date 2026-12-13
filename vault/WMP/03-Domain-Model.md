@@ -1,8 +1,8 @@
 ---
 type: wmp-domain-model
 project: WMP
-status: specified-not-implemented
-updated: 2026-12-11
+status: partly-implemented
+updated: 2026-12-13
 tags:
   - wmp
   - domain
@@ -12,13 +12,20 @@ tags:
 
 ## Implemented
 
-Nothing. Phase 0 contains no domain entities, no persistence, no validation rules.
+- `Customer` (id, display name, notes, timestamps) and optional `Vehicle` (customer link as provenance, description, plate) — Phase 1.
+- `Vin` — value object with the two ISO 3779 rules the app can check alone: 17 characters, no I/O/Q. The check digit is a vPIC hint, not a rejection reason.
+- `VehicleData` — per-VIN record: make, model, model year, type, series, plant country, WMI manufacturer and country, `decodedOnline`, `decodedAt`, `hints`. Every field is nullable and stays null when no source answers.
+- `WheelSpec` — torque (N·m) and front/rear pressure (kPa) for make + model + optional model year, with a mandatory source note and the entry time. Append-only: a newer row supersedes an older one, nothing is edited in place.
+- `WheelSpecValidator` — at least one value, every value greater than zero, source note required. No plausibility range: no verified rule source exists.
+- `VinLookupOutcome` — `InvalidVin`, `Resolved` (with an optional `problem` when only the local list answered), `Unresolved`.
 
 ## Specified (not implemented)
 
 - `Customer` (owner of active stored inventory), optional `Vehicle` provenance.
 - `Inspection`, `TireInspection` (DRAFT / IN_PROGRESS / COMPLETED / CANCELLED; four wheel positions), `InspectionPhoto`, `InspectionEvent`, `RuleSet`.
 - `InventoryItem` (COMPLETE_WHEEL / TIRE_ONLY / RIM_ONLY), `WheelSet` (logical grouping), `Warehouse`, `StorageLocation`, `InventoryMovement`, `WarehouseTransfer`, `StockReservation`, `CustomerCollection`, `DisposalRecord`.
+
+Sources of truth for vehicle data: `docs/VIN_LOOKUP.md`.
 
 Sources of truth: `docs/DOMAIN_MODEL.md`, `docs/WMP_Documentation_Pack_v1.2.md` §6–§15, `docs/WAREHOUSE_WORKFLOWS.md`.
 

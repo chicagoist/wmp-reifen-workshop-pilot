@@ -27,7 +27,7 @@ tags:
 
 12. **Language and standard of the articles** — resolved 2026-12-13: every article is German at B2 or lower, in the owner's first person, in `README.md` structure, with one closing article per phase. The rule is in `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md`; all six staged posts were rewritten and published to the site repository as `c6d2369` on `gh-pages`.
 
-## Owner goal — vehicle data by VIN (recorded 2026-12-13, not authorized)
+## Owner goal — vehicle data by VIN (recorded 2026-12-13, slice 1–2 authorized and done)
 
 On 2026-12-13 the owner described the production flow he wants. It is a goal, not an approved scope. The current app does none of it: it stores a customer name, a vehicle description and an optional plate.
 
@@ -51,6 +51,15 @@ Limits checked on 2026-12-13 (facts, not opinions):
 - No open, verifiable dataset for pressure and torque is known to this project. These values sit in commercial databases (TecDoc, Autodata, Hella Gutmann, Bosch ESI) or in manufacturer documents.
 - Project rule: no measurement without a verified, versioned source, and no zero for a missing value. A wrong torque damages bolts and rims, so an unverified number is worse than no number.
 
+### Owner's answers, 2026-12-13
+
+1. **Test database.** Use the `vin_cut` test variant bought before purchase. Done: copied unmodified to `app/src/main/assets/vin_cut`, 6 WMIs (BMW, Mazda). It maps the first three VIN characters to a manufacturer, a country and a vehicle type — nothing else.
+2. **Screen.** One VIN field; the answer shows wheel bolt torque and tyre pressure. Done.
+3. **Network.** Access to vPIC (NHTSA) is allowed. Done: `VpicClient`, `INTERNET` permission, the only remote call in the app.
+4. **No data.** Use Google and enter the result by hand to update the cache. Done as manual entry with a required source note. Google itself cannot be used by a script (see the limits above), so the mechanic looks it up and types it in.
+
+Slices 1–2 are implemented (see `04-Implementation-State.md`). Slices 3–6 still need their own authorization.
+
 Proposed slices (each needs its own authorization):
 
 1. Data model and cache: a vehicle data record with value, unit, source URL, source type, retrieval date, confidence and confirmation by the mechanic. Missing values stay empty.
@@ -69,11 +78,12 @@ Proposed slices (each needs its own authorization):
 5. **Release signing.** Where the keystore lives and which CI secrets hold it; not needed for the demonstration build.
 6. **Vault sync.** Which sync mechanism (Remotely Save remote, `git`, or other) is authorized per machine.
 7. **Room DAO verification.** An instrumented test would need an emulator; decide whether CI should run one.
-8. **Network access.** The offline-only rule needs an explicit owner decision before any lookup code exists: which domains, whether a proxy is allowed, and what the app does with no connection.
-9. **Source for pressure and torque.** Choose one: a licensed database (TecDoc, Autodata, Hella Gutmann), a bought search API, the manufacturer documents, or a workshop table kept by the owner. The choice decides whether the values can be shown as verified.
-10. **Search engines.** Google, Bing and Yahoo cannot be used as planned (see above). Which paid search API, if any, is acceptable?
-11. **Vehicle data contract.** Which fields are mandatory for the pilot: tire size, pressure front/rear, torque, bolt count and thread, rim type? The owner must name them, because pressure depends on tire size and load, and torque depends on bolt and rim.
-12. **VIN on non-US cars.** vPIC covers US-market filings. Decide what the app shows for a vehicle that the decoder cannot identify.
+8. **Network access.** Answered 2026-12-13: vPIC only. Implemented that way. Still open: whether a proxy is needed at a workshop site.
+9. **Source for pressure and torque.** Answered for now: manual entry with a mandatory source note (no licensed database yet). Open: which licensed source (TecDoc, Autodata, Hella Gutmann) or the owner's workshop table, and who confirms each value.
+10. **Search engines.** Google, Bing and Yahoo cannot be used by a script (see above). Open only if a paid search API is ever bought; the manual path works without it.
+11. **Vehicle data contract.** Answered in part 2026-12-13: torque and pressure front/rear. Open: tire size, bolt count and thread, rim type — pressure depends on the tire and load, torque on bolt and rim, so the key may need to grow.
+12. **VIN on non-US cars.** Answered for now: when vPIC returns nothing usable, the app shows the WMI data and says the model and year are missing; when the WMI is not in the bundled list either, it says that no data exists. No invented values.
+13. **Bundled test database licence.** The `vin_cut` variant is committed to the repository as a test dataset. Confirm that this is allowed, and replace it with the purchased database or remove it after the trial.
 
 ## Backlog (not authorized)
 

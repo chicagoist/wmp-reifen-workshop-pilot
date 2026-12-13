@@ -64,6 +64,10 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // Reads the vPIC JSON answer. No compiler plugin is used: the response is
+    // parsed as a tree, because only six of its 154 fields are read.
+    implementation(libs.kotlinx.serialization.json)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

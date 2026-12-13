@@ -2,7 +2,7 @@
 type: wmp-decisions
 project: WMP
 status: active
-updated: 2026-12-11
+updated: 2026-12-13
 tags:
   - wmp
   - architecture-decision
@@ -52,8 +52,20 @@ tags:
 **Decision:** GitHub Actions builds, tests and lints every push and pull request, validates Gradle wrapper integrity, rejects tracked `local.properties`/SDK/keystores, and validates front matter of Jekyll posts and vault notes.
 **Consequence:** `main` must stay green; platform upgrades arrive through Dependabot pull requests that the pipeline must accept before merge.
 
+## ADR-0008 — Vehicle data by VIN: vPIC plus manual values (accepted 2026-12-13)
+
+**Context:** the owner wants the pilot to give wheel bolt torque and tyre pressure after a VIN is entered, and authorized network access to NHTSA vPIC. The offline-only rule of the pilot still stands for every other source.
+**Decision:**
+- one remote source, `https://vpic.nhtsa.dot.gov/api/vehicles`, free and without a key; no other remote call exists in the app;
+- the vPIC answer is cached in Room (`vehicle_vin_cache`), keyed by VIN;
+- the bundled `vin_cut` test database is read from the APK assets and seeded into `vin_wmi` once;
+- torque and pressure come from `wheel_specs`, filled by manual entry with a mandatory source note;
+- a missing number is `NULL`; nothing is zero-filled and nothing is guessed.
+**Consequence:** the app now needs `android.permission.INTERNET` and one new runtime dependency (`kotlinx-serialization-json`, tree parsing, no compiler plugin). Search engines are not used: their APIs are closed or absent, and scraping breaks their terms. Because vPIC has no torque and no pressure, the two requested numbers depend on manual entry until a licensed database is bought.
+
 ## Pending decisions
 
 - Package namespace confirmation (`io.github.chicagoist.wmp`) before the first published artifact.
 - Release signing strategy (keystore location, CI secrets) — not needed for the pilot demonstration build.
-- JUnit 4 vs JUnit 5 when Phase 1 adds the first domain tests.
+- JUnit 4 vs JUnit 5: JUnit 4.13.2 is in use, 58 tests.
+- Licensed source for pressure and torque (TecDoc, Autodata, Hella Gutmann, or the owner's workshop table).
