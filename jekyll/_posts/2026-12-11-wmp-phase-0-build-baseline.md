@@ -1,64 +1,92 @@
 ---
 layout: post
-title: "WMP: Первая зелёная сборка"
+title: "WMP: Phase 0 abgeschlossen — die erste grüne Basis"
 date: 2026-12-11 20:10:00 +0100
 categories: [wmp, engineering]
 tags: [android, kotlin, gradle, build-baseline, phase-0]
-excerpt: "Фаза 0 пилота WMP Reifen Workshop Pilot: репозиторий, существовавший только на бумаге, стал собираемой Android-основой — и путь к зелёному результату рассказал больше об окружении, чем о коде."
+excerpt: "Mein Pilot WMP Reifen Workshop Pilot hatte am Anfang keine Build-Datei. In Phase 0 habe ich geprüft, ob hier überhaupt eine Android-App gebaut werden kann, und drei Toolchain-Versuche gebraucht."
 ---
 
-# Первая зелёная сборка
+# Phase 0 abgeschlossen: die erste grüne Basis
 
-Проект может начаться как папка обещаний.
+**Kurzfassung:** Der [Repository](https://github.com/chicagoist/wmp-reifen-workshop-pilot) war am Anfang nur ein Ordner mit Regeln und Dokumente. Ich habe in Phase 0 geprüft, ob man hier überhaupt eine Android-App bauen kann. Nach drei Versuche mit verschiedene Toolchains war die Antwort ja: das Debug-APK ist gebaut, Lint ist grün, und der Test-Task hat noch nichts zu testen.
 
-Именно в таком состоянии находился этим утром [репозиторий Workshop Management Platform](https://github.com/chicagoist/wmp-reifen-workshop-pilot): аккуратный набор правил ([`PROJECT_RULES.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/PROJECT_RULES.md)), заметки о домене ([`docs/DOMAIN_MODEL.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/DOMAIN_MODEL.md)) и промпты фаз ([`prompts/PHASE_0.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/prompts/PHASE_0.md)) — и под всем этим ни одной сборки. Ни файлов Gradle, ни Android-модуля, ни Git-репозитория. Документация была честна на этот счёт: она описывала намерение, а не достижение. Первой задачей поэтому была не разработка функций, а проверка того, можно ли здесь вообще что-нибудь собрать.
+| Punkt | Stand |
+|---|---|
+| Phase | **0 — abgeschlossen** |
+| Ziel | Umgebung prüfen, Basis bauen, Ergebnis prüfen, dann stoppen |
+| Ergebnis | `assembleDebug`, `test` und `lintDebug` laufen; ein Debug-APK ist gebaut |
+| Nicht in der Phase | `Customer`, `Vehicle`, Datenbank, Business-Oberfläche |
 
-## Что на самом деле требует Фаза 0
+## Ziel
 
-Фаза 0 намеренно скромная: осмотреть репозиторий, зафиксировать окружение, попробовать собрать базовую сборку, внести только минимально оправданные изменения, проверить их и остановиться.
+Meine Ziel war nicht "eine App". Ich wollte wissen, ob die Umgebung auf dieser Maschine eine aktuelle Android-App bauen kann, bevor ich überhaupt über Funktionen nachdenke. Die Regeln von [mein Projekt](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/PROJECT_RULES.md) sind hier sehr klar: Phase 0 ist Umgebung, Basis und Bericht. Keine Business-Funktionen.
 
-В начале многообещающего проекта есть соблазн превратить «осмотр» в «архитектуру». Я старался ему не поддаться. Результат — один прикладной модуль, один пустой Compose-экран ([`MainActivity.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/MainActivity.kt)) и сборка ([`app/build.gradle.kts`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/build.gradle.kts)), которая выдаёт APK. Ни `Customer`. Ни `Vehicle`. Ни базы данных. Всё это относится к фазе, на которую ещё нет разрешения.
+Der [Prompt für Phase 0](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/prompts/PHASE_0.md) sagt das gleiche. Ich habe mich daran gehalten, auch wenn es schwer war: In einem neuen Projekt möchte man sofort Architektur bauen.
 
-## У машины было своё мнение
+## Ausgangslage
 
-Первым сюрпризом оказалось окружение. JVM по умолчанию была Java 25, а установленный Gradle — версии 4.4.1, то есть релиза 2012 года. В Android SDK лежал только `platform-tools`: ни платформы, ни build tools, ни `sdkmanager`. А системный JDK 17 оказался JRE без `javac`, о чём Gradle сообщил прекрасно точной строкой:
+Im Ordner lagen die Regeln, das [Domänen-Dokument](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/DOMAIN_MODEL.md) und die Prompts. Es gab keine `build.gradle.kts`, kein Modul, keine Git-Historie und keine einzige Zeile Kotlin.
+
+Die Maschine war auch nicht bereit. Die JVM war Java 25, Gradle war 4.4.1 aus dem Jahr 2012, und im Android SDK lag nur `platform-tools`. Das JDK 17 war ein JRE ohne `javac`. Gradle hat das sehr genau gesagt:
 
 ```text
 Toolchain installation ... does not provide the required capabilities: [JAVA_COMPILER]
 ```
 
-Так что сборку пришлось налаживать дважды: сначала для тулчейна, потом для проекта.
+So habe ich die Umgebung zwei Mal gebaut: einmal für das Toolchain, einmal für das Projekt.
 
-## Три тулчейна, один подходящий
+## Was ich gebaut habe
 
-Я сверялся с актуальными таблицами совместимости, а не с памятью. Первая попытка — Android Gradle Plugin 8.13.2 с `compileSdk 36` — быстро провалилась: актуальный `androidx.core` требует AGP 9.1 или выше. Вторая — AGP 9.5.3 с `compileSdk 37` — провалилась по более тонкой причине: Compose 1.13.1 требует компиляции против API 37.1 или новее, а Android SDK теперь поставляет *минорные* версии платформы.
+Ein Modul `:app` mit einem leeren Compose-Bildschirm ([`MainActivity.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/MainActivity.kt)) und eine [Build-Datei](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/build.gradle.kts), die ein APK erzeugt. Mehr nicht. Kein `Customer`, kein `Vehicle`, keine Datenbank — alles das gehört zu einer Phase, für die ich noch keine Erlaubnis gegeben habe.
 
-Рабочей оказалась комбинация AGP 9.5.3, Gradle 9.6.0, встроенного Kotlin 2.4.20 и `compileSdk 37.2`, закреплённая в [`gradle/libs.versions.toml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/gradle/libs.versions.toml). AGP 9 больше не нуждается в плагине `kotlin-android` — поэтому в файлах сборки остались только плагин Android-приложения и плагин компилятора Compose.
+## Technologien
 
-Каждая из этих неудач записана в [`docs/BUILD_BASELINE.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/BUILD_BASELINE.md). Базовая сборка, которая скрывает свои неудачные попытки, — не базовая сборка, а история.
+| Teil | Wahl | Version in Phase 0 |
+|---|---|---|
+| Sprache | Kotlin, in AGP 9 eingebaut | 2.4.20 |
+| Build | Gradle Wrapper | 9.6.0 |
+| Android Plugin | `com.android.application` | 9.5.3 |
+| Oberfläche | Jetpack Compose | BOM 2026.12.00 |
+| SDK | `minSdk 26`, `targetSdk 37`, `compileSdk 37.2` | — |
 
-## Зелёный, со звёздочкой
+Heute sind die Versionen schon etwas neuer, die aktuelle Tabelle steht in [`gradle/libs.versions.toml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/gradle/libs.versions.toml) und im [README](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/README.md).
 
-Результаты проверки были такими:
+## Warum diese Entscheidungen
 
-- `./gradlew assembleDebug` — **BUILD SUCCESSFUL**, APK размером около 13 МБ;
-- `./gradlew test` — **BUILD SUCCESSFUL**, но `NO-SOURCE`: тестов пока нет;
-- `./gradlew lintDebug` — **BUILD SUCCESSFUL**, ошибок lint нет.
+Ich habe die Kompatibilitätstabellen gelesen und nicht aus dem Kopf gearbeitet. Der erste Versuch war AGP 8.13.2 mit `compileSdk 36`, und er ist schnell gescheitert: das aktuelle `androidx.core` braucht AGP 9.1 oder höher. Der zweite Versuch war AGP 9.5.3 mit `compileSdk 37` und ist an einer feinere Sache gescheitert: Compose 1.13.1 will gegen API 37.1 oder neuer kompiliert werden, und das Android SDK liefert jetzt *Minor*-Versionen der Plattform.
 
-Вторая строка важнее первой. Зелёная задача `test`, которой нечего тестировать, — не доказательство корректности. Это доказательство того, что задача тестов подключена. Настоящие тесты придут вместе с первыми правилами домена, и память проекта говорит об этом прямо, не позволяя зелёному цвету означать больше, чем он означает.
+Die dritte Kombination hat funktioniert: AGP 9.5.3, Gradle 9.6.0, Kotlin 2.4.20 als eingebaute Sprache und `compileSdk 37.2`. AGP 9 braucht kein `kotlin-android` mehr, deshalb sind im Build nur das Android-Plugin und der Compose-Compiler.
 
-APK тоже был осмотрен: пакет `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37`, `compileSdk 37`. Он не устанавливался ни на устройство, ни на эмулятор. Проверено сборкой — не проверено запуском.
+Alle drei Versuche stehen in [`docs/BUILD_BASELINE.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/BUILD_BASELINE.md). Eine Basis, die ihre Fehler versteckt, ist keine Basis.
 
-## Память без хранилища
+## Prüfungen
 
-Правила проекта требуют долговременной памяти в Obsidian. Ни хранилище, ни коннектор в этой сессии настроены не были, и я не делал вид, что это не так. Вместо этого обязательные заметки — индекс, обзор, архитектурные решения, состояние домена, состояние реализации, тестирование, бэклог и ежедневная заметка сессии — были записаны в зеркало `project-memory/` внутри репозитория (позже оно переехало в закоммиченный каталог [`vault/WMP/`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault/WMP)) и готовы к переносу в хранилище, когда оно появится.
+| Befehl | Ergebnis |
+|---|---|
+| `./gradlew assembleDebug` | **BUILD SUCCESSFUL**, APK circa 13 MB |
+| `./gradlew test` | **BUILD SUCCESSFUL**, aber `NO-SOURCE` |
+| `./gradlew lintDebug` | **BUILD SUCCESSFUL**, 0 Fehler |
 
-Среди зафиксированных решений: один Gradle-модуль и разделение слоёв по пакетам; встроенный Kotlin из AGP 9; требование полного JDK, а не JRE; и никакого тестового фреймворка, пока нет логики, которую стоит тестировать.
+Das APK habe ich auch angesehen: Paket `io.github.chicagoist.wmp.debug`, `minSdk 26`, `targetSdk 37`, `compileSdk 37`.
 
-## Что зелёный цвет не означает
+## Phase-Abschluss
 
-Работа закоммичена локально. Она не запушена: удалённого репозитория нет, а выдумать его означало бы нарушить собственные правила проекта. Идентичность репозитория — вопрос к его владельцу.
+| Kriterium | Ergebnis |
+|---|---|
+| Umgebung geprüft und dokumentiert | **Ja** — in `docs/BUILD_BASELINE.md` |
+| Minimale Basis gebaut | **Ja** — ein Modul, ein Bildschirm |
+| Build, Test-Task und Lint grün | **Ja** |
+| Keine Business-Funktionen | **Ja** — nichts aus der Domäne |
+| Projektgedächtnis geschrieben | **Ja** — zuerst im Ordner `project-memory/`, später im [Vault](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault/WMP) |
 
-Фаза 0 заканчивается здесь, у ворот. Фаза 1 — `Customer` и необязательный `Vehicle` — описана и по-прежнему заблокирована. Сборка зелёная, и это начало, а не пропуск.
+## Was nicht geprüft ist
 
-Платформа становится надёжной так же: не объявляя себя готовой, а доказывая — маленьким шагом за маленьким шагом, — что она способна стоять.
+- Das APK war nie auf ein Gerät oder ein Emulator. Geprüft ist der Build, nicht der Start.
+- Der Test-Task ist grün, aber es gibt keine Tests. Grün bedeutet hier nur: die Aufgabe ist angeschlossen.
+- Es gab in dieser Phase kein Remote-Repository, deshalb ist der Commit nur lokal. Das Repository selbst ist eine Entscheidung von mir, nicht von der Umgebung.
+- Das Projektgedächtnis war ein Ordner im Repository, kein offener Vault. Ich habe nicht behauptet, dass es anders ist.
+
+## Nächster Schritt
+
+Phase 1 — `Customer` und ein optionaler `Vehicle` — ist beschrieben, aber nicht autorisiert. Ich habe die Phase hier beendet, obwohl die Versuchung groß war, weiterzubauen. Eine grüne Bau ist ein Anfang, kein Erlaubnis.

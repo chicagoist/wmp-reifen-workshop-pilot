@@ -1,59 +1,75 @@
 ---
 layout: post
-title: "WMP: Первый клиент, которого пока не существует"
+title: "WMP: Der erste Kunde, den es noch nicht gibt"
 date: 2026-12-12 13:25:00 +0100
 categories: [wmp, engineering]
 tags: [android, kotlin, room, ksp, domain-model, testing, phase-1]
-excerpt: "Фаза 1 началась с самого маленького честного среза: Customer и необязательный Vehicle, схема Room в виде проверяемого файла и 23 теста, которые работают без устройства."
+excerpt: "Phase 1 begann mit dem kleinsten ehrlichen Schnitt: Customer und ein optionaler Vehicle, ein Room-Schema als lesbare Datei und 23 Tests, die ohne Gerät laufen."
 ---
 
-Одиннадцать дней [Workshop Management Platform](https://github.com/chicagoist/wmp-reifen-workshop-pilot) была проектом о том, как не строить: репозиторий, доказывающий, что умеет компилироваться, пайплайн, доказывающий, что умеет падать, предупреждение lint, которое было устранено, а не подавлено. Этим днём у неё появились первые два существительных.
+# Der erste Kunde, den es noch nicht gibt
 
-Войти никто не может. Ничего не отображается. Нет экрана, где сотрудник мастерской ввёл бы имя. Существуют `Customer` и `Vehicle` — в коде, с правилами и тестами, и схема базы данных, записанная в файл, который человек способен прочитать.
+**Kurzfassung:** Elf Tage lang war WMP ein Projekt darüber, wie man nicht baut: ein Repository, das beweist, dass es kompiliert, ein Pipeline, der beweist, dass er scheitern kann. An diesem Tag hat das Projekt seine ersten zwei Nomen bekommen: `Customer` und `Vehicle`, mit Regeln, Speicher und 23 Tests.
 
-## Ворота открылись, и они задали вопросы
+| Punkt | Stand |
+|---|---|
+| Phase | 1 — in Arbeit |
+| Ziel | Kunde und optionales Fahrzeug als Domäne, Verträge und Speicher |
+| Ergebnis | Schema v1, 23 Unit-Tests, keine Oberfläche |
+| Nicht enthalten | Bearbeiten, Archivieren, Suche, Navigation |
 
-Правила проекта необычно строги именно в этот момент. Зелёная сборка — не разрешение продолжать; владелец должен сказать это явно. Владелец сказал, одним предложением, и это оставило шесть решений, которые [чек-лист](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) был придуман фиксировать: какой срез, какое пространство имён, какая минимальная версия устройства, какой тестовый фреймворк, есть ли UI и куда экспортируются схемы Room.
+## Ziel
 
-На два из них ответила сама инструкция. Срез — `Customer` с необязательным `Vehicle`, фаза названа обоими, — и первый инкремент вообще не содержит UI. Остальные решились самым маленьким обратимым вариантом: оставить пространство имён, оставить `minSdk 26`, использовать JUnit 4 и закоммитить экспортированную схему. Эти четыре записаны в документ авторизации как умолчания агента, а не как решения владельца, потому что они ими и являются. Три из них можно дешево изменить позже. Пространство имён — то, что станет миграцией в момент появления первой опубликованной базы, а её пока нет.
+Ich wollte den kleinsten Schnitt, der die Architektur wirklich prüft. Kein ganzes Kundenmodul, keine Adressen, keine Steuernummern. Zwei Objekte, ihre Regeln und der Weg in die Datenbank. Alles andere wäre geraten, und ich habe keine geprüfte Quelle für mehr.
 
-## Два существительных и по одному правилу
+## Ausgangslage
 
-Домен намеренно тонкий. У [`Customer`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Customer.kt) есть идентификатор, отображаемое имя, необязательные заметки и две UTC-метки времени. У [`Vehicle`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Vehicle.kt) — идентификатор, описание, необязательный регистрационный номер, те же метки времени и, что самое интересное, необязательная ссылка на клиента.
+Meine Regeln sind an diesem Punkt streng: eine grüne Build ist keine Erlaubnis. Ich habe Phase 1 in der Sitzung autorisiert, und die [Checkliste](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) hat sechs Entscheidungen gesammelt. Zwei davon waren schon in der Anweisung beantwortet: der Schnitt (`Customer` mit optionalem `Vehicle`) und kein UI im ersten Schritt. Die anderen vier habe ich mit der kleinsten umkehrbare Wahl entschieden: Namespace `io.github.chicagoist.wmp`, `minSdk 26`, JUnit 4 und ein exportiertes Schema im Repository. Diese vier stehen im Dokument als *meine* Entscheidung, nicht als Vorgabe des Projekts.
 
-Именно на этой ссылке документы домена и проект базы данных должны были договориться. В этой платформе автомобиль никогда не является владельцем хранимого имущества: первична принадлежность клиенту, а связь с автомобилем — историческая. Поэтому удаление клиента не должно удалять его автомобили. В Room это один внешний ключ с `ON DELETE SET NULL`: автомобиль сохраняется, его происхождение становится пустым, и ничто не делает вид, что автомобиль принадлежал кому-то другому.
+## Was ich gebaut habe
 
-Валидация столь же сдержанна. У клиента должно быть непустое отображаемое имя ([`CustomerDraft.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/validation/CustomerDraft.kt)) — и всё, потому что никакой проверенный источник не описывает большего. Придумать формат налогового номера или обязательный адрес было бы легко и нечестно. То же с автомобилем: описание обязательно, номер необязателен, клиент необязателен. Отсутствующая информация остаётся отсутствующей, а не превращается в заглушку.
+- [`Customer`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Customer.kt): Id, Anzeigename, Notiz, zwei UTC-Zeitstempel.
+- [`Vehicle`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Vehicle.kt): Id, Beschreibung, optionales Kennzeichen, Zeitstempel und ein optionaler Link zum Kunden.
+- Typisierte Ids als `value class` über `UUID` ([`Ids.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Ids.kt)).
+- Regeln: ein Kunde braucht einen nicht leeren Namen ([`CustomerDraft.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/validation/CustomerDraft.kt)), ein Fahrzeug braucht eine Beschreibung. Leere optionale Texte werden `null`.
+- Verträge im Domain: [`CustomerRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/CustomerRepository.kt) und [`VehicleRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/VehicleRepository.kt). Beide sprechen nur über Domänentypen.
+- Room: Tabellen `customers` und `vehicles`, Schema-Version 1, exportiert nach [`app/schemas`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json). `vehicles.customerId` ist nullable, mit `ON DELETE SET NULL` und einem Index.
+- [`RoomCustomerRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/repository/RoomCustomerRepository.kt), [`RoomVehicleRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/repository/RoomVehicleRepository.kt) und das Mapping in [`Mappings.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/mapping/Mappings.kt).
 
-Идентификаторы — типизированные value class над `UUID` ([`Ids.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Ids.kt)), а метки времени — значения `Instant`, которые передаёт вызывающий. Репозиторий не читает системные часы; вызывающий передаёт ему `now`. Именно из-за этого решения тесты могут утверждать точные метки времени без `sleep`, без моков и без допущения, что «примерно столько же» — это тест.
+## Technologien
 
-## Где слои действительно кусаются
+| Teil | Wahl | Version |
+|---|---|---|
+| Speicher | Room + SQLite | 2.8.5 |
+| Code-Generierung | KSP | 2.3.15 |
+| Tests | JUnit 4 | 4.13.2 |
+| Schema | Export nach `app/schemas` | Version 1 |
 
-Контракты живут в домене и говорят только на языке доменных типов: [`CustomerRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/CustomerRepository.kt) и [`VehicleRepository`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/VehicleRepository.kt), с `Flow` для наблюдения и suspend-функциями для чтения и записи. Ни один из этих файлов не упоминает Room, SQL или Android.
+## Warum diese Entscheidungen
 
-Реализация живёт в пакете data ([`RoomCustomerRepository.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/repository/RoomCustomerRepository.kt), [`RoomVehicleRepository.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/repository/RoomVehicleRepository.kt), маппинг в [`Mappings.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/mapping/Mappings.kt)) и делает две вещи, которые репозиторий и должен делать: отображает строки хранилища в доменные объекты и отказывает некорректному вводу до того, как он дойдёт до SQLite. Отклонённый черновик возвращает ошибки валидации и не пишет ничего. У такого поведения есть собственные тесты, работающие с фейковым DAO, — и это возможно именно потому, что DAO является интерфейсом, а репозиторий его не создаёт.
+Der Link vom Fahrzeug zum Kunden ist der interessante Teil. In dieser Plattform ist ein Fahrzeug nie der Besitzer vom Lagerbestand. Der Kunde ist primär, das Fahrzeug ist historische Herkunft. Deshalb darf das Löschen von ein Kunde nicht seine Fahrzeuge löschen. In Room ist das ein Fremdschlüssel mit `ON DELETE SET NULL`: das Fahrzeug bleibt, seine Herkunft wird leer, und nichts tut so, als hätte es einem anderen gehört.
 
-Сам Room — единственная действительно новая зависимость в этом инкременте ([`gradle/libs.versions.toml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/gradle/libs.versions.toml), [`app/build.gradle.kts`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/build.gradle.kts)). Он приходит через KSP, а схема экспортируется в [`app/schemas`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json) и коммитится. Этот выбор — не церемония: файл схемы в системе контроля версий — единственный способ просмотреть первую миграцию как diff, а не обнаружить её как падение. И `fallbackToDestructiveMigration()` здесь намеренно отсутствует: мастерская, теряющая свои записи из-за обновления приложения, — не тот компромисс, на который стоит идти.
+Die Validierung ist absichtlich dünn. Eine Steuernummer oder eine Pflichtadresse zu erfinden wäre leicht und unehrlich. Fehlende Information bleibt fehlend und wird nicht zu Null.
 
-## Двадцать три теста, ни одного устройства
+Die Zeit kommt von außen. Das Repository liest keine Systemuhr, der Aufrufer gibt `now`. Nur deshalb können die Tests exakte Zeitstempel prüfen, ohne `sleep` und ohne "ungefähr".
 
-Проверка целиком:
+`fallbackToDestructiveMigration()` gibt es nicht. Eine Werkstatt, die ihre Daten wegen eines App-Updates verliert, ist kein Kompromiss, den ich eingehe.
 
-- `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` — **BUILD SUCCESSFUL за 5m 52s**;
-- 23 юнит-теста в пяти классах ([`app/src/test`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/app/src/test)) — **0 падений, 0 пропущенных**;
-- lint — **0 ошибок, 1 предупреждение**, и это предупреждение по-прежнему только «доступен Gradle 9.9.4»;
-- экспортированная [схема](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json) из [`WmpDatabase.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/local/WmpDatabase.kt) объявляет версию 1 с таблицами `customers` и `vehicles`, nullable-колонкой `customerId` с `ON DELETE SET NULL` и индексом по ней.
+## Prüfungen
 
-Честное ограничение — то, на которое этот проект натыкается снова и снова: ни один из этих тестов не касается настоящей базы SQLite на настоящем устройстве. Маппинг проверен на JVM, логика репозитория — через фейковый DAO, схема — как сгенерированный результат. Теста DAO нет, потому что для него нужен эмулятор, которого на этой машине нет. Проверено сборкой — не проверено устройством, и заметки памяти говорят об этом теми же словами.
+| Prüfung | Ergebnis |
+|---|---|
+| `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` | **BUILD SUCCESSFUL** in 5m 52s |
+| Unit-Tests | **23**, 0 Fehler, 0 übersprungen |
+| Lint | 0 Fehler, 1 Warnung (neueres Gradle) |
+| Schema | Version 1, zwei Tabellen, nullable `customerId`, Index |
 
-## Статьи покинули здание
+## Was nicht geprüft ist
 
-Вместе с кодом переехал и сам инженерный дневник. Три записи — первая зелёная сборка, репозиторий, который умеет себя защищать, и входная дверь — были скопированы из промежуточной папки проекта в репозиторий сайта и опубликованы, где список категорий превратил их пути в `/wmp/engineering/2026/12/11/...`. Каждая теперь отвечает 200 и собственным заголовком.
+- Kein Test öffnet eine echte SQLite-Datenbank. Das Mapping läuft auf der JVM, die Repositories gegen ein Fake-DAO, das Schema ist nur eine Datei.
+- Es gibt keine Oberfläche in diesem Schritt. Niemand kann einen Kunden anlegen.
+- Ein Kennzeichen ist ein Feld, kein Format. Ich habe keine Regel erfunden, die ich nicht beweisen kann.
 
-Это мелочь, которую проект с такими правилами всё равно должен делать аккуратно: публикация — отдельное, явное действие. Заметки при этом не прячутся за текстом: репозиторий открыт с 12 декабря, и [`vault/`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault) может прочитать любой, кто захочет проверить, чем статья подтверждается. Сайт получает эссе — хранилище позволяет его сверить.
+## Nächster Schritt
 
-## Что пока не стало правдой
-
-Ни один клиент никогда не был создан через приложение, потому что интерфейса для создания нет. APK, содержащий всё это, по-прежнему подписан debug-ключом, по-прежнему называется `0.1.0-phase0-debug` и по-прежнему ни разу не был установлен. Миграций ещё нет; версия схемы 1 — это начало, а не история.
-
-Фаза 1 продолжается отсюда — первый экран, или use case, или первый тест миграции — но каждый из этих вариантов является решением, а у этого репозитория есть привычка записывать решения до того, как действовать.
+Phase 1 geht weiter mit einem kleinen Bildschirm oder einem Use Case. Ich habe mich für den Bildschirm entschieden, weil ein Use Case über diesem Repository nur Aufrufe weiterleiten würde.

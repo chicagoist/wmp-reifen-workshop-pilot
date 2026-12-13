@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Jekyll article standard: every article is German at B2 or lower, in the owner's first person and in the `README.md` structure, with one closing article per phase. The rule is in `PROJECT_RULES.md` §6 and `jekyll/DAILY_REPORTS.md`, and all six staged posts were rewritten.
 - Phase 1 accepted by the owner on 2026-12-12 after the gate report; the decision is recorded in `docs/PHASE_1_ACCEPTANCE.md` §6 and `docs/PHASE_1_AUTHORIZATION.md` §8. Phase 2 is not authorized.
 - `actions/upload-artifact` 4 → 7; the Node.js 20 deprecation notice from the artifact steps is gone.
 - Removed the redundant launcher activity label in favour of the application label.

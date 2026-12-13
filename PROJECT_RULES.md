@@ -154,19 +154,29 @@ Use valid Jekyll front matter:
 - `tags`
 - optional `excerpt`
 
-### Editorial style
+### Language and voice
 
-- Write an engaging, literary but technically accurate account of the day's work.
-- It may use narrative framing, metaphors, and a clear beginning/middle/end.
-- Separate facts from interpretation.
-- Include what was actually implemented, what was tested, test outcomes, decisions, trade-offs, and next steps.
+- Write every article in **German at level B2 or lower**: short sentences, common words, simple clauses.
+- Keep the typical mistakes of a B2 learner. The owner writes these articles himself, so the language stays his; do not polish the text to C1.
+- Write in the **first person of the owner**: his goals, his experience, the technologies he chose and why he chose them.
+- Never change a command, a version number, a resource name or a link to make a sentence easier.
+
+### Structure: README standard
+
+- Follow the structure of [`README.md`](README.md): a short summary, a status table, headed sections, tables, code blocks and direct links to the files a sentence names.
+- Use this order: summary, goal, starting point, what was built, technologies, why these decisions, checks, what is not verified, next step.
 - Never fabricate progress, test results, screenshots, benchmarks, commits, or deployment.
 - Include a commit hash only if a real commit exists.
 - Mention failed tests and unresolved issues honestly.
-- Keep the article suitable for a public technical blog.
 - Remove customer names, registration numbers, internal company procedures, secrets, local filesystem paths, private vault links, and other confidential material.
 - Do not mention the tools used to produce the work.
 - Do not publish automatically unless the configured publishing workflow is explicitly authorized. Creating a local Jekyll page is not permission to deploy or push the blog.
+
+### One closing article per phase
+
+- Each phase gets one article that closes it: the title names the phase, and the body holds a `## Phase-Abschluss` table with the result and the limits.
+- Phase 0 is closed by `2026-12-11-wmp-phase-0-build-baseline.md`; Phase 1 by `2026-12-12-wmp-phase-1-gate.md`.
+- Do not close a phase before the owner accepts it.
 
 If no implementation work occurred, write a short truthful note or state that no public daily article is warranted; never manufacture a success story.
 

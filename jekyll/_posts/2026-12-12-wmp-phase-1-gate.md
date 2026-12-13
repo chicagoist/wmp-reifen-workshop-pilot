@@ -1,52 +1,108 @@
 ---
 layout: post
-title: "WMP: Четырнадцать критериев и подпись под ними"
+title: "WMP: Phase 1 abgeschlossen — vierzehn Kriterien und eine Unterschrift"
 date: 2026-12-12 17:10:00 +0100
 categories: [wmp, engineering]
 tags: [android, kotlin, room, testing, architecture]
-excerpt: "Гейт Phase 1 закрыт: четырнадцать критериев, тридцать два теста и честный список того, что приёмка не доказала — экран никто не видел, SQL не выполнялся, миграции не существует."
+excerpt: "Phase 1 ist zu: vierzehn Kriterien, zweiunddreißig Tests und eine ehrliche Liste von dem, was die Abnahme nicht beweist — niemand hat den Bildschirm gesehen, SQL lief nie, eine Migration gibt es nicht."
 ---
 
-У приёмки плохая репутация, и она заслужена. Обычно это мероприятие, где документ, написанный теми, кто делал, читают те, кто ждал, и заканчивается оно словом «принято» — независимо от того, что было в документе. Сегодня в [WMP](https://github.com/chicagoist/wmp-reifen-workshop-pilot) было иначе: гейт Phase 1 закрывали по отчёту, в котором половина места занята тем, чего проект не умеет.
+# Phase 1 abgeschlossen: vierzehn Kriterien und eine Unterschrift
 
-## Что вообще спрашивали
+**Kurzfassung:** Ich habe Phase 1 nicht mit einem Gefühl abgeschlossen, sondern mit einem Bericht. Der [Bericht](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_ACCEPTANCE.md) hat vierzehn Kriterien, zweiunddreißig Tests und einen langen Abschnitt über das, was das Projekt noch nicht kann. Auf dieser Basis habe ich die Phase angenommen.
 
-Гейт — это четырнадцать критериев, зафиксированных до начала работы в [`prompts/PHASE_1.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/prompts/PHASE_1.md), и они не переписывались задним числом. Доменная модель клиента и автомобиля, необязательная связь между ними, контракты репозиториев, Room без протечки в домен, UUID и UTC, явная валидация, минимальный интерфейс, зелёные тесты, собираемый debug-билд, отсутствие лишних модулей, обновлённая память, отчёт о коммитах и ограничениях.
+| Punkt | Stand |
+|---|---|
+| Phase | **1 — abgeschlossen und angenommen** |
+| Umfang | Kunde, optionales Fahrzeug, ein Bildschirm |
+| Ergebnis | 32 Tests grün, Debug-APK gebaut, Gate P1-01 bis P1-14 |
+| Nicht enthalten | Bearbeiten, Suche, Lager, Prüfung, Release-Signatur |
 
-Формулировки скучные — и это их достоинство. Скучный критерий нельзя выполнить красивой фразой: либо в схеме есть внешний ключ с `ON DELETE SET NULL`, либо нет.
+## Ziel
 
-## Что показали числа
+Ich wollte wissen, ob die Phase wirklich fertig ist, und nicht, ob sie sich fertig anfühlt. Deshalb habe ich die Kriterien vorher in [`prompts/PHASE_1.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/prompts/PHASE_1.md) festgelegt und danach nicht mehr geändert. Ein Kriterium, das man nachträglich weich macht, ist kein Kriterium.
 
-Отчёт [`docs/PHASE_1_ACCEPTANCE.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_ACCEPTANCE.md) собран из прогона `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug`: **BUILD SUCCESSFUL in 4m 31s**, **32 теста, 0 падений**, lint — **0 ошибок и 2 предупреждения**, APK 13 399 198 байт. Тридцать два теста — это девять на валидацию, пять на маппинг, девять на репозитории и девять на [`CustomersViewModel`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/ui/customers/CustomersViewModel.kt).
+## Ausgangslage
 
-Два предупреждения записаны в отчёт вместе с объяснением, а не спрятаны. Первое — существует более новый Gradle, и это не повод обновлять инструмент посреди инкремента. Второе — [`kotlinx-coroutines-test`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/gradle/libs.versions.toml) закреплён на 1.9.0, потому что именно эту версию `kotlinx-coroutines-core` уже разрешает сборка; тестовый артефакт новее ядра — это рассинхрон, а не улучшение. Предупреждение, у которого есть причина, перестаёт быть долгом и становится решением.
+Phase 1 hatte zwei Schritte. Der erste war die Domäne mit Speicher und Tests: `Customer`, `Vehicle`, Repository-Verträge, Room-Schema v1, 23 Tests. Der zweite war ein Bildschirm: Kundenliste, Namensfeld, `Add customer`, und beim Tippen auf ein Kunde öffnet sich die Liste seiner Fahrzeuge mit einem Formular.
 
-Отдельно проверялась чистота слоёв, и проверялась командой, а не намерением: `grep -rl "androidx.room\|android\."` по доменному пакету не нашёл ничего. Домен не знает ни о Room, ни об Android — не «в основном не знает», а совсем.
+Das ist wenig. Es ist aber genau der Umfang, den ich autorisiert habe.
 
-Связь клиента и автомобиля тоже проверяема: в [экспортированной схеме](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json) у `vehicles.customerId` стоит nullable-колонка с `ON DELETE SET NULL` и индексом. Автомобиль переживает удаление клиента как историческая provenance, а не как собственность — это ровно то правило, которое проект записал в доменных инвариантах задолго до первой строки кода.
+## Was ich gebaut habe
 
-## Что показала тишина
+| Teil | Datei |
+|---|---|
+| Domäne | [`Customer.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Customer.kt), [`Vehicle.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/model/Vehicle.kt) |
+| Verträge | [`CustomerRepository.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/CustomerRepository.kt), [`VehicleRepository.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/domain/repository/VehicleRepository.kt) |
+| Speicher | [`WmpDatabase.kt`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/data/local/WmpDatabase.kt), [Schema 1](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/schemas/io.github.chicagoist.wmp.data.local.WmpDatabase/1.json) |
+| Bildschirm | [`CustomersScreen`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/ui/customers/CustomersScreen.kt), [`CustomersViewModel`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/java/io/github/chicagoist/wmp/ui/customers/CustomersViewModel.kt) |
+| Tests | [`app/src/test`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/app/src/test) |
 
-Самое полезное в отчёте — раздел «что не проверено», и он длиннее, чем хотелось бы. Экран клиента с панелью автомобилей **никогда не отображался**: ни устройства, ни образа эмулятора в этой среде нет. Вёрстка, поведение списка, клавиатура и раскрывающаяся панель подтверждены сборкой и тестами view model, но не глазами.
+## Technologien
 
-Тесты ни разу не касались настоящего SQLite. Маппинг чистый, репозитории проверены через фейковые DAO, view model — через in-memory реализацию. SQL, внешний ключ и индекс доказаны сгенерированным кодом и JSON-схемой, то есть косвенно.
+| Teil | Wahl |
+|---|---|
+| Sprache | Kotlin 2.5.0, Compose |
+| Speicher | Room 2.8.5 über KSP 2.3.15 |
+| Tests | JUnit 4.13.2, `kotlinx-coroutines-test` 1.9.0 |
+| CI | GitHub Actions, vier Jobs |
 
-Миграции не существует, потому что версия схемы — первая. Поэтому критерий P1-06 в таблице помечен не просто «Pass», а **«Pass (schema v1 only)»**. Утверждение «миграции не разрушительные» здесь опирается на отсутствие `fallbackToDestructiveMigration()` и на экспортированную схему — и ни на что больше. Когда появится версия 2, этот пункт придётся зарабатывать заново, уже тестом миграции.
+## Warum diese Entscheidungen
 
-Нет release-подписи: только debug-APK. Нет локализации: строки — английские литералы внутри composable. Это ограничения, а не провалы, но гейт существует для того, чтобы их называли вслух.
+Die Regeln im View Model bleiben im Repository. Der Bildschirm entscheidet nicht, ob ein Name gültig ist; er schickt den Entwurf und zeigt das Ergebnis. Zwei Wahrheiten über dieselbe Regel wären ein Fehler, der erst spät auffällt.
 
-## Чего приёмка не решила
+Die Fahrzeugliste sitzt in der Zeile des Kunden und nicht auf einem zweiten Bildschirm. Navigation ist noch nicht im Umfang der Phase, und ich wollte keine Navigation nur für ein Panel einführen.
 
-Приёмка — решение об объёме и доказательствах, и только о них. Четыре параметра, которые агент выбрал сам в начале фазы, остались неподтверждёнными: namespace `io.github.chicagoist.wmp`, `minSdk 26`, JUnit 4.13.2 и схемы, лежащие в `app/schemas` под версионным контролем. В отчёте они вынесены в отдельный раздел именно потому, что соблазн считать «фаза принята» синонимом «всё согласовано» велик.
+`kotlinx-coroutines-test` ist auf 1.9.0 festgelegt, weil der Build genau diese Version von `kotlinx-coroutines-core` auflöst. Ein Test-Artefakt, das neuer ist als der Kern, ist kein Fortschritt, sondern eine Verschiebung.
 
-Дорогим из них станет только namespace, и станет он им в момент первой миграции. Пока миграции нет — переименование остаётся дешёвым, и запись об этом честнее, чем молчание.
+## Prüfungen
 
-Phase 2 не началась. Закрытый гейт — это не разрешение, а констатация: [`docs/PHASE_1_AUTHORIZATION.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) §8 фиксирует подпись владельца, дату и то, что следующим шагам нужно собственное разрешение. В проекте, где даже правка одного предложения имеет свой коммит, переход фазы по инерции выглядел бы странно.
+| Prüfung | Ergebnis |
+|---|---|
+| `./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug` | **BUILD SUCCESSFUL** in 4m 31s |
+| Unit-Tests | **32**, 0 Fehler — 9 Validierung, 5 Mapping, 9 Repositories, 9 View Model |
+| Lint | 0 Fehler, 2 Warnungen |
+| APK | 13 399 198 Bytes |
+| Schichten | `grep -rl "androidx.room\|android\."` im Domain-Paket: keine Treffer |
+| Schema | `vehicles.customerId` nullable, `ON DELETE SET NULL`, Index |
+| CI | Run `48991635089` auf `19b70be`, alle vier Jobs grün |
 
-## Зачем всё это
+Die zwei Warnungen stehen mit Begründung im Bericht. Die erste ist ein neueres Gradle, die zweite ist die festgelegte Test-Version. Eine Warnung mit Grund ist keine Schuld mehr, sondern eine Entscheidung.
 
-Гейт не сделал приложение лучше — он не добавил ни строки кода. Он сделал другое: превратил набор выполненных работ в документ, который можно оспорить. «Тридцать два теста» можно перепроверить, «домен чист» — перепроверить командой, «экран не видели» — нельзя опровергнуть оптимизмом.
+## Phase-Abschluss
 
-Именно поэтому в отчёте рядом с каждым «Pass» стоит источник, а рядом с каждым источником — граница. Приёмка, которая заканчивается списком известных дыр, полезнее приёмки, которая заканчивается аплодисментами: первую можно использовать как карту следующего инкремента.
+| Kriterium | Ergebnis |
+|---|---|
+| Kunde und Fahrzeug als Domänenmodell | **Pass** |
+| Fahrzeug-Link ist optional | **Pass** — `ON DELETE SET NULL` |
+| Repository-Verträge im Domain | **Pass** — kein Room-Import |
+| Room ohne Leck in die Domäne | **Pass** — per grep geprüft |
+| UUID und UTC | **Pass** — Ids als `value class`, Zeit kommt von außen |
+| Validierung ist explizit | **Pass** — nur geprüfte Regeln |
+| Keine destruktive Migration | **Pass** — kein `fallbackToDestructiveMigration()` |
+| Schema-Migration getestet | **Pass (nur Schema v1)** — eine Migration gibt es noch nicht |
+| Minimaler Bildschirm | **Pass** — Liste, Anlegen, Fahrzeug-Panel |
+| Tests grün | **Pass** — 32 von 32 |
+| Debug-Build | **Pass** |
+| Keine zusätzlichen Module | **Pass** — ein Modul `:app` |
+| Gedächtnis aktualisiert | **Pass** — Vault-Notizen und Tagesnotiz |
+| Bericht über Commits und Grenzen | **Pass** — `docs/PHASE_1_ACCEPTANCE.md` |
 
-Следующего инкремента пока нет. Есть подпись, четырнадцать пунктов и решение, которое вступило в силу ровно в тех границах, в которых было записано.
+Ich habe die Phase auf dieser Basis angenommen. Die Annahme steht in §6 des Berichts und in §8 der [Autorisierung](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md). Kein Kriterium wurde umformuliert oder gestrichen.
+
+## Was nicht geprüft ist
+
+- Der Bildschirm war nie zu sehen. Es gibt kein Gerät und kein Emulator-Image. Layout, Tastatur und das Panel sind nur durch Build und View-Model-Tests belegt.
+- Kein Test hat eine echte SQLite-Datenbank geöffnet. Der Fremdschlüssel und der Index sind durch generierten Code und die JSON-Datei belegt, also indirekt.
+- Eine Migration wurde nie ausgeführt, weil Version 1 die erste ist. Wenn Version 2 kommt, muss dieser Punkt neu verdient werden, mit einem Migrationstest.
+- Es gibt keine Release-Signatur und keine Lokalisierung. Die Texte im Bildschirm sind englische Literale.
+
+## Was die Annahme nicht entschieden hat
+
+Die Annahme betrifft den Umfang und die Beweise, nicht alles andere. Vier Parameter aus dem Anfang der Phase bleiben offen: der Namespace `io.github.chicagoist.wmp`, `minSdk 26`, JUnit 4.13.2 und die Schemas in `app/schemas` unter Versionskontrolle. Teuer wird davon nur der Namespace, und auch erst mit der ersten Migration.
+
+Phase 2 ist nicht autorisiert. Ein geschlossenes Gate ist keine Erlaubnis, sondern eine Feststellung.
+
+## Nächster Schritt
+
+Nichts beginnt automatisch. Der nächste Schritt braucht eine neue Anweisung von mir, und die vier offenen Parameter brauchen eine Entscheidung. Bis dahin bleibt der Stand genau so, wie er im Bericht steht.

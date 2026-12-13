@@ -1,50 +1,78 @@
 ---
 layout: post
-title: "WMP: Дневник переезжает на русский, ссылки под присмотром"
+title: "WMP: Das Tagebuch wechselt die Sprache, die Links bekommen einen Wächter"
 date: 2026-12-12 15:30:00 +0100
 categories: [wmp, engineering]
 tags: [jekyll, ci, link-checking, github-actions, documentation]
-excerpt: "Четыре статьи дневника переписаны по-русски без смены URL, устаревшая фраза про закрытое хранилище заменена фактом, а CI теперь падает, если ссылка в статье перестала открываться."
+excerpt: "Vier Artikel wurden neu geschrieben ohne neue URL, ein falscher Satz über das Vault wurde durch die Wahrheit ersetzt, und der CI prüft jetzt jede Links in den Artikeln."
 ---
 
-Четыре записи инженерного дневника были написаны на английском — на блоге, где всё остальное говорило по-русски. Это не было решением; это было инерцией. Первая запись вышла на языке, на котором пишутся коммиты, вторая и третья унаследовали его, четвёртая не стала спрашивать. Дневник о проекте, у которого правила сильнее привычек, сам жил по привычке.
+# Das Tagebuch wechselt die Sprache, die Links bekommen einen Wächter
 
-Сегодня это исправлено: все четыре статьи [WMP](https://github.com/chicagoist/wmp-reifen-workshop-pilot) переписаны на русском и опубликованы заново. Заодно устранена фраза, которая перестала быть правдой накануне, и в CI появилась проверка, которая замечает мёртвые ссылки раньше читателя.
+**Kurzfassung:** Meine ersten vier Artikel waren auf Englisch, auf einem Blog, wo alles andere Russisch sprach. Das war keine Entscheidung, das war Gewohnheit. Ich habe alle vier neu geschrieben, einen falschen Satz korrigiert und eine Prüfung in den CI gelegt, die tote Links findet, bevor ein Leser sie findet.
 
-## Что значит «переписать» на языке URL
+| Punkt | Stand |
+|---|---|
+| Phase | 1 — in Arbeit |
+| Ziel | Eine Sprache für den Blog, wahre Sätze, geprüfte Links |
+| Ergebnis | Vier Artikel neu geschrieben, URL unverändert, Link-Job im CI |
+| Nicht enthalten | Prüfung der gebauten Seite, Prüfung als anonymer Leser |
 
-Jekyll строит адрес статьи из трёх вещей: даты в имени файла, категорий во front matter и самого имени файла. Ни одна из них не изменилась — поменялся только язык внутри. Поэтому переписывание не сломало ни одной внешней ссылки: `/wmp/engineering/2026/12/11/wmp-phase-0-build-baseline.html` и три его соседа отвечают тем же кодом 200, что и утром, только заголовки теперь другие.
+## Ziel
 
-Это было осознанное ограничение, а не удача. Английские слаги выглядят странно рядом с русским текстом, но URL — это обещание, которое даётся не на один день; менять его ради косметики значит ломать чужие закладки и уже разосланные ссылки. Так что переписаны заголовки, лид-абзацы и весь текст, а идентичность страниц сохранена: те же имена файлов, те же даты, те же категории `wmp` и `engineering`, те же теги.
+Ich wollte, dass der Blog die gleiche Sprache spricht wie sein Autor. Dazu kamen zwei kleinere Ziele: ein Satz, der nicht mehr wahr war, sollte korrigiert werden, und ein toter Link sollte den CI rot machen und nicht den Leser ärgern.
 
-Ссылки внутри текста тоже сохранены — и вот здесь пригодилось то, что каждая статья называет конкретные файлы и ведёт на них прямо: 9, 17, 8 и 18 ссылок на репозиторий в четырёх статьях. При переводе их легко было потерять: Markdown-ссылка живёт в скобках, а не в предложении, и при переписывании абзаца исчезает вместе с ним. Проверка была простой и безжалостной — посчитать ссылки в исходнике, пересчитать в собранном HTML и сравнить.
+## Ausgangslage
 
-## Фраза, которая перестала быть правдой за день
+Jekyll baut die Adresse aus drei Dingen: dem Datum im Dateiname, den Kategorien im Front Matter und dem Dateiname selbst. Wenn ich eine davon ändere, ändert sich die URL. Leser haben vielleicht schon ein Lesezeichen, deshalb war für mich klar: der Inhalt wird neu geschrieben, die Identität der Seite bleibt.
 
-В статье о первом клиенте была строка: «The vault stays private. The site gets the essay, not the notes.» Она описывала мир, в котором хранилище заметок закрыто, а блог публикует только эссе.
+Es gab noch ein Problem. Solange das Repository privat war, haben alle 61 Links auf Dateien für einen anonymen Leser 404 gegeben. Die Artikel waren veröffentlicht, die Build war grün, die Links waren tot. So stirbt Dokumentation: nicht mit einem Fehler, sondern mit einem Vertrauensverlust.
 
-Накануне репозиторий стал публичным, и [хранилище](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault) стало читаемым для всех. Фраза не потускнела и не устарела — она стала ложной, причём ложной в ту сторону, в которую ошибаться приятно, но всё-таки неправильно: читателю сообщали о закрытости того, что открыто.
+## Was ich gebaut habe
 
-Было два пути. Первый — тихо поправить предложение, не привлекая внимания. Второй — назвать это тем, чем оно является: исправлением, которое видно в diff. Выбран второй, и это тот же коммит, что и перевод, потому что это одна работа с одним результатом: текст должен быть правдой на языке читателя. Теперь там сказано, что заметки не прячутся за эссе: репозиторий открыт с 12 декабря, и `vault/` может прочитать любой, кто захочет проверить, чем статья подтверждается.
+- Vier Artikel neu geschrieben, gleiche Dateinamen, gleiche Daten, gleiche Kategorien `wmp` und `engineering`, gleiche Tags. Die URLs sind unverändert.
+- Der Satz "The vault stays private. The site gets the essay, not the notes." ist ersetzt. Das Repository ist seit dem 12. Dezember öffentlich, das [Vault](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/vault) kann jeder lesen. Jetzt steht dort, dass die Notizen nicht hinter dem Essay versteckt sind.
+- Ein neuer Job `Check article links` in [`.github/workflows/ci.yml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml). Er läuft mit `lycheeverse/lychee-action@v2.9.0` über [`jekyll/_posts`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/jekyll/_posts), mit Konfiguration aus [`.lychee.toml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.lychee.toml).
 
-## Ссылки, которые умирают молча
+## Technologien
 
-Проблема, из-за которой появилась проверка, была не гипотетической. Пока репозиторий был закрытым, каждая из 61 ссылки на файлы возвращала анонимному читателю 404 — и ни один автоматический шаг об этом не сообщал. Публикация статей прошла успешно, сборка сайта прошла успешно, ссылки были мёртвыми. Это и есть типичный отказ документации: он не ломает сборку, он ломает доверие.
+| Teil | Wahl |
+|---|---|
+| Blog | Jekyll, Kategorien `wmp` und `engineering` |
+| Link-Prüfung | lychee 2.9.0 als GitHub Action |
+| Token | `GITHUB_TOKEN` aus dem Workflow |
+| Wiederholungen | 3 Versuche, 30 Sekunden Timeout |
 
-Теперь в [`.github/workflows/ci.yml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) есть job `Check article links`. Он запускает `lycheeverse/lychee-action@v2.9.0` по каталогу [`jekyll/_posts`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/jekyll/_posts) с настройками из [`.lychee.toml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.lychee.toml): три повтора, тридцать секунд таймаута, `mailto:` исключён. Три повтора — не суеверие: пятисотка на стороне GitHub означает погоду, а не битую ссылку, и пайплайн, который падает от первой же заминки сети, перестают читать.
+## Warum diese Entscheidungen
 
-Action получает `GITHUB_TOKEN`. Это не формальность: с токеном lychee идёт в API GitHub, а не скрапит HTML-страницы, поэтому путь, которого больше нет, возвращает честный 404, а не отрисованную страницу «файл не найден» с кодом 200.
+Die Links sind geblieben, weil eine URL ein Versprechen ist. Englische Slugs neben russischem Text sehen komisch aus, aber ein Lesezeichen zu brechen für die Kosmetik ist ein schlechter Handel.
 
-Проверка запускалась дважды до пуша и один раз на раннере. Локально: 43 уникальные ссылки, 52 проверки, **0 ошибок**. На раннере: 52 проверки, **0 ошибок**, около четырёх секунд. Эти числа стоит записать именно так, как они получены, потому что «ссылки работают» — не результат, а мнение.
+Drei Wiederholungen sind kein Aberglaube. Ein 500er von GitHub ist Wetter und kein toter Link. Ein Pipeline, der bei der ersten Netzstörung rot wird, liest niemand mehr.
 
-## Где проверка не поможет
+Das Token ist wichtig. Mit `GITHUB_TOKEN` geht lychee über die API von GitHub und nicht über die HTML-Seite. Ein Pfad, den es nicht mehr gibt, antwortet dann mit einem echte 404 und nicht mit einer schönen "Datei nicht gefunden"-Seite und Code 200.
 
-У этой проверки есть граница, и её честнее назвать сразу. Токен видит приватный репозиторий. Если видимость однажды поменяют обратно, CI останется зелёным — он ходит в GitHub авторизованным, — а читатель снова получит 404. Проверка ловит переезд файла и удалённый путь, но не ловит возврат к закрытости: для этого нужен отдельный анонимный запрос, и это уже другая задача.
+## Prüfungen
 
-Вторая граница проще: проверяются исходные статьи в `jekyll/_posts`, а не собранный сайт. Ошибка в шаблоне темы или в самом Jekyll останется вне её поля зрения. И, как и всё остальное в этом проекте, она подтверждает разрешение ссылок, а не то, что страница выглядит достойно: в браузере переписанные статьи никто не открывал, и в заметках памяти это записано теми же словами.
+| Prüfung | Ergebnis |
+|---|---|
+| Front-Matter-Validierung | 13 Dateien, 0 Fehler |
+| lychee lokal | 52 Prüfungen, 43 einzigartige Links, **0 Fehler** |
+| lychee im CI | 52 Prüfungen, **0 Fehler**, circa 4 Sekunden |
+| Site-Build im Container | `jekyll build` in 2,2 Sekunden, alle vier Seiten 200 |
+| Links im gebauten HTML | 9, 17, 8 und 18 Links auf das Repository |
 
-## Что осталось в тот же день
+Beim Zählen der Links habe ich eine einfache Methode benutzt: Links im Quelltext zählen, im gebauten HTML neu zählen und vergleichen. Beim Neuschreiben verschwindet eine Markdown-Link leicht mit dem Absatz, in dem sie steht.
 
-Сайт собрался локально в контейнере `jekyll/jekyll:3` за 2,2 секунды; обязательный `TZ=UTC` — потому что контейнер по умолчанию живёт в US Central, и статья с датой `01:00 +0100` уезжает в путь `2026/12/11`, которого GitHub Pages никогда не отдаёт. Сайт получил статьи коммитом `8d89e43` в `gh-pages`, страницы отвечают 200 с русскими заголовками, главная перечисляет их в прежнем порядке.
+## Was nicht geprüft ist
 
-А ещё — статья, которую вы читаете. Она написана на русском и лежит в [`jekyll/_posts`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/tree/main/jekyll/_posts), а на сайт попала отдельным коммитом — как и положено в проекте, где даже правка одного предложения имеет свой коммит.
+- Die Seiten habe ich nicht im Browser geöffnet. Die Beweise sind das gebaute HTML und der HTTP-Status.
+- Der Job prüft die Artikel im Projekt, nicht die gebaute Seite. Ein Fehler im Theme sieht er nicht.
+- Das Token sieht ein privates Repository. Wenn das Repository wieder privat wird, bleibt der CI grün und der Leser bekommt 404. Für diesen Fall bräuchte ich einen anonymen Abruf, und das ist eine andere Aufgabe.
+
+## Nachtrag vom 13. Dezember
+
+Diese Regel hat sich geändert. Ich schreibe die Artikel jetzt auf Deutsch, auf Niveau B2 oder darunter, in der ersten Person und in der Form von [`README.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/README.md). Der Grund ist einfach: die Texte sollen meine Ziele, meine Erfahrung und meine Entscheidungen zeigen, und die sollen in einer Sprache stehen, die ich selbst benutze. Die technischen Zahlen und Links bleiben dabei unverändert.
+
+## Nächster Schritt
+
+Die Artikel bleiben liegen, bis ich die Veröffentlichung ausdrücklich erlaube. Alles andere am Blog ist fertig: Sprache entschieden, Links geprüft, URLs stabil.

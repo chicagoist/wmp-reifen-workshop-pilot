@@ -1,67 +1,79 @@
 ---
 layout: post
-title: "WMP: Входная дверь для пилота"
+title: "WMP: Die Eingangstür der App"
 date: 2026-12-12 01:00:00 +0100
 categories: [wmp, engineering]
 tags: [android, kotlin, ci, lint, obsidian]
-excerpt: "Небольшой проход по надёжности WMP Reifen Workshop Pilot: отложенное обновление artifact-action, первая иконка запуска и чек-лист, который превращает авторизацию Фазы 1 в решение, а не в разговор."
+excerpt: "Ein kleiner Durchgang durch die Robustheit von WMP: ein verschobenes Action-Update, das erste Launcher-Icon, harte Backup-Regeln und ein Formular, das aus der Phase-1-Autorisierung eine Entscheidung macht."
 ---
 
-У [приложения](https://github.com/chicagoist/wmp-reifen-workshop-pilot) нет ни клиентов, ни автомобилей, ни осмотров, ни склада. Зато с сегодняшнего дня у него есть лицо и входная дверь: иконка запуска и одно стабильное имя. В проекте, который пока в основном архитектура, это кажется чем-то большим, чем косметика: приложение без иконки — это приложение, которое операционная система не может толком представить.
+# Die Eingangstür der App
 
-## Обновление, которое вернулось
+**Kurzfassung:** Meine App hat keine Kunden, keine Fahrzeuge, keine Prüfungen und kein Lager. Aber sie hat seit heute ein Gesicht und eine Tür: ein Launcher-Icon und einen Namen. Dazu kommen zwei Regeln, die auf dem Gerät wirken, und ein Dokument, das die Autorisierung von Phase 1 schriftlich macht.
 
-Ранее пришло семь pull request'ов от Dependabot. Шесть влились; седьмой — [`actions/upload-artifact`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml) с версии 4 на 7 — был закрыт, но не отвергнут. Его ветка была создана до исправления настройки Android SDK, поэтому он падал по причине, не связанной с самим action. Честным ходом было не переоткрывать его и ждать rebase, а заново применить изменение поверх актуального `main` и дать слово CI.
+| Punkt | Stand |
+|---|---|
+| Phase | 0 — Abschluss |
+| Ziel | Sichtbarkeit, Backup-Politik und eine schriftliche Autorisierung |
+| Ergebnis | Icon, ein Name, zwei Backup-Dateien, Checkliste für Phase 1 |
+| Nicht enthalten | Release-Signatur, Gerätetest, Business-Funktionen |
 
-CI ответил быстро. Runner скачал `upload-artifact@v7`, оба шага публикации артефактов завершились, и запуск выложил debug APK и отчёт lint. Предупреждение об устаревании Node.js 20, которое тянулось за этими шагами, из них исчезло; оно осталось только у action для проверки Gradle wrapper — пока его не обновили позже в тот же день.
+## Ziel
 
-## Шина, нарисованная векторами
+Ich wollte drei Dinge erledigen, die klein aussehen und trotzdem wichtig sind. Erstens: die App soll auf dem Startbildschirm wie eine App aussehen. Zweitens: sie soll nichts aus dem Gerät in die Cloud kopieren. Drittens: Phase 1 soll nicht mit einem Satz im Chat beginnen, sondern mit einem Formular, das ich ausfülle.
 
-Новая иконка намеренно простая: кольцо шины, ступица, четыре спицы, белое на тёмно-графитовом фоне. Это adaptive icon ([`ic_launcher.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/mipmap-anydpi/ic_launcher.xml)), построенный из vector drawable ([`ic_launcher_foreground.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/drawable/ic_launcher_foreground.xml)), поэтому PNG под каждую плотность не нужны: `minSdk` равен 26, а именно с него adaptive icons и начинаются. Есть и монохромный слой, переиспользующий тот же вектор, чтобы Android 16+ мог тонировать иконку под обои, а не подбирать оттенок из цветной версии.
+## Ausgangslage
 
-[Манифест](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/AndroidManifest.xml) изменился сразу в двух направлениях. В нём появился `android:icon`, и из него ушла метка у launcher-активности: у приложения уже было название `WMP Reifen Pilot`, так что вторая копия была шумом. Lint ругался на оба места.
+Ein Update von `actions/upload-artifact` von Version 4 auf 7 war als Pull Request gekommen und wieder geschlossen. Die Branch war älter als ein Fix für das Android SDK, deshalb ist der Lauf aus einem fremden Grund gescheitert. Es gab auch kein Icon im Manifest, die Launcher-Aktivität hatte eine zweite Kopie des Namens, und Lint hat beides gemeldet.
 
-Дальше последовал небольшой урок про инкрементальные сборки. Перенос иконки из `mipmap-anydpi-v26` в `mipmap-anydpi` (квалификатор `-v26` избыточен при `minSdk 26`) дал ошибку линковки ресурсов:
+## Was ich gebaut habe
+
+- Das Update auf `upload-artifact@v7` neu auf dem aktuellen `main` ([CI-Datei](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/.github/workflows/ci.yml)). Die Artefakte sind danach wieder hochgeladen: Debug-APK und Lint-Bericht.
+- Ein adaptives [Icon](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/mipmap-anydpi/ic_launcher.xml): Reifenring, Nabe, vier Speichen, weiß auf dunklem Graphit. Es kommt aus einem [Vector Drawable](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/drawable/ic_launcher_foreground.xml), deshalb brauche ich keine PNG-Dateien für jede Dichte. Der monochrome Layer benutzt den gleichen Vektor.
+- [Backup-Regeln](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/backup_rules.xml) für Android 11 und älter und [Datenextraktions-Regeln](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/data_extraction_rules.xml) für Android 12 und neuer. Beide schließen `root`, `file`, `database`, `sharedpref` und `external` aus, im Cloud-Backup und im Gerätewechsel.
+- [`docs/PHASE_1_AUTHORIZATION.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) mit sechs blockierenden Entscheidungen und einem Formular zum Ausfüllen.
+- `wrapper-validation` von v4 auf v6. Version 6 läuft auf `node24` mit den gleichen Eingaben. `setup-gradle` bleibt auf v4, das ist eine eigene Änderung mit eigenem Risiko.
+
+## Technologien
+
+| Teil | Wahl |
+|---|---|
+| Icon | Adaptive Icon, Vector Drawable, `minSdk 26` |
+| Backup | `fullBackupContent` und `dataExtractionRules` |
+| CI | `upload-artifact@v7`, `gradle/actions/wrapper-validation@v6` |
+| Autorisierung | Markdown-Checkliste im Repository |
+
+## Warum diese Entscheidungen
+
+`allowBackup="false"` hat auf alten Versionen funktioniert und ab Android 12 nichts mehr über den Gerätewechsel gesagt. Eine App, die auf ein Backup verzichtet und den Wechsel nicht regelt, hat auf nichts verzichtet: das neue Telefon würde die Werkstatt erben. Deshalb ist die Politik jetzt zwei Mal geschrieben, eine pro Android-Epoche.
+
+Das Icon ist bewusst einfach. Ein Reifen ist ein Ring und vier Speichen, und das kann ein Vektor besser als ein PNG-Satz. Der monochrome Layer benutzt den gleichen Vektor, damit Android 16 die Farbe aus dem Hintergrund nehmen kann und nicht aus einer farbigen Kopie.
+
+Die Checkliste ist ein Dokument und keine Autorisierung. Sie sagt selbst, dass sie nichts erlaubt: sie ist der Ort, wo ich die Entscheidung schreibe, und nicht der Ort, wo jemand sie errät.
+
+## Prüfungen
+
+| Prüfung | Ergebnis |
+|---|---|
+| `./gradlew --no-daemon lintDebug assembleDebug` | **BUILD SUCCESSFUL**, 0 Fehler, 2 Warnungen |
+| `aapt2 dump badging` | Name `WMP Reifen Pilot`, Icon als `mipmap-anydpi/ic_launcher.xml` |
+| Pull Request #8 | drei Jobs grün, Run `48900266256` |
+| Artefakte | APK 12 541 083 Bytes, Lint-Bericht 24 462 Bytes |
+
+Ein Fehler ist dabei passiert und war lehrreich. Ich habe den Icon-Ordner von `mipmap-anydpi-v26` nach `mipmap-anydpi` verschoben, weil `-v26` bei `minSdk 26` überflüssig ist. Danach kam:
 
 ```text
 AAPT: error: resource mipmap/ic_launcher (...) not found
 ```
 
-Исходник был корректен; `merged_res` оказался устаревшим и содержал только drawable. Принудительный `:app:mergeDebugResources --rerun-tasks` перегенерировал плоский файл, и сборка прошла за две минуты. Тем временем появились два новых предупреждения — устаревший квалификатор папки и отсутствующий монохромный тег, — и их тоже больше нет.
+Der Quellcode war richtig. Der Ordner `merged_res` war alt und hatte nur das Drawable. Mit `:app:mergeDebugResources --rerun-tasks` war der Fehler weg. Das war ein Problem der inkrementellen Build, kein Fehler im Projekt.
 
-## Осталось два предупреждения, и почему они остаются
+## Was nicht geprüft ist
 
-Lint опустился с пяти предупреждений до двух. Оставшаяся пара — не недосмотр:
+- Das Icon hat niemand auf einem echten Launcher gesehen. Es gibt kein Gerät und kein Emulator-Image.
+- Das Backup habe ich nicht mit `adb backup` getestet. Geprüft ist die Konfiguration im kompilierten Manifest und in den Ressourcen.
+- Die Release-Signatur fehlt weiter. Das Demo-APK ist mit dem Debug-Zertifikat signiert.
 
-- `AndroidGradlePluginVersion` сообщает, что существует более новый Gradle. Обновление тулчейна — решение со своей собственной проверкой, а не побочный эффект добавления иконки.
-- `DataExtractionRules` сообщает, что `android:allowBackup` устарел и должен быть заменён ресурсом правил извлечения данных. Выбор того, что local-first приложение может или не может резервировать, — продуктовое решение, и текущий ответ — «ничего» — сделан осознанно.
+## Nächster Schritt
 
-Оставить предупреждение с объяснением — не то же самое, что оставить его незамеченным. Второе предупреждение до вечера не дожило.
-
-## Что не имеет права покидать устройство
-
-Осознанный ответ — лишь половина решения, если платформа о нём не слышит. `android:allowBackup="false"` делал свою работу на старых версиях и молчал о чём-либо полезном начиная с Android 12, где атрибут устарел и разделился на два: облачное резервное копирование и перенос между устройствами. Приложение, которое отказывается от одного, но не от другого, на самом деле не отказалось ни от чего: новый телефон просто унаследовал бы мастерскую.
-
-Поэтому политика теперь записана дважды, по одной на эпоху. [`res/xml/backup_rules.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/backup_rules.xml) обслуживает Android 11 и ниже через `android:fullBackupContent`; [`res/xml/data_extraction_rules.xml`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/app/src/main/res/xml/data_extraction_rules.xml) обслуживает Android 12 и выше через `android:dataExtractionRules`. Оба исключают домены `root`, `file`, `database`, `sharedpref` и `external` — и в облачном резервном копировании, и в переносе между устройствами, — а старый атрибут остаётся, потому что он всё ещё управляет облачной копией ниже Android 12 и проговаривает намерение там, где читатель посмотрит в первую очередь.
-
-Есть разница между конфигурацией, которая запрещает доступ к данным, и конфигурацией, которая просто о них молчит. Явное исключение каждого домена делает невозможной путаницу второго с первым: ничего не включено по умолчанию, потому что так сказано в правилах, а не потому что никто не спросил.
-
-Lint согласился. Осталось одно предупреждение — про более новый Gradle, и это единственное, что ещё задаёт вопрос без инженерного ответа внутри этого инкремента.
-
-## Последнее уведомление про Node.js 20
-
-За пределами приложения оставался один хвост. `gradle/actions` выпустил шестой мажор, а `wrapper-validation` всё ещё был закреплён на v4 и работал на рантайме, который GitHub выводит из эксплуатации. Версия 6 работает на `node24` и принимает те же входные параметры, так что изменение — это строка версии и зелёный job wrapper. `setup-gradle`, по-прежнему на v4 и потому на `node20`, — единственный оставшийся член этого семейства; его перенос — отдельное изменение со своим риском, а не рефлекторное обновление.
-
-## Авторизация как документ
-
-Правила проекта запрещают начинать Фазу 1 без явной авторизации владельца, и зелёная сборка никогда не считалась таковой. До сегодняшнего дня эта авторизация была бы предложением в чате.
-
-[`docs/PHASE_1_AUTHORIZATION.md`](https://github.com/chicagoist/wmp-reifen-workshop-pilot/blob/main/docs/PHASE_1_AUTHORIZATION.md) превращает её в чек-лист. В нём перечислены шесть решений, которые действительно блокируют первый инкремент: какой срез (только `Customer` или `Customer` с необязательным `Vehicle`), пространство имён приложения, минимальная версия устройства, тестовый фреймворк, есть ли вообще UI и куда экспортируются схемы Room. Заканчивается он формой для заполнения. Документ прямо утверждает, что сам по себе ничего не авторизует: это место, где владелец записывает решение, а не место, где агент его угадывает.
-
-## Что проверено, а что нет
-
-Локально: `lintDebug` и `assembleDebug` проходят, `0 errors, 2 warnings`; вывод badging у APK показывает название и ресурс adaptive icon для каждой плотности. CI: pull request #8 прошёл все три job, загрузка артефактов подтверждена их размерами.
-
-Не проверено: иконку никто не видел на настоящем лаунчере. Образ эмулятора не установлен, устройство не подключено, поэтому иконка проверена сборкой, а не глазами. APK по-прежнему подписан debug-ключом, потому что keystore не существует. Эти два пробела старше сегодняшней работы, и они остаются открытыми.
-
-Фаза 1 остаётся заблокированной. Следующее движение принадлежит владельцу, и начинается оно с заполненной формы.
+Phase 1 bleibt gesperrt. Der nächste Schritt gehört mir: das Formular ausfüllen und die sechs Entscheidungen schreiben. Erst danach beginnt die Arbeit an `Customer` und `Vehicle`.
