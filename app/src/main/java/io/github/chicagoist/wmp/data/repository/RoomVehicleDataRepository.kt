@@ -19,6 +19,9 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpecId
 import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
 import io.github.chicagoist.wmp.domain.vin.WheelSpecValidator
 import java.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -154,6 +157,16 @@ class RoomVehicleDataRepository(
         )
         wheelSpecDao.insert(spec.toEntity())
         return WheelSpecSaveResult.Saved(spec)
+    }
+
+    override fun observeWheelSpecs(vins: List<String>): Flow<Map<String, WheelSpec>> {
+        if (vins.isEmpty()) return flowOf(emptyMap())
+        return wheelSpecDao.observeForVins(vins).map { rows ->
+            // The query returns the newest row first for each VIN, so the first
+            // row of a group is the value that applies.
+            rows.groupBy { row -> row.vin }
+                .mapValues { (_, grouped) -> grouped.first().toDomain() }
+        }
     }
 
     private suspend fun specFor(vehicle: VehicleData): WheelSpec? {

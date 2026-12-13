@@ -22,8 +22,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.chicagoist.wmp.domain.model.CustomerId
+import io.github.chicagoist.wmp.domain.model.Vehicle
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
+import io.github.chicagoist.wmp.ui.vin.wheelValuesLine
 import java.time.Instant
 
 /**
@@ -31,17 +34,27 @@ import java.time.Instant
  *
  * The repositories are passed in from the application container rather than
  * looked up inside the composable, so a preview or a test can supply its own.
+ * The vehicle data repository is here because a vehicle row shows the wheel
+ * values stored for its VIN.
  */
 @Composable
 fun CustomersRoute(
     customerRepository: CustomerRepository,
     vehicleRepository: VehicleRepository,
+    vehicleDataRepository: VehicleDataRepository,
     modifier: Modifier = Modifier,
     now: () -> Instant = Instant::now,
 ) {
     val viewModel: CustomersViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { CustomersViewModel(customerRepository, vehicleRepository, now) }
+            initializer {
+                CustomersViewModel(
+                    customerRepository = customerRepository,
+                    vehicleRepository = vehicleRepository,
+                    vehicleDataRepository = vehicleDataRepository,
+                    now = now,
+                )
+            }
         },
     )
     val state by viewModel.state.collectAsState()
@@ -54,6 +67,7 @@ fun CustomersRoute(
         onSelectCustomer = viewModel::selectCustomer,
         onVehicleDescriptionChange = viewModel::onVehicleDescriptionChange,
         onVehiclePlateChange = viewModel::onVehiclePlateChange,
+        onVehicleVinChange = viewModel::onVehicleVinChange,
         onCreateVehicle = viewModel::createVehicle,
     )
 }
@@ -66,6 +80,7 @@ fun CustomersScreen(
     onSelectCustomer: (CustomerId) -> Unit,
     onVehicleDescriptionChange: (String) -> Unit,
     onVehiclePlateChange: (String) -> Unit,
+    onVehicleVinChange: (String) -> Unit,
     onCreateVehicle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -148,13 +163,20 @@ fun CustomersScreen(
                             )
                         } else {
                             state.vehicles.forEach { vehicle ->
-                                Text(
-                                    text = vehicle.registrationPlate
-                                        ?.let { plate -> "${vehicle.description} · $plate" }
-                                        ?: vehicle.description,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                VehicleRow(
+                                    vehicle = vehicle,
+                                    values = state.vehicleSpecs[vehicle.id]
+                                        ?.let { spec -> wheelValuesLine(spec) },
                                 )
                             }
+                        }
+
+                        state.vehicleNotice?.let { notice ->
+                            Text(
+                                text = notice,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
 
                         OutlinedTextField(
@@ -179,6 +201,21 @@ fun CustomersScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
 
+                        val vinError = state.vehicleVinError
+                        OutlinedTextField(
+                            value = state.vehicleVin,
+                            onValueChange = onVehicleVinChange,
+                            label = { Text("VIN (optional)") },
+                            singleLine = true,
+                            isError = vinError != null,
+                            supportingText = if (vinError != null) {
+                                { Text(vinError) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+
                         Button(onClick = onCreateVehicle) {
                             Text("Add vehicle")
                         }
@@ -186,5 +223,34 @@ fun CustomersScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * One vehicle of a customer.
+ *
+ * The wheel values come from the vehicle data screen, keyed by the VIN. A
+ * vehicle without a VIN, or without a stored value, says so instead of showing
+ * a number the workshop never confirmed.
+ */
+@Composable
+private fun VehicleRow(vehicle: Vehicle, values: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = vehicle.registrationPlate
+                ?.let { plate -> "${vehicle.description} · $plate" }
+                ?: vehicle.description,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        vehicle.vin?.let { vin ->
+            Text(
+                text = "VIN: ${vin.value}",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Text(
+            text = values ?: "No wheel values for this vehicle yet.",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

@@ -12,12 +12,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -29,13 +33,14 @@ import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.WheelSpec
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 
 /**
  * Entry point of the vehicle data screen.
  *
  * The repository is passed in from the application container, so a preview or
- * a test can supply its own.
+ * a test can supply its own. The camera state stays here and not in the view
+ * model: it belongs to the screen, and the view model only ever sees the text
+ * the scan produced.
  */
 @Composable
 fun VinRoute(
@@ -49,12 +54,26 @@ fun VinRoute(
         },
     )
     val state by viewModel.state.collectAsState()
+    var scanning by remember { mutableStateOf(false) }
+
+    if (scanning) {
+        VinCameraScanner(
+            onVinFound = { vin ->
+                viewModel.onVinChange(vin)
+                scanning = false
+            },
+            onClose = { scanning = false },
+            modifier = modifier,
+        )
+        return
+    }
 
     VinScreen(
         state = state,
         modifier = modifier,
         onVinChange = viewModel::onVinChange,
         onLookup = viewModel::lookup,
+        onScan = { scanning = true },
         onOpenManual = viewModel::openManual,
         onCloseManual = viewModel::closeManual,
         onTorqueChange = viewModel::onTorqueChange,
@@ -70,6 +89,7 @@ fun VinScreen(
     state: VinUiState,
     onVinChange: (String) -> Unit,
     onLookup: () -> Unit,
+    onScan: () -> Unit,
     onOpenManual: () -> Unit,
     onCloseManual: () -> Unit,
     onTorqueChange: (String) -> Unit,
@@ -91,8 +111,8 @@ fun VinScreen(
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
-            text = "Type the 17 characters of the VIN. The app asks NHTSA vPIC for the " +
-                "vehicle and keeps the answer on this device.",
+            text = "Type the 17 characters of the VIN or read them with the camera. " +
+                "The app asks NHTSA vPIC for the vehicle and keeps the answer on this device.",
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -111,11 +131,19 @@ fun VinScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Button(
-            onClick = onLookup,
-            enabled = !state.busy,
-        ) {
-            Text(if (state.busy) "Looking up…" else "Look up")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onLookup,
+                enabled = !state.busy,
+            ) {
+                Text(if (state.busy) "Looking up…" else "Look up")
+            }
+            OutlinedButton(
+                onClick = onScan,
+                enabled = !state.busy,
+            ) {
+                Text("Read with the camera")
+            }
         }
 
         state.notice?.let { notice ->
@@ -241,15 +269,15 @@ private fun TechnicalValues(spec: WheelSpec?) {
     }
 
     Text(
-        text = "Wheel bolt torque: ${spec.boltTorqueNm?.let { "$it N·m" } ?: "no data"}",
+        text = "Wheel bolt torque: ${torqueText(spec.boltTorqueNm)}",
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        text = "Tyre pressure front: ${formatPressure(spec.pressureFrontKpa)}",
+        text = "Tyre pressure front: ${pressureText(spec.pressureFrontKpa)}",
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        text = "Tyre pressure rear: ${formatPressure(spec.pressureRearKpa)}",
+        text = "Tyre pressure rear: ${pressureText(spec.pressureRearKpa)}",
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
@@ -275,9 +303,6 @@ private fun vehicleTitle(vehicle: VehicleData): String {
         year?.toString(),
     ).joinToString(" ")
 }
-
-private fun formatPressure(kpa: Int?): String =
-    kpa?.let { String.format(Locale.GERMAN, "%.2f bar (%d kPa)", it / 100.0, it) } ?: "no data"
 
 private fun formatDate(instant: Instant): String =
     instant.atZone(ZoneId.systemDefault()).toLocalDate().toString()

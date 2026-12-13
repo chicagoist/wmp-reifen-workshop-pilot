@@ -2,6 +2,7 @@ package io.github.chicagoist.wmp.data.repository
 
 import io.github.chicagoist.wmp.data.local.VehicleDataDao
 import io.github.chicagoist.wmp.data.local.VehicleDataEntity
+import io.github.chicagoist.wmp.data.local.VehicleWheelSpecRow
 import io.github.chicagoist.wmp.data.local.VinWmiDao
 import io.github.chicagoist.wmp.data.local.VinWmiEntity
 import io.github.chicagoist.wmp.data.local.WheelSpecDao
@@ -17,6 +18,8 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
 import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
 import io.github.chicagoist.wmp.domain.vin.WheelSpecValidationError
 import java.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -277,6 +280,10 @@ class RoomVehicleDataRepositoryTest {
         override suspend fun insert(entity: WheelSpecEntity) {
             rows += entity
         }
+
+        /** The join itself needs SQLite, so this fake answers with an empty map. */
+        override fun observeForVins(vins: List<String>): Flow<List<VehicleWheelSpecRow>> =
+            flowOf(emptyList())
     }
 
     private companion object {

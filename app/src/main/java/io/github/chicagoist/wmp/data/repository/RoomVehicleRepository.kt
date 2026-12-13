@@ -9,7 +9,10 @@ import io.github.chicagoist.wmp.domain.model.VehicleId
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import io.github.chicagoist.wmp.domain.validation.VehicleCreation
 import io.github.chicagoist.wmp.domain.validation.VehicleDraft
+import io.github.chicagoist.wmp.domain.validation.VehicleValidationError
 import io.github.chicagoist.wmp.domain.validation.VehicleValidator
+import io.github.chicagoist.wmp.domain.vin.Vin
+import io.github.chicagoist.wmp.domain.vin.VinParseResult
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -33,11 +36,22 @@ class RoomVehicleRepository(
         }
 
         val normalized = VehicleValidator.normalize(draft)
+        val vin = when (val parsed = normalized.vin?.let { Vin.parse(it) }) {
+            null -> null
+            is VinParseResult.Valid -> parsed.vin
+            // The validator already accepted the VIN, so a rejected parse here
+            // would mean the two rules drifted apart. Report it, never store a
+            // null in place of a number the user typed.
+            is VinParseResult.Invalid -> return VehicleCreation.Rejected(
+                listOf(VehicleValidationError.InvalidVin(parsed.errors)),
+            )
+        }
         val vehicle = Vehicle(
             id = VehicleId.random(),
             customerId = normalized.customerId,
             description = normalized.description,
             registrationPlate = normalized.registrationPlate,
+            vin = vin,
             createdAt = now,
             updatedAt = now,
         )

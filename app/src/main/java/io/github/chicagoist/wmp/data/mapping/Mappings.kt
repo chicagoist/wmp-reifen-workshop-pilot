@@ -6,6 +6,8 @@ import io.github.chicagoist.wmp.domain.model.Customer
 import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.model.Vehicle
 import io.github.chicagoist.wmp.domain.model.VehicleId
+import io.github.chicagoist.wmp.domain.vin.Vin
+import io.github.chicagoist.wmp.domain.vin.VinParseResult
 import java.time.Instant
 import java.util.UUID
 
@@ -38,6 +40,9 @@ fun VehicleEntity.toDomain(): Vehicle = Vehicle(
     customerId = customerId?.let { CustomerId(UUID.fromString(it)) },
     description = description,
     registrationPlate = registrationPlate,
+    // A stored VIN that no longer parses is dropped, not repaired: a wrong
+    // identifier would point at another vehicle's values.
+    vin = (vin?.let { Vin.parse(it) } as? VinParseResult.Valid)?.vin,
     createdAt = createdAtUtc.toUtcInstant(),
     updatedAt = updatedAtUtc.toUtcInstant(),
 )
@@ -47,6 +52,7 @@ fun Vehicle.toEntity(): VehicleEntity = VehicleEntity(
     customerId = customerId?.value?.toString(),
     description = description,
     registrationPlate = registrationPlate,
+    vin = vin?.value,
     createdAtUtc = createdAt.toUtcEpochMilli(),
     updatedAtUtc = updatedAt.toUtcEpochMilli(),
 )

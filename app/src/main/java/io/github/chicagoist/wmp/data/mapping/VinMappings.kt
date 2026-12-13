@@ -1,6 +1,7 @@
 package io.github.chicagoist.wmp.data.mapping
 
 import io.github.chicagoist.wmp.data.local.VehicleDataEntity
+import io.github.chicagoist.wmp.data.local.VehicleWheelSpecRow
 import io.github.chicagoist.wmp.data.local.VinWmiEntity
 import io.github.chicagoist.wmp.data.local.WheelSpecEntity
 import io.github.chicagoist.wmp.data.vin.VinWmiRow
@@ -57,6 +58,19 @@ fun VehicleData.toEntity(): VehicleDataEntity = VehicleDataEntity(
     wmiManufacturer = wmiManufacturer,
     wmiCountry = wmiCountry,
     decodedAtUtc = decodedAt.toUtcEpochMilli(),
+)
+
+fun VehicleWheelSpecRow.toDomain(): WheelSpec = WheelSpec(
+    id = WheelSpecId(UUID.fromString(id)),
+    make = make,
+    model = model,
+    modelYear = modelYear,
+    boltTorqueNm = boltTorqueNm,
+    pressureFrontKpa = pressureFrontKpa,
+    pressureRearKpa = pressureRearKpa,
+    sourceNote = sourceNote,
+    sourceUrl = sourceUrl,
+    enteredAt = enteredAtUtc.toUtcInstant(),
 )
 
 fun WheelSpecEntity.toDomain(): WheelSpec = WheelSpec(

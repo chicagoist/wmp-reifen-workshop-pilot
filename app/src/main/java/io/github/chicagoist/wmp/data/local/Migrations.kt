@@ -4,6 +4,18 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
+ * Schema 2 → 3: the optional VIN of a vehicle.
+ *
+ * A nullable column, so every existing row stays valid and nothing is filled
+ * in: a vehicle whose VIN the workshop never wrote down keeps no VIN.
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `vehicles` ADD COLUMN `vin` TEXT")
+    }
+}
+
+/**
  * Schema 1 → 2: the vehicle data tables.
  *
  * The SQL matches exactly what Room generates for the entities, because Room

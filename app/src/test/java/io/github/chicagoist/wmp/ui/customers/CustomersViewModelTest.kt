@@ -5,6 +5,7 @@ import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.model.Vehicle
 import io.github.chicagoist.wmp.domain.model.VehicleId
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
 import io.github.chicagoist.wmp.domain.validation.CustomerDraft
@@ -12,6 +13,14 @@ import io.github.chicagoist.wmp.domain.validation.CustomerValidator
 import io.github.chicagoist.wmp.domain.validation.VehicleCreation
 import io.github.chicagoist.wmp.domain.validation.VehicleDraft
 import io.github.chicagoist.wmp.domain.validation.VehicleValidator
+import io.github.chicagoist.wmp.domain.vin.VehicleData
+import io.github.chicagoist.wmp.domain.vin.Vin
+import io.github.chicagoist.wmp.domain.vin.VinLookupOutcome
+import io.github.chicagoist.wmp.domain.vin.VinParseResult
+import io.github.chicagoist.wmp.domain.vin.WheelSpec
+import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
+import io.github.chicagoist.wmp.domain.vin.WheelSpecId
+import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,6 +46,7 @@ class CustomersViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val customerRepository = FakeCustomerRepository()
     private val vehicleRepository = FakeVehicleRepository()
+    private val vehicleDataRepository = FakeVehicleDataRepository()
     private val fixedNow = Instant.parse("2026-12-12T10:00:00Z")
 
     @Before
@@ -49,7 +59,12 @@ class CustomersViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = CustomersViewModel(customerRepository, vehicleRepository) { fixedNow }
+    private fun viewModel() = CustomersViewModel(
+        customerRepository = customerRepository,
+        vehicleRepository = vehicleRepository,
+        vehicleDataRepository = vehicleDataRepository,
+        now = { fixedNow },
+    )
 
     // --- customers ---------------------------------------------------------
 
@@ -213,6 +228,81 @@ class CustomersViewModelTest {
         assertTrue(vehicleRepository.all().isEmpty())
     }
 
+    // --- vehicle data ------------------------------------------------------
+
+    @Test
+    fun `a vehicle with a vin stores it and asks for the vehicle data`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.onVehicleDescriptionChange("Kombi")
+        viewModel.onVehicleVinChange(" wbadT43452g296706 ")
+        viewModel.createVehicle()
+        advanceUntilIdle()
+
+        assertEquals("WBADT43452G296706", vehicleRepository.all().single().vin?.value)
+        assertEquals(listOf("WBADT43452G296706"), vehicleDataRepository.lookups)
+        assertEquals("", viewModel.state.value.vehicleVin)
+    }
+
+    @Test
+    fun `an invalid vin is reported and no vehicle is written`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.onVehicleDescriptionChange("Kombi")
+        viewModel.onVehicleVinChange("12345")
+        viewModel.createVehicle()
+        advanceUntilIdle()
+
+        assertTrue(vehicleRepository.all().isEmpty())
+        assertEquals("A VIN has 17 characters.", viewModel.state.value.vehicleVinError)
+        assertTrue(vehicleDataRepository.lookups.isEmpty())
+    }
+
+    @Test
+    fun `the stored values of a vehicle are exposed for its row`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        val kombi = vehicle(muller.id, "Kombi").copy(vin = vin("WBADT43452G296706"))
+        vehicleRepository.add(kombi)
+        vehicleDataRepository.specs.value = mapOf("WBADT43452G296706" to spec())
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        val shown = viewModel.state.value.vehicleSpecs[kombi.id]
+        assertEquals(130, shown?.boltTorqueNm)
+        assertEquals(220, shown?.pressureFrontKpa)
+        assertEquals(240, shown?.pressureRearKpa)
+    }
+
+    @Test
+    fun `a vehicle without a vin shows no values`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        vehicleRepository.add(vehicle(muller.id, "Kombi"))
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.vehicleSpecs.isEmpty())
+    }
+
     // --- fixtures ----------------------------------------------------------
 
     private fun customer(name: String) = Customer(
@@ -230,6 +320,21 @@ class CustomersViewModelTest {
         registrationPlate = null,
         createdAt = fixedNow,
         updatedAt = fixedNow,
+    )
+
+    private fun vin(value: String): Vin = (Vin.parse(value) as VinParseResult.Valid).vin
+
+    private fun spec() = WheelSpec(
+        id = WheelSpecId.random(),
+        make = "BMW",
+        model = "525i",
+        modelYear = 2002,
+        boltTorqueNm = 130,
+        pressureFrontKpa = 220,
+        pressureRearKpa = 240,
+        sourceNote = "BMW owner's manual, checked by the workshop",
+        sourceUrl = null,
+        enteredAt = fixedNow,
     )
 
     /** An in-memory repository that keeps the real validation rule. */
@@ -264,6 +369,41 @@ class CustomersViewModelTest {
         }
     }
 
+    /** An in-memory store of wheel values; no network call happens here. */
+    private class FakeVehicleDataRepository : VehicleDataRepository {
+
+        val specs = MutableStateFlow<Map<String, WheelSpec>>(emptyMap())
+        val lookups = mutableListOf<String>()
+
+        override suspend fun lookup(rawVin: String, now: Instant): VinLookupOutcome {
+            lookups += rawVin
+            val vin = (Vin.parse(rawVin) as VinParseResult.Valid).vin
+            return VinLookupOutcome.Resolved(
+                vehicle = VehicleData(
+                    vin = vin,
+                    make = "BMW",
+                    model = "525i",
+                    modelYear = 2002,
+                    vehicleType = null,
+                    series = null,
+                    plantCountry = null,
+                    wmiManufacturer = null,
+                    wmiCountry = null,
+                    decodedOnline = true,
+                    decodedAt = now,
+                ),
+                spec = null,
+                fromCache = false,
+            )
+        }
+
+        override suspend fun saveWheelSpec(draft: WheelSpecDraft, now: Instant): WheelSpecSaveResult =
+            WheelSpecSaveResult.Rejected(emptyList())
+
+        override fun observeWheelSpecs(vins: List<String>): Flow<Map<String, WheelSpec>> =
+            specs.map { all -> all.filterKeys { vin -> vin in vins } }
+    }
+
     /** An in-memory vehicle store keyed by customer, keeping the real rule. */
     private class FakeVehicleRepository : VehicleRepository {
 
@@ -293,11 +433,13 @@ class CustomersViewModelTest {
             }
 
             val normalized = VehicleValidator.normalize(draft)
+            val vin = (normalized.vin?.let { Vin.parse(it) } as? VinParseResult.Valid)?.vin
             val vehicle = Vehicle(
                 id = VehicleId.random(),
                 customerId = normalized.customerId,
                 description = normalized.description,
                 registrationPlate = normalized.registrationPlate,
+                vin = vin,
                 createdAt = now,
                 updatedAt = now,
             )

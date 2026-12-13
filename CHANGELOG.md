@@ -27,6 +27,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `WheelSpec` with append-only rows per make, model and optional model year, a mandatory source note and nullable numbers: a missing value stays missing. Manual entry types pressures in bar and stores kPa.
 - `docs/VIN_LOOKUP.md`: the sources, the units, the reason the app does not call Google/Bing/Yahoo, and the limits of the feature.
 - 26 more JVM unit tests (58 in total) for the VIN rules, the bundled CSV parser, the vPIC JSON reader, the repository and the view model.
+- Camera VIN reading (owner-instructed): a `Read with the camera` button opens a CameraX preview and reads the number on the device with the bundled ML Kit text model. Nothing is stored or sent. The typed field remains the fallback.
+- `VinTextFinder` in the domain: pure Kotlin that finds the VIN in the recognised text, applies the ISO 3779 alphabet (an OCR O is a zero, an I is a one), refuses a cut out of a longer run and uses the check digit only to rank candidates. 10 unit tests.
+- The wheel values of a vehicle are shown on the customer's vehicle row: an optional VIN field, and torque plus front and rear pressure for every vehicle whose VIN has stored values. The row updates when a value is added on the VIN screen.
+- `VehicleValidator` rejects a typed VIN that breaks the 17-character rule or contains I, O or Q, and `Vehicle` carries the VIN as a value object.
+- Room schema 3 with an explicit `MIGRATION_2_3` that adds the nullable `vehicles.vin` column; the exported schema 3 matches it.
+- Tests are 78 in total: 20 more for the camera text finder, the VIN field on a vehicle, the mapping and the customer view model.
 
 ### Changed
 
@@ -38,6 +44,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - New build dependencies: Room 2.8.5, KSP 2.3.15 (annotation processing), JUnit 4.13.2 and kotlinx-coroutines-test 1.9.0 (unit tests only), plus `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1 for the screen's view model, and kotlinx-serialization-json 1.8.1 for the vPIC answer.
 - Room schema 2 with an explicit `MIGRATION_1_2` and no destructive fallback; the migration SQL matches the exported schema.
 - The manifest now asks for `android.permission.INTERNET`, because the VIN screen calls vPIC; every other screen still works offline.
+- The manifest also asks for `android.permission.CAMERA`, with `<uses-feature android:required="false">`, so a device without a camera can still install the app.
+- New build dependencies: CameraX 1.7.0 (`camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`), `com.google.mlkit:text-recognition` 16.0.1 with its model bundled in the APK, and `androidx.lifecycle:lifecycle-runtime-compose` 2.11.1 for the lifecycle owner in the camera preview.
+- `describeVin` and the value formatting moved to `ui/vin/VinTexts.kt`, so the VIN screen and the customer screen show the same sentences and the same units.
 - `MainActivity` hosts two screens behind a `PrimaryTabRow` instead of one, without adding a navigation library.
 
 ## [0.1.0] — 2026-12-11

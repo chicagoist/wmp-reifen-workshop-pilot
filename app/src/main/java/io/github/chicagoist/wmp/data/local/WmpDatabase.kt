@@ -10,8 +10,9 @@ import androidx.room.RoomDatabase
  *
  * Schema 1 was the Phase 1 customer/vehicle schema. Schema 2 adds the vehicle
  * data tables: the bundled WMI list, the vPIC cache and the wheel
- * specifications. Schemas are exported to `app/schemas` so every migration is
- * reviewed as a diff.
+ * specifications. Schema 3 adds the optional VIN of a vehicle, so the stored
+ * wheel values can be shown on the customer's vehicle row. Schemas are
+ * exported to `app/schemas` so every migration is reviewed as a diff.
  *
  * There is deliberately no `fallbackToDestructiveMigration()`: losing a
  * workshop's data because a schema changed is not an acceptable failure mode.
@@ -24,7 +25,7 @@ import androidx.room.RoomDatabase
         VehicleDataEntity::class,
         WheelSpecEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class WmpDatabase : RoomDatabase() {
@@ -44,7 +45,7 @@ abstract class WmpDatabase : RoomDatabase() {
 
         fun build(context: Context): WmpDatabase = Room
             .databaseBuilder(context.applicationContext, WmpDatabase::class.java, NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
 }

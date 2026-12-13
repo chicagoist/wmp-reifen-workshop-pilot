@@ -49,6 +49,7 @@ class MainActivity : ComponentActivity() {
                             WmpScreen.CUSTOMERS -> CustomersRoute(
                                 customerRepository = container.customerRepository,
                                 vehicleRepository = container.vehicleRepository,
+                                vehicleDataRepository = container.vehicleDataRepository,
                                 modifier = Modifier.weight(1f),
                             )
 

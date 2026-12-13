@@ -13,6 +13,8 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpecValidationError
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -238,5 +240,9 @@ class VinViewModelTest {
             savedDraft = draft
             return saveResult
         }
+
+        /** This screen shows one vehicle, so no value is observed by VIN list. */
+        override fun observeWheelSpecs(vins: List<String>): Flow<Map<String, WheelSpec>> =
+            flowOf(emptyMap())
     }
 }

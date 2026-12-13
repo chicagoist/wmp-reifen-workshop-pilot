@@ -4,6 +4,8 @@ import io.github.chicagoist.wmp.domain.model.Customer
 import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.model.Vehicle
 import io.github.chicagoist.wmp.domain.model.VehicleId
+import io.github.chicagoist.wmp.domain.vin.Vin
+import io.github.chicagoist.wmp.domain.vin.VinParseResult
 import java.time.Instant
 import java.util.UUID
 import org.junit.Assert.assertEquals
@@ -69,6 +71,36 @@ class MappingsTest {
 
         assertNull(vehicle.toEntity().toDomain().customerId)
         assertEquals(vehicle, vehicle.toEntity().toDomain())
+    }
+
+    @Test
+    fun `vehicle with a vin survives a round trip`() {
+        val vehicle = Vehicle(
+            id = VehicleId(UUID.randomUUID()),
+            customerId = null,
+            description = "VW Golf VII",
+            registrationPlate = null,
+            vin = (Vin.parse("WBADT43452G296706") as VinParseResult.Valid).vin,
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+        )
+
+        assertEquals("WBADT43452G296706", vehicle.toEntity().toDomain().vin?.value)
+        assertEquals(vehicle, vehicle.toEntity().toDomain())
+    }
+
+    @Test
+    fun `a stored vin that no longer parses is dropped, not repaired`() {
+        val entity = Vehicle(
+            id = VehicleId(UUID.randomUUID()),
+            customerId = null,
+            description = "VW Golf VII",
+            registrationPlate = null,
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+        ).toEntity().copy(vin = "12345")
+
+        assertNull(entity.toDomain().vin)
     }
 
     @Test

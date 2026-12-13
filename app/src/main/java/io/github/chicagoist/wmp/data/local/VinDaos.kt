@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface VinWmiDao {
@@ -43,6 +44,23 @@ interface WheelSpecDao {
             "ORDER BY modelYear IS NULL ASC, enteredAtUtc DESC LIMIT 1",
     )
     suspend fun newestFor(make: String, model: String, modelYear: Int?): WheelSpecEntity?
+
+    /**
+     * The stored values of several VINs at once, for the customer screen.
+     *
+     * The key of a value is the make and the model of the decoded vehicle, so
+     * the join runs through the VIN cache. Rows come newest first per VIN and
+     * the exact model year first, so the caller takes the first row of each VIN.
+     */
+    @Query(
+        "SELECT cached.vin AS vin, spec.* FROM wheel_specs AS spec " +
+            "INNER JOIN vehicle_vin_cache AS cached " +
+            "ON cached.make = spec.make COLLATE NOCASE AND cached.model = spec.model COLLATE NOCASE " +
+            "WHERE cached.vin IN (:vins) " +
+            "AND (spec.modelYear IS NULL OR spec.modelYear = cached.modelYear) " +
+            "ORDER BY cached.vin, spec.modelYear IS NULL ASC, spec.enteredAtUtc DESC",
+    )
+    fun observeForVins(vins: List<String>): Flow<List<VehicleWheelSpecRow>>
 
     /** ABORT: a stored measurement is never silently overwritten. */
     @Insert(onConflict = OnConflictStrategy.ABORT)

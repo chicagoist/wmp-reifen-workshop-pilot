@@ -43,6 +43,26 @@ data class VehicleDataEntity(
 )
 
 /**
+ * One stored wheel value together with the VIN it belongs to.
+ *
+ * It is the row of the DAO join between `wheel_specs` and the VIN cache, not a
+ * table of its own.
+ */
+data class VehicleWheelSpecRow(
+    val vin: String,
+    val id: String,
+    val make: String,
+    val model: String,
+    val modelYear: Int?,
+    val boltTorqueNm: Int?,
+    val pressureFrontKpa: Int?,
+    val pressureRearKpa: Int?,
+    val sourceNote: String,
+    val sourceUrl: String?,
+    val enteredAtUtc: Long,
+)
+
+/**
  * Wheel bolt torque and tyre pressures for one make, model and optional model
  * year. The rows are append-only: a correction is a new row, and the newest
  * row for a key wins.

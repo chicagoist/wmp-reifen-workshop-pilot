@@ -43,6 +43,8 @@ data class VehicleEntity(
     val customerId: String?,
     val description: String,
     val registrationPlate: String?,
+    /** Nullable since schema 3: a vehicle may be known by plate only. */
+    val vin: String?,
     val createdAtUtc: Long,
     val updatedAtUtc: Long,
 )

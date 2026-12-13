@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -67,6 +68,15 @@ dependencies {
     // Reads the vPIC JSON answer. No compiler plugin is used: the response is
     // parsed as a tree, because only six of its 154 fields are read.
     implementation(libs.kotlinx.serialization.json)
+
+    // Camera VIN reading. Both work on the device: the ML Kit text model is
+    // bundled in the APK (about 4 MB) and no picture leaves the phone, so the
+    // offline-first rule holds.
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.text.recognition)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

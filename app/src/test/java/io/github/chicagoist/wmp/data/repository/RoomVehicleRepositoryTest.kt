@@ -69,6 +69,43 @@ class RoomVehicleRepositoryTest {
     }
 
     @Test
+    fun `a vin is normalised and stored`() = runBlocking {
+        val dao = FakeVehicleDao()
+        val repository = RoomVehicleRepository(dao)
+
+        val result = repository.create(
+            VehicleDraft(description = "Kombi", vin = " wbadT43452g296706 "),
+            now,
+        )
+
+        val vehicle = (result as VehicleCreation.Created).vehicle
+        assertEquals("WBADT43452G296706", vehicle.vin?.value)
+        assertEquals("WBADT43452G296706", dao.rows.single().vin)
+    }
+
+    @Test
+    fun `an invalid vin is rejected and nothing is written`() = runBlocking {
+        val dao = FakeVehicleDao()
+        val repository = RoomVehicleRepository(dao)
+
+        val result = repository.create(VehicleDraft(description = "Kombi", vin = "12345"), now)
+
+        val error = (result as VehicleCreation.Rejected).errors.single()
+        assertTrue(error is VehicleValidationError.InvalidVin)
+        assertTrue(dao.rows.isEmpty())
+    }
+
+    @Test
+    fun `a vehicle keeps no vin when none is given`() = runBlocking {
+        val dao = FakeVehicleDao()
+        val repository = RoomVehicleRepository(dao)
+
+        repository.create(VehicleDraft(description = "Kombi", vin = "   "), now)
+
+        assertNull(dao.rows.single().vin)
+    }
+
+    @Test
     fun `vehicles are observable per customer`() = runBlocking {
         val repository = RoomVehicleRepository(FakeVehicleDao())
         val customerId = CustomerId.random()

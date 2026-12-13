@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.Vin
-import io.github.chicagoist.wmp.domain.vin.VinError
 import io.github.chicagoist.wmp.domain.vin.VinLookupOutcome
 import io.github.chicagoist.wmp.domain.vin.WheelSpec
 import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
@@ -176,14 +175,6 @@ class VinViewModel(
                     it.copy(manualError = describeSpec(result.errors))
                 }
             }
-        }
-    }
-
-    private fun describeVin(errors: List<VinError>): String = errors.joinToString(" ") { error ->
-        when (error) {
-            VinError.WRONG_LENGTH -> "A VIN has 17 characters."
-            VinError.ILLEGAL_LETTER -> "A VIN does not use the letters I, O or Q."
-            VinError.NOT_ALPHANUMERIC -> "A VIN uses letters and digits only."
         }
     }
 
