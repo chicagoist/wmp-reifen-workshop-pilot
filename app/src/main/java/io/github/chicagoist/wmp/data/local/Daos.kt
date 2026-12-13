@@ -22,6 +22,10 @@ interface CustomerDao {
 
     @Update
     suspend fun update(entity: CustomerEntity)
+
+    /** Returns the number of deleted rows, so a missing row is visible to the caller. */
+    @Query("DELETE FROM customers WHERE id = :id")
+    suspend fun deleteById(id: String): Int
 }
 
 @Dao
@@ -35,4 +39,11 @@ interface VehicleDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: VehicleEntity)
+
+    @Update
+    suspend fun update(entity: VehicleEntity)
+
+    /** Returns the number of deleted rows, so a missing row is visible to the caller. */
+    @Query("DELETE FROM vehicles WHERE id = :id")
+    suspend fun deleteById(id: String): Int
 }

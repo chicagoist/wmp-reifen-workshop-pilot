@@ -83,17 +83,19 @@ sees the text before the app asks vPIC.
 
 ## Wheel values on the customer's vehicle
 
-A vehicle of a customer can carry an optional VIN (`vehicles.vin`, schema 3).
-When it does, the vehicle row on the customer screen shows the stored wheel
-values of that vehicle next to the VIN.
+A vehicle of a customer carries a VIN or a registration plate, or both
+(`vehicles.vin`, `vehicles.registrationPlate`). `VehicleValidator` rejects a
+vehicle with neither, because a description alone cannot tell two cars apart.
+When the VIN is set, the vehicle row on the customer screen shows the stored
+wheel values of that vehicle next to the VIN.
 
 - The values are found through the VIN cache: VIN → make and model → the newest
   `wheel_specs` row. A row without a model year applies to every year of the
   model; an exact year wins over it.
 - The row updates by itself when a value is added on the VIN screen.
-- A vehicle without a VIN, or a VIN whose model has no stored value, shows
-  "No wheel values for this vehicle yet." Nothing is guessed and no zero is
-  shown.
+- A vehicle known by plate only, or a VIN whose model has no stored value,
+  shows "No wheel values for this vehicle yet." Nothing is guessed and no zero
+  is shown.
 - Adding a vehicle with a VIN also asks vPIC once, so the customer row can show
   the data. When that call fails, the panel says why.
 
@@ -141,7 +143,7 @@ Room schema 4, migrations `MIGRATION_1_2`, `MIGRATION_2_3` and
 | `vin_wmi` | WMI → manufacturer, country, type | seeded once from `assets/vin_cut`, `INSERT OR IGNORE` |
 | `vehicle_vin_cache` | one vPIC answer per VIN | only vPIC answers are cached, so a network failure is retried |
 | `wheel_specs` | tyre size, bolt count, torque and pressures for make/model/year, plus body and fuel type | append-only, newest row wins, source note required |
-| `vehicles` | VIN column added in schema 3 | nullable: a vehicle may be known by plate only |
+| `vehicles` | VIN column added in schema 3 | nullable, because the plate may be the identifier; the validator needs one of the two |
 
 A missing number is `NULL`. It is never stored or shown as zero.
 

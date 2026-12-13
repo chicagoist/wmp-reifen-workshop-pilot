@@ -8,6 +8,7 @@ import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
 import io.github.chicagoist.wmp.domain.validation.CustomerDraft
+import io.github.chicagoist.wmp.domain.validation.CustomerUpdate
 import io.github.chicagoist.wmp.domain.validation.CustomerValidator
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -47,4 +48,29 @@ class RoomCustomerRepository(
         dao.insert(customer.toEntity())
         return CustomerCreation.Created(customer)
     }
+
+    override suspend fun update(
+        id: CustomerId,
+        draft: CustomerDraft,
+        now: Instant,
+    ): CustomerUpdate {
+        val errors = CustomerValidator.validate(draft)
+        if (errors.isNotEmpty()) {
+            return CustomerUpdate.Rejected(errors)
+        }
+
+        val stored = dao.findById(id.value.toString())?.toDomain()
+            ?: return CustomerUpdate.NotFound
+        val normalized = CustomerValidator.normalize(draft)
+        val customer = stored.copy(
+            displayName = normalized.displayName,
+            notes = normalized.notes,
+            updatedAt = now,
+        )
+        dao.update(customer.toEntity())
+        return CustomerUpdate.Updated(customer)
+    }
+
+    override suspend fun delete(id: CustomerId): Boolean =
+        dao.deleteById(id.value.toString()) > 0
 }

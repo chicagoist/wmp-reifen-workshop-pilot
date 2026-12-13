@@ -9,9 +9,11 @@ import java.time.Instant
  * The association to a customer is optional and historical: it records where a
  * vehicle came from, and a vehicle never owns stored inventory by itself.
  *
- * [vin] is optional too. When it is set, the wheel values the vehicle data
- * screen stores for that model can be shown on the customer's vehicle row; a
- * vehicle without a VIN simply shows no values, and nothing is guessed.
+ * A vehicle always carries a VIN or a registration plate, so two cars with the
+ * same description can be told apart. When the VIN is set, the wheel values
+ * the vehicle data screen stores for that model can be shown on the customer's
+ * vehicle row; a vehicle known by plate only shows no values, and nothing is
+ * guessed.
  */
 data class Vehicle(
     val id: VehicleId,

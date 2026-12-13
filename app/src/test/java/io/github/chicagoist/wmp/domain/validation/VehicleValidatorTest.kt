@@ -11,14 +11,43 @@ class VehicleValidatorTest {
 
     @Test
     fun `blank description is rejected`() {
-        val errors = VehicleValidator.validate(VehicleDraft(description = " "))
+        val errors = VehicleValidator.validate(
+            VehicleDraft(description = " ", registrationPlate = "B-AB 1234"),
+        )
 
         assertEquals(listOf(VehicleValidationError.Required(VehicleField.DESCRIPTION)), errors)
     }
 
     @Test
-    fun `vehicle without customer is valid`() {
+    fun `a vehicle without a vin and without a plate is rejected`() {
         val errors = VehicleValidator.validate(VehicleDraft(description = "VW Golf VII"))
+
+        assertEquals(listOf(VehicleValidationError.IdentifierRequired()), errors)
+    }
+
+    @Test
+    fun `a vehicle with only a plate is valid`() {
+        val errors = VehicleValidator.validate(
+            VehicleDraft(description = "VW Golf VII", registrationPlate = " B-AB 1234 "),
+        )
+
+        assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun `a vehicle with only a vin is valid`() {
+        val errors = VehicleValidator.validate(
+            VehicleDraft(description = "VW Golf VII", vin = "wbadT43452g296706"),
+        )
+
+        assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun `vehicle without customer is valid`() {
+        val errors = VehicleValidator.validate(
+            VehicleDraft(description = "VW Golf VII", registrationPlate = "B-AB 1234"),
+        )
 
         assertTrue(errors.isEmpty())
     }

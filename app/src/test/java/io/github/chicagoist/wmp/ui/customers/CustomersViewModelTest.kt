@@ -9,9 +9,11 @@ import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
 import io.github.chicagoist.wmp.domain.validation.CustomerDraft
+import io.github.chicagoist.wmp.domain.validation.CustomerUpdate
 import io.github.chicagoist.wmp.domain.validation.CustomerValidator
 import io.github.chicagoist.wmp.domain.validation.VehicleCreation
 import io.github.chicagoist.wmp.domain.validation.VehicleDraft
+import io.github.chicagoist.wmp.domain.validation.VehicleUpdate
 import io.github.chicagoist.wmp.domain.validation.VehicleValidator
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.Vin
@@ -303,6 +305,193 @@ class CustomersViewModelTest {
         assertTrue(viewModel.state.value.vehicleSpecs.isEmpty())
     }
 
+    @Test
+    fun `a vehicle without a vin and without a plate is rejected`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.onVehicleDescriptionChange("Kombi")
+        viewModel.createVehicle()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.vehicleIdentifierRequired)
+        assertTrue(vehicleRepository.all().isEmpty())
+    }
+
+    @Test
+    fun `a plate alone is enough to create a vehicle`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.onVehicleDescriptionChange("Kombi")
+        viewModel.onVehiclePlateChange(" M-AB 123 ")
+        viewModel.createVehicle()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.value.vehicleIdentifierRequired)
+        assertEquals("M-AB 123", vehicleRepository.all().single().registrationPlate)
+    }
+
+    // --- changing and deleting ---------------------------------------------
+
+    @Test
+    fun `a customer name can be changed and the creation time stays`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onEditCustomer(muller)
+        advanceUntilIdle()
+        assertEquals(muller.id, viewModel.state.value.editingCustomerId)
+        assertEquals("Werkstatt Müller", viewModel.state.value.nameInput)
+
+        viewModel.onNameChange("Werkstatt Müller GmbH")
+        viewModel.saveCustomer()
+        advanceUntilIdle()
+
+        val stored = customerRepository.customers.value.single()
+        assertEquals(muller.id, stored.id)
+        assertEquals("Werkstatt Müller GmbH", stored.displayName)
+        assertEquals(fixedNow, stored.createdAt)
+        assertNull(viewModel.state.value.editingCustomerId)
+        assertEquals("", viewModel.state.value.nameInput)
+    }
+
+    @Test
+    fun `changing a customer name to blank keeps the old name`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEditCustomer(muller)
+        viewModel.onNameChange("   ")
+        viewModel.saveCustomer()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.nameRequired)
+        assertEquals("Werkstatt Müller", customerRepository.customers.value.single().displayName)
+    }
+
+    @Test
+    fun `cancelling a change leaves the customer untouched`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEditCustomer(muller)
+        viewModel.onNameChange("Something else")
+        viewModel.cancelCustomerEdit()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.editingCustomerId)
+        assertEquals("", viewModel.state.value.nameInput)
+        assertEquals("Werkstatt Müller", customerRepository.customers.value.single().displayName)
+    }
+
+    @Test
+    fun `a deleted customer closes its vehicle panel`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        vehicleRepository.add(vehicle(muller.id, "Kombi"))
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.deleteCustomer(muller.id)
+        advanceUntilIdle()
+
+        assertTrue(customerRepository.customers.value.isEmpty())
+        assertNull(viewModel.state.value.selectedCustomerId)
+        assertTrue(viewModel.state.value.vehicles.isEmpty())
+    }
+
+    @Test
+    fun `a vehicle can be changed and keeps its creation time`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        val kombi = vehicle(muller.id, "Kombi").copy(registrationPlate = "M-AB 123")
+        vehicleRepository.add(kombi)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.onEditVehicle(kombi)
+        advanceUntilIdle()
+        assertEquals(kombi.id, viewModel.state.value.editingVehicleId)
+        assertEquals("M-AB 123", viewModel.state.value.vehiclePlate)
+
+        viewModel.onVehicleDescriptionChange("Kombi, blue")
+        viewModel.onVehiclePlateChange("M-AB 9999")
+        viewModel.saveVehicle()
+        advanceUntilIdle()
+
+        val stored = vehicleRepository.all().single()
+        assertEquals(kombi.id, stored.id)
+        assertEquals("Kombi, blue", stored.description)
+        assertEquals("M-AB 9999", stored.registrationPlate)
+        assertEquals(kombi.createdAt, stored.createdAt)
+        assertNull(viewModel.state.value.editingVehicleId)
+        assertEquals(listOf("Kombi, blue"), viewModel.state.value.vehicles.map { it.description })
+    }
+
+    @Test
+    fun `cancelling a vehicle change leaves the vehicle untouched`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        val kombi = vehicle(muller.id, "Kombi").copy(registrationPlate = "M-AB 123")
+        vehicleRepository.add(kombi)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+        viewModel.onEditVehicle(kombi)
+        viewModel.onVehicleDescriptionChange("Something else")
+        viewModel.cancelVehicleEdit()
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.value.editingVehicleId)
+        assertEquals("", viewModel.state.value.vehicleDescription)
+        assertEquals("Kombi", vehicleRepository.all().single().description)
+    }
+
+    @Test
+    fun `a vehicle can be deleted`() = runTest(dispatcher) {
+        val muller = customer("Werkstatt Müller")
+        customerRepository.customers.value = listOf(muller)
+        val kombi = vehicle(muller.id, "Kombi").copy(registrationPlate = "M-AB 123")
+        vehicleRepository.add(kombi)
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.selectCustomer(muller.id)
+        advanceUntilIdle()
+
+        viewModel.deleteVehicle(kombi.id)
+        advanceUntilIdle()
+
+        assertTrue(vehicleRepository.all().isEmpty())
+        assertTrue(viewModel.state.value.vehicles.isEmpty())
+    }
+
     // --- fixtures ----------------------------------------------------------
 
     private fun customer(name: String) = Customer(
@@ -370,6 +559,36 @@ class CustomersViewModelTest {
             )
             customers.value = customers.value + customer
             return CustomerCreation.Created(customer)
+        }
+
+        override suspend fun update(
+            id: CustomerId,
+            draft: CustomerDraft,
+            now: Instant,
+        ): CustomerUpdate {
+            val errors = CustomerValidator.validate(draft)
+            if (errors.isNotEmpty()) {
+                return CustomerUpdate.Rejected(errors)
+            }
+
+            val stored = customers.value.firstOrNull { it.id == id }
+                ?: return CustomerUpdate.NotFound
+            val normalized = CustomerValidator.normalize(draft)
+            val updated = stored.copy(
+                displayName = normalized.displayName,
+                notes = normalized.notes,
+                updatedAt = now,
+            )
+            customers.value = customers.value.map { customer ->
+                if (customer.id == id) updated else customer
+            }
+            return CustomerUpdate.Updated(updated)
+        }
+
+        override suspend fun delete(id: CustomerId): Boolean {
+            val before = customers.value.size
+            customers.value = customers.value.filterNot { it.id == id }
+            return customers.value.size != before
         }
     }
 
@@ -452,6 +671,39 @@ class CustomersViewModelTest {
                     (customerId to (byCustomer.value[customerId].orEmpty() + vehicle))
             }
             return VehicleCreation.Created(vehicle)
+        }
+
+        override suspend fun update(
+            id: VehicleId,
+            draft: VehicleDraft,
+            now: Instant,
+        ): VehicleUpdate {
+            val errors = VehicleValidator.validate(draft)
+            if (errors.isNotEmpty()) {
+                return VehicleUpdate.Rejected(errors)
+            }
+
+            val stored = all().firstOrNull { it.id == id } ?: return VehicleUpdate.NotFound
+            val normalized = VehicleValidator.normalize(draft)
+            val vin = (normalized.vin?.let { Vin.parse(it) } as? VinParseResult.Valid)?.vin
+            val updated = stored.copy(
+                description = normalized.description,
+                registrationPlate = normalized.registrationPlate,
+                vin = vin,
+                updatedAt = now,
+            )
+            byCustomer.value = byCustomer.value.mapValues { (_, vehicles) ->
+                vehicles.map { vehicle -> if (vehicle.id == id) updated else vehicle }
+            }
+            return VehicleUpdate.Updated(updated)
+        }
+
+        override suspend fun delete(id: VehicleId): Boolean {
+            val present = all().any { it.id == id }
+            byCustomer.value = byCustomer.value.mapValues { (_, vehicles) ->
+                vehicles.filterNot { vehicle -> vehicle.id == id }
+            }
+            return present
         }
     }
 }

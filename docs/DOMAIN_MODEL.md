@@ -4,6 +4,10 @@
 
 Customer is the owner of active stored inventory. Vehicle is optional context and may describe the vehicle from which an item originated. Do not make vehicle association mandatory for inventory ownership.
 
+A vehicle is identified by a VIN or a registration plate. A description alone is not enough, because a workshop often has two cars with the same text.
+
+Customer and vehicle master data may be corrected in place and may be deleted. Deleting a customer keeps its vehicles as historical provenance with no owner. Wheel values stay append-only: a correction is a newer row.
+
 ## Reifenkontrolle
 
 Inspection statuses: `DRAFT`, `IN_PROGRESS`, `COMPLETED`, `CANCELLED`.

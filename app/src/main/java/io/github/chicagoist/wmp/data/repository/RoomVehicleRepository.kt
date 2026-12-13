@@ -9,6 +9,7 @@ import io.github.chicagoist.wmp.domain.model.VehicleId
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import io.github.chicagoist.wmp.domain.validation.VehicleCreation
 import io.github.chicagoist.wmp.domain.validation.VehicleDraft
+import io.github.chicagoist.wmp.domain.validation.VehicleUpdate
 import io.github.chicagoist.wmp.domain.validation.VehicleValidationError
 import io.github.chicagoist.wmp.domain.validation.VehicleValidator
 import io.github.chicagoist.wmp.domain.vin.Vin
@@ -58,4 +59,37 @@ class RoomVehicleRepository(
         dao.insert(vehicle.toEntity())
         return VehicleCreation.Created(vehicle)
     }
+
+    override suspend fun update(
+        id: VehicleId,
+        draft: VehicleDraft,
+        now: Instant,
+    ): VehicleUpdate {
+        val errors = VehicleValidator.validate(draft)
+        if (errors.isNotEmpty()) {
+            return VehicleUpdate.Rejected(errors)
+        }
+
+        val stored = dao.findById(id.value.toString())?.toDomain()
+            ?: return VehicleUpdate.NotFound
+        val normalized = VehicleValidator.normalize(draft)
+        val vin = when (val parsed = normalized.vin?.let { Vin.parse(it) }) {
+            null -> null
+            is VinParseResult.Valid -> parsed.vin
+            is VinParseResult.Invalid -> return VehicleUpdate.Rejected(
+                listOf(VehicleValidationError.InvalidVin(parsed.errors)),
+            )
+        }
+        val vehicle = stored.copy(
+            description = normalized.description,
+            registrationPlate = normalized.registrationPlate,
+            vin = vin,
+            updatedAt = now,
+        )
+        dao.update(vehicle.toEntity())
+        return VehicleUpdate.Updated(vehicle)
+    }
+
+    override suspend fun delete(id: VehicleId): Boolean =
+        dao.deleteById(id.value.toString()) > 0
 }

@@ -43,3 +43,10 @@ sealed interface CustomerCreation {
     data class Created(val customer: Customer) : CustomerCreation
     data class Rejected(val errors: List<CustomerValidationError>) : CustomerCreation
 }
+
+/** Outcome of a change to a stored customer. The identifier and creation time stay unchanged. */
+sealed interface CustomerUpdate {
+    data class Updated(val customer: Customer) : CustomerUpdate
+    data class Rejected(val errors: List<CustomerValidationError>) : CustomerUpdate
+    object NotFound : CustomerUpdate
+}

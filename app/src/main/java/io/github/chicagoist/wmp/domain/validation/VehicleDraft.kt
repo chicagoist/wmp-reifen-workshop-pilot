@@ -7,8 +7,11 @@ import io.github.chicagoist.wmp.domain.vin.VinError
 import io.github.chicagoist.wmp.domain.vin.VinParseResult
 
 /**
- * Input needed to create a vehicle. The customer association is optional by
- * design, and so is the VIN: a workshop knows some vehicles by plate only.
+ * Input needed to create or change a vehicle.
+ *
+ * The customer association is optional by design. The identity is not: a
+ * workshop must be able to tell two cars apart, so a vehicle needs a VIN or a
+ * registration plate. A description alone is not enough.
  */
 data class VehicleDraft(
     val customerId: CustomerId? = null,
@@ -21,12 +24,20 @@ enum class VehicleField {
     DESCRIPTION,
     REGISTRATION_PLATE,
     VIN,
+
+    /** The VIN and the plate together. Neither one alone is the problem. */
+    IDENTIFIER,
 }
 
 sealed interface VehicleValidationError {
     val field: VehicleField
 
     data class Required(override val field: VehicleField) : VehicleValidationError
+
+    /** Neither a VIN nor a plate was given, so the car cannot be told apart. */
+    data class IdentifierRequired(
+        override val field: VehicleField = VehicleField.IDENTIFIER,
+    ) : VehicleValidationError
 
     /** The VIN rules of [Vin] rejected the typed characters. */
     data class InvalidVin(val errors: List<VinError>) : VehicleValidationError {
@@ -40,8 +51,12 @@ object VehicleValidator {
         if (draft.description.isBlank()) {
             add(VehicleValidationError.Required(VehicleField.DESCRIPTION))
         }
-        val vin = draft.vin?.trim()?.takeUnless { it.isEmpty() }
-        if (vin != null) {
+        val plate = draft.registrationPlate?.trim().orEmpty()
+        val vin = draft.vin?.trim().orEmpty()
+        if (plate.isEmpty() && vin.isEmpty()) {
+            add(VehicleValidationError.IdentifierRequired())
+        }
+        if (vin.isNotEmpty()) {
             val errors = when (val parsed = Vin.parse(vin)) {
                 is VinParseResult.Valid -> emptyList()
                 is VinParseResult.Invalid -> parsed.errors
@@ -62,4 +77,11 @@ object VehicleValidator {
 sealed interface VehicleCreation {
     data class Created(val vehicle: Vehicle) : VehicleCreation
     data class Rejected(val errors: List<VehicleValidationError>) : VehicleCreation
+}
+
+/** Outcome of a change to a stored vehicle. The identifier and creation time stay unchanged. */
+sealed interface VehicleUpdate {
+    data class Updated(val vehicle: Vehicle) : VehicleUpdate
+    data class Rejected(val errors: List<VehicleValidationError>) : VehicleUpdate
+    object NotFound : VehicleUpdate
 }

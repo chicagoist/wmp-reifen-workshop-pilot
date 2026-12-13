@@ -2,9 +2,11 @@ package io.github.chicagoist.wmp.data.repository
 
 import io.github.chicagoist.wmp.data.local.CustomerDao
 import io.github.chicagoist.wmp.data.local.CustomerEntity
+import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
 import io.github.chicagoist.wmp.domain.validation.CustomerDraft
 import io.github.chicagoist.wmp.domain.validation.CustomerField
+import io.github.chicagoist.wmp.domain.validation.CustomerUpdate
 import io.github.chicagoist.wmp.domain.validation.CustomerValidationError
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +21,7 @@ import org.junit.Test
 class RoomCustomerRepositoryTest {
 
     private val now = Instant.parse("2026-12-12T12:00:00Z")
+    private val later = Instant.parse("2026-12-12T13:00:00Z")
 
     @Test
     fun `an invalid draft is rejected and never written`() = runBlocking {
@@ -72,7 +75,72 @@ class RoomCustomerRepositoryTest {
     fun `an unknown identifier returns null`() = runBlocking {
         val repository = RoomCustomerRepository(FakeCustomerDao())
 
-        assertNull(repository.customerById(io.github.chicagoist.wmp.domain.model.CustomerId.random()))
+        assertNull(repository.customerById(CustomerId.random()))
+    }
+
+    @Test
+    fun `a change keeps the identifier and the creation time`() = runBlocking {
+        val dao = FakeCustomerDao()
+        val repository = RoomCustomerRepository(dao)
+        val created = (
+            repository.create(CustomerDraft(displayName = "Autohaus Nord"), now)
+                as CustomerCreation.Created
+            ).customer
+
+        val result = repository.update(
+            created.id,
+            CustomerDraft(displayName = "  Autohaus Nord GmbH ", notes = " Fleet customer "),
+            later,
+        )
+
+        val updated = (result as CustomerUpdate.Updated).customer
+        assertEquals(created.id, updated.id)
+        assertEquals(created.createdAt, updated.createdAt)
+        assertEquals(later, updated.updatedAt)
+        assertEquals("Autohaus Nord GmbH", updated.displayName)
+        assertEquals("Fleet customer", updated.notes)
+        assertEquals("Autohaus Nord GmbH", dao.rows.single().displayName)
+    }
+
+    @Test
+    fun `a blank name on a change is rejected and the row is unchanged`() = runBlocking {
+        val dao = FakeCustomerDao()
+        val repository = RoomCustomerRepository(dao)
+        val created = (
+            repository.create(CustomerDraft(displayName = "Autohaus Nord"), now)
+                as CustomerCreation.Created
+            ).customer
+
+        val result = repository.update(created.id, CustomerDraft(displayName = "  "), later)
+
+        assertEquals(
+            listOf(CustomerValidationError.Required(CustomerField.DISPLAY_NAME)),
+            (result as CustomerUpdate.Rejected).errors,
+        )
+        assertEquals("Autohaus Nord", dao.rows.single().displayName)
+    }
+
+    @Test
+    fun `changing a missing customer reports not found`() = runBlocking {
+        val repository = RoomCustomerRepository(FakeCustomerDao())
+
+        val result = repository.update(CustomerId.random(), CustomerDraft("Nord"), now)
+
+        assertTrue(result is CustomerUpdate.NotFound)
+    }
+
+    @Test
+    fun `a customer can be deleted once`() = runBlocking {
+        val dao = FakeCustomerDao()
+        val repository = RoomCustomerRepository(dao)
+        val created = (
+            repository.create(CustomerDraft(displayName = "Autohaus Nord"), now)
+                as CustomerCreation.Created
+            ).customer
+
+        assertTrue(repository.delete(created.id))
+        assertTrue(dao.rows.isEmpty())
+        assertTrue(!repository.delete(created.id))
     }
 
     private class FakeCustomerDao : CustomerDao {
@@ -94,6 +162,13 @@ class RoomCustomerRepositoryTest {
                 rows[index] = entity
                 state.value = rows.toList()
             }
+        }
+
+        override suspend fun deleteById(id: String): Int {
+            val before = rows.size
+            rows.removeAll { it.id == id }
+            state.value = rows.toList()
+            return before - rows.size
         }
     }
 }

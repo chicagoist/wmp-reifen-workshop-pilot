@@ -40,6 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `WheelSpecValidator` now needs the make and the model, and accepts a tyre size or a bolt count as a stored value. 7 more unit tests for these rules, plus the view-model and repository cases for the new fields.
 - Every field on both screens now carries a hint: a grey example inside the empty field and one line under it that says what to enter and where to find it. The dropdowns show the same line under the button.
 - A vehicle row on the customer screen now shows a number, the owner and `VIN: not entered` when the VIN is missing, so three cars with the same description can be told apart.
+- A vehicle now needs a VIN or a registration plate: `VehicleValidator` rejects a draft with a description only, and the form marks both fields.
+- Customer names and vehicles can be changed in place, and both can be deleted: `update` and `delete` on the two repository contracts, matching DAO methods, `Edit` and `Delete` buttons, and a confirm dialog before anything is removed. A change keeps the identifier, the customer link and the creation time; a deleted customer leaves its vehicles in the app without an owner.
+- 21 more JVM unit tests (109 in total) for the identifier rule, the change path and the delete path.
+- `scripts/check-authorship.py`: fails on a tool footer, a co-author trailer from software, or a foreign author in a commit message, and on an authorship credit in a note. `PROJECT_RULES.md` §5 names the owner as the only author of every commit, push, pull request and release.
 
 ### Changed
 

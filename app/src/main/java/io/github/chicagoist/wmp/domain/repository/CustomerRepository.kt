@@ -4,6 +4,7 @@ import io.github.chicagoist.wmp.domain.model.Customer
 import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
 import io.github.chicagoist.wmp.domain.validation.CustomerDraft
+import io.github.chicagoist.wmp.domain.validation.CustomerUpdate
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
@@ -19,4 +20,13 @@ interface CustomerRepository {
     suspend fun customerById(id: CustomerId): Customer?
 
     suspend fun create(draft: CustomerDraft, now: Instant): CustomerCreation
+
+    /** Changes the name and notes of a stored customer. The creation time is kept. */
+    suspend fun update(id: CustomerId, draft: CustomerDraft, now: Instant): CustomerUpdate
+
+    /**
+     * Removes a customer. Its vehicles stay, without an owner: the link is
+     * historical provenance, and the foreign key is set to null.
+     */
+    suspend fun delete(id: CustomerId): Boolean
 }
