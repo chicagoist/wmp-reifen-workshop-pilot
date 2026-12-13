@@ -57,7 +57,7 @@ Updated: 2026-12-12
 - Each phase has one closing article: `2026-12-11-wmp-phase-0-build-baseline.md` (Phase 0) and `2026-12-12-wmp-phase-1-gate.md` (Phase 1), both with a `## Phase-Abschluss` table.
 - All six staged posts were rewritten in German; filenames, dates, categories and tags are unchanged, so the published URLs keep their paths.
 - Checks: front-matter validator 15 files / 0 failures; lychee 62 checks / 49 unique / 0 errors; local site build 2.588 s with all six pages generated; no Cyrillic left in `jekyll/_posts`.
-- Not published: the live site still serves the Russian versions.
+- Published on 2026-12-13 after the owner authorized it: site commit `c6d2369` on `gh-pages` (`chicagoist/chicagoist.github.io`), copied from `jekyll/_posts` into the site root `docs/_posts`; local build with `TZ=UTC` exited 0 and all six live pages answer 200 with German titles. The phase 1 closing article is live for the first time.
 
 ## Not started
 

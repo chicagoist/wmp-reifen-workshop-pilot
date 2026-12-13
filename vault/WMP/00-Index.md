@@ -35,7 +35,7 @@ Last updated: 2026-12-13
 | Repository | Public GitHub repository, `main`, pushed |
 | CI | Configured (wrapper validation, build, test, lint, docs, article link check) |
 | Release | **Verified** — tag `v0.1.0` published a debug-signed demonstration APK; release signing still absent |
-| Articles | Six WMP articles, rewritten in German at B2 on 2026-12-13: first person, `README.md` structure, one closing article per phase. The live site still serves the Russian versions of five of them (last live: site commit `c54122b`); the German files are staged, validated and built locally but **not published** — publication needs explicit authorization |
+| Articles | Six WMP articles in German at B2: first person, `README.md` structure, one closing article per phase. **Published 2026-12-13** — site commit `c6d2369` on `gh-pages`; all six live pages answer 200 with German titles |
 | Vault | Opened in Obsidian 1.15.1 and verified: daily notes, templates, 8 plugins load; credential-dependent plugins not exercised |
 
 ## Status vocabulary
