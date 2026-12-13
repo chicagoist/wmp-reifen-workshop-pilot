@@ -98,6 +98,14 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - `docs/DATA_SOURCE_REQUESTS.md`: contacts for TecAlliance, Autodata, HaynesPro and Hella Gutmann, their trial terms, the answer on free use with advertising, and a ready request in German and English. Nothing was sent.
 - Tests: 88 in total (+10): `WheelSpecValidatorTest` 7, two view-model cases (separate fields, a lookup that must not overwrite the form) and a repository case (tyre size alone accepted, blank make refused).
 
+## Done (field hints and vehicle identity — 2026-12-13, after the owner tested the APK)
+
+- Every text field on both screens has a grey example inside it and one line under it that says what to enter and where to find it: name, description, plate, VIN, make, model, tyre size, torque, both pressures, source note.
+- The four dropdowns show their hint under the button as well.
+- The VIN screen says in one line that a correction is a new row: the older row stays as history.
+- A vehicle row shows `Vehicle N`, `Owner: <customer>` and `VIN: not entered` when the VIN is empty, so three cars with the same description can be told apart. The VIN stays optional at intake.
+- The owner reported that the debug APK runs on his phone. No screen was reviewed by the agent.
+
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
