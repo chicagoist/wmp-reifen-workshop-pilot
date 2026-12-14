@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>WMP Reifen — макеты экранов</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #0b57d0;
+    --on-primary: #ffffff;
+    --primary-container: #d3e3fd;
+    --on-primary-container: #041e49;
+    --surface: #f8fafd;
+    --surface-2: #ffffff;
+    --surface-3: #eef2f8;
+    --outline: #c4c7ce;
+    --text: #1a1c1e;
+    --muted: #5f6368;
+    --green: #146c2e;
+    --green-bg: #d7f3dd;
+    --amber-bg: #fdf0d5;
+    --amber: #7a4f01;
+  }
+  body {
+    background: #e7ebf2;
+    font-family: "Noto Sans", "DejaVu Sans", Roboto, Arial, sans-serif;
+    color: var(--text);
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--surface);
+    border-radius: 34px;
+    border: 1px solid #d5dae3;
+    box-shadow: 0 10px 26px rgba(20, 30, 50, .14);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .status {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #3c4043;
+    flex: 0 0 auto;
+  }
+  .status .right { display: flex; gap: 5px; align-items: center; opacity: .8; }
+  .bar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px;
+    flex: 0 0 auto;
+  }
+  .bar h2 { font-size: 17px; font-weight: 600; letter-spacing: .1px; }
+  .bar .grow { flex: 1; }
+  .icon-btn {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    color: #3c4043;
+  }
+  .scroll { flex: 1; overflow: hidden; padding: 2px 16px 0; }
+  .h1 { font-size: 24px; font-weight: 700; letter-spacing: -.2px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .field {
+    background: var(--surface-3);
+    border-radius: 10px;
+    padding: 7px 12px 6px;
+    margin-top: 12px;
+    position: relative;
+  }
+  .field .label { font-size: 10px; color: var(--muted); letter-spacing: .2px; }
+  .field .value { font-size: 15px; font-weight: 600; margin-top: 1px; letter-spacing: .5px; }
+  .field .value.normal { letter-spacing: 0; font-weight: 500; }
+  .field .helper { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .field .trail {
+    position: absolute; right: 10px; bottom: 10px;
+    color: var(--primary);
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600;
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    height: 40px;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+  }
+  .btn.primary { background: var(--primary); color: var(--on-primary); }
+  .btn.tonal { background: var(--primary-container); color: var(--on-primary-container); }
+  .btn.outline { border: 1px solid var(--outline); color: var(--primary); }
+  .btn.grow { flex: 1; }
+  .steps {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 8px; font-size: 10px; color: var(--muted);
+  }
+  .steps b { color: var(--primary); font-weight: 700; }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid #e2e6ee;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .badge.ok { background: var(--green-bg); color: var(--green); }
+  .badge.net { background: var(--amber-bg); color: var(--amber); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .card-title { font-size: 20px; font-weight: 700; margin-top: 7px; letter-spacing: -.2px; }
+  .card-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .kv { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 600; text-align: right; }
+  .divider { height: 1px; background: #e6eaf1; margin: 9px 0; }
+  .section { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .5px; margin: 12px 0 0; text-transform: uppercase; }
+  .axle {
+    border: 1px solid #e2e6ee;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-top: 8px;
+    background: #fff;
+  }
+  .axle-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .axle-head .name { font-size: 12px; font-weight: 700; }
+  .axle-head .press { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .axle-head .press span { font-size: 9px; color: var(--muted); font-weight: 500; }
+  .sizes { display: flex; gap: 6px; margin-top: 5px; }
+  .size {
+    background: var(--surface-3);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .size small { display: block; font-size: 8px; color: var(--muted); font-weight: 500; letter-spacing: .2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .switch-row .t { font-size: 12px; font-weight: 600; }
+  .switch {
+    width: 36px; height: 20px; border-radius: 999px; background: #c9ced8; position: relative;
+  }
+  .switch.off { background: #c9ced8; }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  }
+  .owner {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid #e2e6ee; border-radius: 12px; padding: 8px 10px; margin-top: 8px; background: #fff;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary-container); color: var(--on-primary-container);
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  }
+  .owner .name { font-size: 12px; font-weight: 700; }
+  .owner .meta { font-size: 9px; color: var(--muted); }
+  .owner .link { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--primary); }
+  .nav {
+    height: 58px; border-top: 1px solid #e2e6ee; background: #fff;
+    display: flex; flex: 0 0 auto;
+  }
+  .nav .item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 9px; color: var(--muted);
+  }
+  .nav .item.on { color: var(--primary); font-weight: 700; }
+  .pill {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    background: var(--surface-3); color: var(--muted);
+    border-radius: 999px; padding: 2px 7px;
+  }
+  .savebar {
+    flex: 0 0 auto; padding: 8px 16px 10px; background: var(--surface);
+    border-top: 1px solid #e2e6ee;
+  }
+  .ghost { opacity: .45; }
+  .list-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #fff; border: 1px solid #e2e6ee; border-radius: 12px;
+    padding: 10px; margin-top: 8px;
+  }
+  .car {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--surface-3);
+    display: grid; place-items: center; flex: 0 0 auto;
+  }
+  .li-title { font-size: 13px; font-weight: 700; }
+  .li-meta { font-size: 9px; color: var(--muted); margin-top: 1px; }
+  .li-tyres { font-size: 9px; color: var(--text); margin-top: 3px; }
+  .fab {
+    position: absolute; right: 16px; bottom: 72px;
+    width: 50px; height: 50px; border-radius: 16px;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 14px rgba(11,87,208,.35);
+  }
+  .note { font-size: 9px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .cap {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 6px 12px 10px; font-size: 10px; color: var(--muted); text-align: center;
+  }
+  .phone .inner { display: flex; flex-direction: column; height: 100%; }
+</style>
+</head>
+<body>
+
+<!-- 1. Search -->
+<div class="phone">
+  <div class="inner">
+    <div class="status"><span>9:41</span><span class="right">▮▮▮ ᯤ ▐▌</span></div>
+    <div class="bar">
+      <h2>WMP Reifen</h2><span class="pill">пилот</span>
+      <div class="grow"></div>
+      <div class="icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="h1">Поиск по VIN</div>
+      <div class="sub">Сначала ваша база. Если VIN там нет — запрос в интернет.</div>
+
+      <div class="field">
+        <div class="label">VIN</div>
+        <div class="value">WBADT43452G296706</div>
+        <div class="trail">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Камера
+        </div>
+        <div class="helper">17 символов, без I, O и Q</div>
+      </div>
+
+      <div class="row">
+        <div class="btn primary grow">Найти</div>
+        <div class="btn outline grow">Сканировать</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge ok"><span class="dot"></span>Найдено в вашей базе</span>
+          <span style="font-size:9px;color:#5f6368">изм. 12.12</span>
+        </div>
+        <div class="card-title">BMW 320d</div>
+        <div class="card-meta">2019 · седан · дизель · B-AB 1234</div>
+        <div class="divider"></div>
+        <div class="kv"><span class="k">Владелец</span><span class="v">Autohaus Nord</span></div>
+        <div class="kv"><span class="k">VIN</span><span class="v" style="letter-spacing:.4px">WBADT43452G296706</span></div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:700">Колёса и давление</div>
+        <div class="axle">
+          <div class="axle-head"><span class="name">Передняя ось</span><span class="press">2,2 <span>бар</span></span></div>
+          <div class="sizes"><div class="size">225<small>ширина</small></div><div class="size">45<small>профиль</small></div><div class="size">R17<small>диаметр</small></div><div class="size">91V<small>индекс</small></div></div>
+        </div>
+        <div class="axle">
+          <div class="axle-head"><span class="name">Задняя ось</span><span class="press">2,4 <span>бар</span></span></div>
+          <div class="sizes"><div class="size">255<small>ширина</small></div><div class="size">40<small>профиль</small></div><div class="size">R17<small>диаметр</small></div><div class="size">94W<small>индекс</small></div></div>
+        </div>
+        <div class="kv" style="margin-top:7px"><span class="k">5 болтов · момент 130 Н·м</span><span class="v" style="font-size:9px;color:#5f6368">наклейка, 12.12</span></div>
+        <div class="row">
+          <div class="btn tonal grow">Открыть карточку</div>
+        </div>
+      </div>
+
+      <div class="card" style="background:#f1f5fb;border-style:dashed">
+        <div style="font-size:11px;font-weight:700">Этого VIN нет в базе?</div>
+        <div class="note">Приложение покажет данные из интернета и предложит добавить авто.</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="item on">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Поиск
+      </div>
+      <div class="item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg>
+        Гараж
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Add top -->
+<div class="phone">
+  <div class="inner">
+    <div class="status"><span>9:41</span><span class="right">▮▮▮ ᯤ ▐▌</span></div>
+    <div class="bar">
+      <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></div>
+      <h2>Новое авто</h2>
+    </div>
+    <div class="scroll">
+      <div class="sub" style="margin:0 0 2px">Заполните VIN. Остальное подставится из базы или из интернета.</div>
+
+      <div class="field">
+        <div class="label">VIN</div>
+        <div class="value">WBADT43452G296706</div>
+        <div class="trail">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Камера
+        </div>
+      </div>
+      <div class="steps"><b>1</b> Проверили базу <span style="color:#146c2e">✓</span> · <b>2</b> Ищем в интернете <span style="color:#146c2e">✓</span> · <b>3</b> Вручную</div>
+
+      <div class="section" style="margin-top:10px">Автомобиль</div>
+      <div class="field" style="margin-top:6px">
+        <div class="label">МАРКА</div>
+        <div class="value">BMW</div>
+        <div class="helper">Сохраняем и показываем заглавными: BMW</div>
+      </div>
+      <div class="grid2">
+        <div class="field" style="margin-top:6px">
+          <div class="label">МОДЕЛЬ</div>
+          <div class="value normal">320d</div>
+        </div>
+        <div class="field" style="margin-top:6px">
+          <div class="label">ГОД</div>
+          <div class="value normal">2019</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field" style="margin-top:6px">
+          <div class="label">КУЗОВ</div>
+          <div class="value normal">Седан</div>
+        </div>
+        <div class="field" style="margin-top:6px">
+          <div class="label">ТОПЛИВО</div>
+          <div class="value normal">Дизель</div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:6px">
+        <div class="label">ГОСНОМЕР</div>
+        <div class="value normal">B-AB 1234</div>
+      </div>
+
+      <div class="section">Владелец</div>
+      <div class="owner">
+        <div class="avatar">AN</div>
+        <div>
+          <div class="name">Autohaus Nord</div>
+          <div class="meta">Владелец авто · в базе</div>
+        </div>
+        <div class="link">Изменить</div>
+      </div>
+      <div class="note">Владелец — это клиент из вашей базы. Нового можно создать здесь же.</div>
+
+      <div class="section">Из интернета</div>
+      <div class="card" style="margin-top:6px;padding:9px 10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="badge net"><span class="dot"></span>NHTSA vPIC</span>
+          <span style="font-size:9px;color:#5f6368">24 поля</span>
+        </div>
+        <div class="kv" style="margin-top:6px"><span class="k">Кузов</span><span class="v">Sedan/Saloon</span></div>
+        <div class="kv"><span class="k">Серия</span><span class="v">3-Series</span></div>
+        <div class="kv"><span class="k">Тип</span><span class="v">PASSENGER CAR</span></div>
+        <div class="note">Модель и год можно исправить вручную. Колёс и давления в vPIC нет — их вводит мастер.</div>
+      </div>
+    </div>
+    <div class="savebar">
+      <div class="btn primary">Дальше: шины и диски</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Add wheels -->
+<div class="phone">
+  <div class="inner">
+    <div class="status"><span>9:41</span><span class="right">▮▮▮ ᯤ ▐▌</span></div>
+    <div class="bar">
+      <div class="icon-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></div>
+      <h2>Шины и диски</h2>
+      <div class="grow"></div>
+      <span class="pill">BMW 320d</span>
+    </div>
+    <div class="scroll">
+      <div class="switch-row" style="margin-top:2px">
+        <div class="t">Спереди и сзади одинаково</div>
+        <div class="switch off"></div>
+      </div>
+      <div class="note" style="margin-top:4px">Выключено: можно указать разную ширину, профиль и диаметр для каждой оси.</div>
+
+      <div class="axle" style="margin-top:10px">
+        <div class="axle-head"><span class="name">Передняя ось</span><span class="press">2,2 <span>бар</span></span></div>
+        <div class="sizes">
+          <div class="size">225<small>ШИРИНА, ММ</small></div>
+          <div class="size">45<small>ПРОФИЛЬ, %</small></div>
+          <div class="size">R17<small>ДИАМЕТР</small></div>
+          <div class="size">91V<small>ИНДЕКС</small></div>
+        </div>
+        <div class="note">Давление: изменить · 2,2 бар</div>
+      </div>
+
+      <div class="axle">
+        <div class="axle-head"><span class="name">Задняя ось</span><span class="press">2,4 <span>бар</span></span></div>
+        <div class="sizes">
+          <div class="size">255<small>ШИРИНА, ММ</small></div>
+          <div class="size">40<small>ПРОФИЛЬ, %</small></div>
+          <div class="size">R17<small>ДИАМЕТР</small></div>
+          <div class="size">94W<small>ИНДЕКС</small></div>
+        </div>
+        <div class="note">Давление: изменить · 2,4 бар</div>
+      </div>
+
+      <div class="grid2">
+        <div class="field" style="margin-top:10px">
+          <div class="label">БОЛТОВ</div>
+          <div class="value normal">5</div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="label">МОМЕНТ, Н·М</div>
+          <div class="value normal">130</div>
+        </div>
+      </div>
+
+      <div class="section">Источник данных</div>
+      <div class="field" style="margin-top:6px">
+        <div class="label">ОБЯЗАТЕЛЬНО</div>
+        <div class="value normal" style="font-size:12px;font-weight:500">Наклейка на стойке двери, 13.12.2026</div>
+        <div class="helper">Страница журнала или документ. Без источника сохранить нельзя.</div>
+      </div>
+      <div class="note">Проверено: перед 225/45 R17, зад 255/40 R17 — разные шины, как на заводе.</div>
+
+      <div class="section">Предыдущие значения</div>
+      <div class="card" style="margin-top:6px;padding:9px 10px">
+        <div class="kv"><span class="k">13.12.2026 · мастер</span><span class="v">225/45 R17 · 255/40 R17</span></div>
+        <div class="kv"><span class="k">01.12.2026 · vPIC</span><span class="v">только марка и модель</span></div>
+        <div class="note">Старые записи не удаляются. Новое значение становится текущим.</div>
+      </div>
+    </div>
+    <div class="savebar">
+      <div class="btn primary">Сохранить авто</div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Garage -->
+<div class="phone">
+  <div class="inner">
+    <div class="status"><span>9:41</span><span class="right">▮▮▮ ᯤ ▐▌</span></div>
+    <div class="bar"><h2>Гараж</h2><div class="grow"></div><span class="pill">3 авто</span></div>
+    <div class="scroll">
+      <div class="field" style="margin-top:2px">
+        <div class="value normal" style="color:#8a8f98;font-weight:500;font-size:13px">VIN, номер или владелец</div>
+      </div>
+
+      <div class="list-item">
+        <div class="car">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="li-title">BMW 320d · 2019</div>
+          <div class="li-meta">B-AB 1234 · Autohaus Nord</div>
+          <div class="li-tyres">Перед 225/45 R17 · Зад 255/40 R17</div>
+        </div>
+        <span style="font-size:14px;color:#8a8f98">›</span>
+      </div>
+
+      <div class="list-item">
+        <div class="car">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="li-title">Audi A4 Avant · 2017</div>
+          <div class="li-meta">M-WMP 1 · Autohaus Nord</div>
+          <div class="li-tyres">Перед 245/40 R18 · Зад 245/40 R18</div>
+        </div>
+        <span style="font-size:14px;color:#8a8f98">›</span>
+      </div>
+
+      <div class="list-item">
+        <div class="car">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="li-title">VW Golf 7 · 2016</div>
+          <div class="li-meta">B-CD 5678 · Kunde privat</div>
+          <div class="li-tyres">Перед 205/55 R16 · Зад 205/55 R16</div>
+        </div>
+        <span style="font-size:14px;color:#8a8f98">›</span>
+      </div>
+
+      <div class="note" style="margin-top:12px">Нажмите на авто, чтобы открыть карточку: VIN, владелец, колёса, история изменений и источник.</div>
+
+      <div class="card" style="margin-top:10px;background:#f1f5fb;border-style:dashed;padding:9px 10px">
+        <div style="font-size:11px;font-weight:700">Работает без интернета</div>
+        <div class="note">Все данные — на этом телефоне. Интернет нужен только для новых VIN.</div>
+      </div>
+    </div>
+    <div class="fab">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div class="nav">
+      <div class="item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Поиск
+      </div>
+      <div class="item on">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v5h-3v-2H6v2H3z"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/></svg>
+        Гараж
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
