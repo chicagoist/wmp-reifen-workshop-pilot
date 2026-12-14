@@ -2,12 +2,16 @@ package io.github.chicagoist.wmp
 
 import android.app.Application
 import android.content.Context
+import androidx.room.withTransaction
+import io.github.chicagoist.wmp.data.backup.BackupFileStore
 import io.github.chicagoist.wmp.data.local.WmpDatabase
 import io.github.chicagoist.wmp.data.remote.VpicClient
+import io.github.chicagoist.wmp.data.repository.RoomBackupRepository
 import io.github.chicagoist.wmp.data.repository.RoomCustomerRepository
 import io.github.chicagoist.wmp.data.repository.RoomVehicleDataRepository
 import io.github.chicagoist.wmp.data.repository.RoomVehicleRepository
 import io.github.chicagoist.wmp.data.vin.AssetVinCutSource
+import io.github.chicagoist.wmp.domain.repository.BackupRepository
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
@@ -53,4 +57,18 @@ class AppContainer(context: Context) {
             decoder = vinDecoder,
         )
     }
+
+    /** Export and import of the whole local data set. */
+    val backupRepository: BackupRepository by lazy {
+        RoomBackupRepository(
+            customerDao = database.customerDao(),
+            vehicleDao = database.vehicleDao(),
+            vehicleDataDao = database.vehicleDataDao(),
+            wheelSpecDao = database.wheelSpecDao(),
+            runInTransaction = { block -> database.withTransaction { block() } },
+        )
+    }
+
+    /** Reads and writes the file the user picks, through the system picker. */
+    val backupFileStore: BackupFileStore by lazy { BackupFileStore(appContext) }
 }

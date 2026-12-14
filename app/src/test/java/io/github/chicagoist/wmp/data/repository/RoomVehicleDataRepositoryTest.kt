@@ -279,6 +279,8 @@ class RoomVehicleDataRepositoryTest {
 
         override suspend fun find(vin: String): VehicleDataEntity? = rows[vin]
 
+        override suspend fun findAll(): List<VehicleDataEntity> = rows.values.toList()
+
         override suspend fun upsert(entity: VehicleDataEntity) {
             rows[entity.vin] = entity
         }
@@ -311,6 +313,8 @@ class RoomVehicleDataRepositoryTest {
             .filter { it.modelYear == null || it.modelYear == modelYear }
             .sortedWith(compareBy({ it.modelYear == null }, { -it.enteredAtUtc }))
             .firstOrNull()
+
+        override suspend fun findAll(): List<WheelSpecEntity> = rows.toList()
 
         override suspend fun insert(entity: WheelSpecEntity) {
             rows += entity

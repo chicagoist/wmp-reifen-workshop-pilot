@@ -151,6 +151,8 @@ class RoomCustomerRepositoryTest {
 
         override suspend fun findById(id: String): CustomerEntity? = rows.firstOrNull { it.id == id }
 
+        override suspend fun findAll(): List<CustomerEntity> = rows.toList()
+
         override suspend fun insert(entity: CustomerEntity) {
             rows += entity
             state.value = rows.toList()

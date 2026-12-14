@@ -6,6 +6,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 /**
+ * The Room schema this build writes. A backup file records the same number, so
+ * a file from a newer app is refused instead of being read with missing fields.
+ */
+const val WMP_SCHEMA_VERSION = 4
+
+/**
  * The pilot database.
  *
  * Schema 1 was the Phase 1 customer/vehicle schema. Schema 2 adds the vehicle
@@ -27,7 +33,7 @@ import androidx.room.RoomDatabase
         VehicleDataEntity::class,
         WheelSpecEntity::class,
     ],
-    version = 4,
+    version = WMP_SCHEMA_VERSION,
     exportSchema = true,
 )
 abstract class WmpDatabase : RoomDatabase() {

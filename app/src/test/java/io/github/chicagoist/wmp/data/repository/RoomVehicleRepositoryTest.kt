@@ -257,6 +257,8 @@ class RoomVehicleRepositoryTest {
 
         override suspend fun findById(id: String): VehicleEntity? = rows.firstOrNull { it.id == id }
 
+        override suspend fun findAll(): List<VehicleEntity> = rows.toList()
+
         override suspend fun insert(entity: VehicleEntity) {
             rows += entity
             state.value = rows.toList()

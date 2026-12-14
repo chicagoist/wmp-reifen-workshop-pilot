@@ -16,6 +16,10 @@ interface CustomerDao {
     @Query("SELECT * FROM customers WHERE id = :id")
     suspend fun findById(id: String): CustomerEntity?
 
+    /** Every customer, for a backup snapshot. */
+    @Query("SELECT * FROM customers")
+    suspend fun findAll(): List<CustomerEntity>
+
     /** ABORT, not REPLACE: an insert must never quietly overwrite an existing customer. */
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: CustomerEntity)
@@ -36,6 +40,10 @@ interface VehicleDao {
 
     @Query("SELECT * FROM vehicles WHERE id = :id")
     suspend fun findById(id: String): VehicleEntity?
+
+    /** Every vehicle, for a backup snapshot. */
+    @Query("SELECT * FROM vehicles")
+    suspend fun findAll(): List<VehicleEntity>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: VehicleEntity)

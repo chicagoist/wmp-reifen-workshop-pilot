@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.chicagoist.wmp.ui.backup.BackupRoute
 import io.github.chicagoist.wmp.ui.customers.CustomersRoute
 import io.github.chicagoist.wmp.ui.vin.VinRoute
 
@@ -66,6 +67,12 @@ class MainActivity : ComponentActivity() {
                                 repository = container.vehicleDataRepository,
                                 modifier = Modifier.weight(1f),
                             )
+
+                            WmpScreen.DATA -> BackupRoute(
+                                repository = container.backupRepository,
+                                fileStore = container.backupFileStore,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -77,4 +84,5 @@ class MainActivity : ComponentActivity() {
 private enum class WmpScreen(val title: String) {
     CUSTOMERS("Customers"),
     VEHICLE_DATA("Wheels by VIN"),
+    DATA("Data"),
 }
