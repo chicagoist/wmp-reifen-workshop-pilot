@@ -1,4 +1,219 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Default language: English. The German text is in values-de/strings.xml. -->
 <resources>
     <string name="app_name">WMP Reifen Pilot</string>
+
+    <!-- Tabs -->
+    <string name="tab_customers">Customers</string>
+    <string name="tab_wheels_by_vin">Wheels by VIN</string>
+    <string name="tab_data">Data</string>
+
+    <!-- Shared actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_keep">Keep</string>
+    <string name="action_save">Save</string>
+
+    <!-- Customer screen -->
+    <string name="screen_customers_title">Customers</string>
+    <string name="customer_name_label">Customer name</string>
+    <string name="customer_name_placeholder">e.g. Autohaus Nord</string>
+    <string name="customer_name_required">A customer needs a name.</string>
+    <string name="customer_name_edit_hint">Change the name and tap Save.</string>
+    <string name="customer_name_hint">The name is the owner of every vehicle in this panel.</string>
+    <string name="customer_save_name">Save name</string>
+    <string name="customer_add">Add customer</string>
+    <string name="customers_empty">No customers yet.</string>
+    <string name="customers_tap_hint">Tap a customer to see its vehicles.</string>
+    <string name="action_edit_name">Edit name</string>
+    <string name="vehicles_empty">No vehicles yet.</string>
+    <string name="notice_customer_missing">This customer is no longer in the list.</string>
+    <string name="notice_vehicle_missing">This vehicle is no longer in the list.</string>
+
+    <!-- Vehicle panel -->
+    <string name="vehicle_description_label">Vehicle description</string>
+    <string name="vehicle_description_placeholder">e.g. BMW 320d, black</string>
+    <string name="vehicle_description_required">A vehicle needs a description.</string>
+    <string name="vehicle_description_hint">Make, model and colour. Two cars with the same text are told apart by the plate or the VIN.</string>
+    <string name="vehicle_plate_label">Registration plate</string>
+    <string name="vehicle_plate_placeholder">e.g. B-AB 1234</string>
+    <string name="vehicle_identifier_required">Enter a plate or a VIN, or both.</string>
+    <string name="vehicle_plate_hint">A plate or a VIN is required. It makes the car easy to find on the yard.</string>
+    <string name="vin_label">VIN</string>
+    <string name="vehicle_vin_placeholder">17 characters, e.g. WBA…</string>
+    <string name="vehicle_vin_required_short">Enter a VIN or a plate, or both.</string>
+    <string name="vehicle_vin_hint">17 characters, no I, O or Q. A VIN or a plate is required.</string>
+    <string name="vehicle_save_changes">Save changes</string>
+    <string name="vehicle_add">Add vehicle</string>
+    <string name="delete_customer_title">Delete this customer?</string>
+    <string name="delete_vehicle_title">Delete this vehicle?</string>
+    <string name="delete_customer_text">%1$s will be removed. Its vehicles stay in the app, without an owner.</string>
+    <string name="delete_vehicle_text">%1$s will be removed. The wheel values stored for its VIN stay in the app.</string>
+    <string name="vehicle_row_title">Vehicle %1$d · %2$s</string>
+    <string name="vehicle_row_owner">Owner: %1$s</string>
+    <string name="owner_unknown">not known</string>
+    <string name="vehicle_row_vin">VIN: %1$s</string>
+    <string name="vehicle_row_vin_missing">VIN: not entered</string>
+    <string name="vehicle_row_no_values">No wheel values for this vehicle yet.</string>
+
+    <!-- Vehicle data screen -->
+    <string name="screen_vin_title">Wheels by VIN</string>
+    <string name="vin_screen_intro">Type the 17 characters of the VIN or read them with the camera. The app asks NHTSA vPIC for the vehicle and keeps the answer on this device.</string>
+    <string name="vin_placeholder">17 characters, e.g. WBADT43452G296706</string>
+    <string name="vin_hint">Printed on the VIN plate under the windscreen and in the registration document. 17 characters, no I, O or Q.</string>
+    <string name="action_look_up">Look up</string>
+    <string name="action_looking_up">Looking up…</string>
+    <string name="action_scan">Read with the camera</string>
+    <string name="from_cache">This answer comes from the local cache.</string>
+    <string name="vehicle_type">Type: %1$s</string>
+    <string name="vehicle_series">Series: %1$s</string>
+    <string name="vehicle_plant_country">Plant country: %1$s</string>
+    <string name="vehicle_manufacturer">Manufacturer (WMI %1$s): %2$s</string>
+    <string name="vehicle_wmi_country">WMI country: %1$s</string>
+    <string name="vehicle_offline_only">This data comes from the local manufacturer list only. The model and the year are missing.</string>
+
+    <!-- Wheel values -->
+    <string name="section_bolts_pressure">Wheel bolts and tyre pressure</string>
+    <string name="action_add_values">Add the values manually</string>
+    <string name="action_add_newer_value">Add a newer value</string>
+    <string name="section_where_to_look">Where to look</string>
+    <string name="hint_tyre_size">Tyre size: printed on the tyre sidewall, and on the label in the door frame or on the fuel flap.</string>
+    <string name="hint_bolts">Wheel bolts: count the bolts on one wheel. A centre-lock wheel has one nut.</string>
+    <string name="hint_torque">Bolt torque: the workshop manual or the manufacturer\'s technical portal. It depends on the bolt and on the rim.</string>
+    <string name="hint_pressure">Tyre pressure: the label in the driver\'s door frame or on the fuel flap, the owner\'s manual, and the manufacturer\'s portal.</string>
+    <string name="hint_vehicle_fields">Model, year, body type and fuel type: the vehicle registration document (Zulassungsbescheinigung Teil I) and the VIN plate.</string>
+    <string name="hint_journal">The workshop journal is a valid source: write the date and the page in the note below.</string>
+    <string name="manual_stays_local">The values stay on this phone. To correct a value, save a newer one: the older row stays in the database as the history.</string>
+    <string name="values_none">No values for this vehicle yet.</string>
+    <string name="value_tyre_size">Tyre size: %1$s</string>
+    <string name="value_bolt_count">Wheel bolts: %1$d</string>
+    <string name="value_torque">Wheel bolt torque: %1$s</string>
+    <string name="value_pressure_front">Tyre pressure front: %1$s</string>
+    <string name="value_pressure_rear">Tyre pressure rear: %1$s</string>
+    <string name="value_body_type">Body type: %1$s</string>
+    <string name="value_fuel_type">Fuel type: %1$s</string>
+    <string name="value_source">Source: %1$s</string>
+    <string name="value_entered">Entered %1$s</string>
+    <string name="value_missing">no data</string>
+    <string name="torque_value">%1$d N·m</string>
+    <string name="pressure_value">%1$s bar (%2$d kPa)</string>
+    <string name="wheel_line_tyre">Tyre %1$s</string>
+    <plurals name="wheel_line_bolts">
+        <item quantity="one">%1$d bolt</item>
+        <item quantity="other">%1$d bolts</item>
+    </plurals>
+    <string name="wheel_line_torque">Bolt torque %1$s</string>
+    <string name="wheel_line_front">front %1$s</string>
+    <string name="wheel_line_rear">rear %1$s</string>
+
+    <!-- Manual form -->
+    <string name="section_vehicle">Vehicle</string>
+    <string name="make_label">Make</string>
+    <string name="make_placeholder">e.g. BMW</string>
+    <string name="make_hint">Filled from the VIN. Correct it from the registration document.</string>
+    <string name="model_label">Model</string>
+    <string name="model_placeholder">e.g. 320d</string>
+    <string name="model_hint">Filled from the VIN. A European car often comes without a model.</string>
+    <string name="year_label">Model year</string>
+    <string name="year_hint">As printed in the registration document (field B).</string>
+    <string name="body_label">Body type</string>
+    <string name="body_hint">Pick the closest shape. It is workshop wording, not a legal class.</string>
+    <string name="fuel_label">Fuel type</string>
+    <string name="fuel_hint">As printed in the registration document (field P.3).</string>
+    <string name="section_wheels">Wheels</string>
+    <string name="tyre_size_label">Tyre size</string>
+    <string name="tyre_size_placeholder">e.g. 205/55 R16 91V</string>
+    <string name="tyre_size_hint">On the tyre sidewall, and on the door-frame label.</string>
+    <string name="bolts_label">Wheel bolts</string>
+    <string name="bolts_hint">Count the bolts on one wheel. A centre-lock wheel has one nut.</string>
+    <string name="torque_label">Wheel bolt torque (N·m)</string>
+    <string name="torque_placeholder">e.g. 130</string>
+    <string name="torque_hint">Newton metres, one value for one bolt. From the manual or the journal.</string>
+    <string name="section_pressure">Tyre pressure</string>
+    <string name="pressure_front_label">Tyre pressure front (bar)</string>
+    <string name="pressure_front_placeholder">e.g. 2.2</string>
+    <string name="pressure_front_hint">bar, as on the door-frame label or in the manual.</string>
+    <string name="pressure_rear_label">Tyre pressure rear (bar)</string>
+    <string name="pressure_rear_placeholder">e.g. 2.4</string>
+    <string name="pressure_rear_hint">bar. A loaded car often needs more; write that in the note.</string>
+    <string name="source_label">Where do the values come from?</string>
+    <string name="source_placeholder">e.g. Door-frame label, checked 13.12.2026</string>
+    <string name="source_hint">Required. A page and a date in the workshop journal are enough.</string>
+    <string name="choice_unspecified">not specified</string>
+    <string name="choice_none">Not specified</string>
+    <string name="choice_line">%1$s: %2$s</string>
+
+    <!-- Closed lists of the manual form -->
+    <string name="body_saloon">Saloon</string>
+    <string name="body_hatchback">Hatchback</string>
+    <string name="body_estate">Estate</string>
+    <string name="body_suv">SUV / off-road</string>
+    <string name="body_coupe">Coupé</string>
+    <string name="body_convertible">Convertible</string>
+    <string name="body_van">Van</string>
+    <string name="body_pickup">Pickup</string>
+    <string name="fuel_petrol">Petrol</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_lpg_cng">LPG / CNG</string>
+    <string name="fuel_hybrid">Hybrid</string>
+    <string name="fuel_plug_in_hybrid">Plug-in hybrid</string>
+    <string name="fuel_electric">Electric</string>
+
+    <!-- Validation -->
+    <string name="vin_error_wrong_length">A VIN has 17 characters.</string>
+    <string name="vin_error_illegal_letter">A VIN does not use the letters I, O or Q.</string>
+    <string name="vin_error_not_alphanumeric">A VIN uses letters and digits only.</string>
+    <string name="error_no_vehicle_data">No vehicle data for this VIN.</string>
+    <string name="spec_error_no_values">Enter at least one value.</string>
+    <string name="spec_error_make_or_model">Enter the make and the model.</string>
+    <string name="spec_error_source_note">Write down where the values come from.</string>
+    <string name="spec_error_bolt_count">The number of bolts must be greater than zero.</string>
+    <string name="spec_error_torque">The torque must be greater than zero.</string>
+    <string name="spec_error_pressure_front">The front pressure must be greater than zero.</string>
+    <string name="spec_error_pressure_rear">The rear pressure must be greater than zero.</string>
+
+    <!-- Camera -->
+    <string name="scanner_title">Read the VIN</string>
+    <string name="scanner_permission_hint">The camera needs the camera permission. The app reads the number on this device and keeps no picture.</string>
+    <string name="scanner_allow">Allow the camera</string>
+    <string name="scanner_type_by_hand">Type the VIN by hand</string>
+    <string name="scanner_instruction">Hold the VIN in the frame. Keep the 17 characters inside the picture.</string>
+
+    <!-- Data screen -->
+    <string name="screen_data_title">Data</string>
+    <string name="data_intro">Move the workshop data between phones. The file holds customers, vehicles, VIN answers and wheel values.</string>
+    <string name="action_export">Export to a file</string>
+    <string name="action_import">Import a file</string>
+    <string name="data_working">Working…</string>
+    <string name="section_merge_rules">How the import works</string>
+    <string name="rule_add_only">An import adds records. It never deletes a record.</string>
+    <string name="rule_newer_wins">A newer record replaces an older version of the same record.</string>
+    <string name="rule_one_car">A car with the same VIN stays one car, even when it came from two phones.</string>
+    <string name="rule_append_only">A wheel value is never overwritten: a correction is a new row.</string>
+    <string name="rule_json">The file is readable JSON, not a database copy.</string>
+    <string name="section_private">Keep the file private</string>
+    <string name="private_text">The file contains customer names, registration plates and VINs. Send it only to people who may see that data.</string>
+    <string name="report_title">Report</string>
+    <string name="report_customers_added">Customers added: %1$d</string>
+    <string name="report_customers_updated">Customers updated: %1$d</string>
+    <string name="report_vehicles_added">Vehicles added: %1$d</string>
+    <string name="report_vehicles_updated">Vehicles updated: %1$d</string>
+    <string name="report_vin_added">VIN records added: %1$d</string>
+    <string name="report_vin_updated">VIN records updated: %1$d</string>
+    <string name="report_wheel_added">Wheel values added: %1$d</string>
+    <string name="report_skipped">Already present or older, left unchanged: %1$d</string>
+    <string name="report_empty">The file is empty.</string>
+    <plurals name="export_done">
+        <item quantity="one">Exported %1$d customer, %2$d vehicles, %3$d VIN records and %4$d wheel values.</item>
+        <item quantity="other">Exported %1$d customers, %2$d vehicles, %3$d VIN records and %4$d wheel values.</item>
+    </plurals>
+    <string name="import_done">Import finished. Nothing was deleted.</string>
+    <string name="import_nothing_new">Nothing new in this file. Every record is already here.</string>
+    <string name="error_file_write">The file could not be written:</string>
+    <string name="error_export_failed">The export failed:</string>
+    <string name="error_file_read">The file could not be read:</string>
+    <string name="error_import_failed">The import failed:</string>
+    <string name="error_unknown">unknown error</string>
+    <string name="error_not_a_backup">The file is not a valid backup.</string>
 </resources>

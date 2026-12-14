@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -36,6 +37,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.domain.vin.VinTextFinder
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -75,25 +77,27 @@ fun VinCameraScanner(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(text = "Read the VIN", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(R.string.scanner_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
 
         if (!granted) {
             Text(
-                text = "The camera needs the camera permission. The app reads the number on " +
-                    "this device and keeps no picture.",
+                text = stringResource(R.string.scanner_permission_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(onClick = { requestPermission.launch(Manifest.permission.CAMERA) }) {
-                Text("Allow the camera")
+                Text(stringResource(R.string.scanner_allow))
             }
             TextButton(onClick = onClose) {
-                Text("Type the VIN by hand")
+                Text(stringResource(R.string.scanner_type_by_hand))
             }
             return@Column
         }
 
         Text(
-            text = "Hold the VIN in the frame. Keep the 17 characters inside the picture.",
+            text = stringResource(R.string.scanner_instruction),
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -105,7 +109,7 @@ fun VinCameraScanner(
         )
 
         TextButton(onClick = onClose) {
-            Text("Type the VIN by hand")
+            Text(stringResource(R.string.scanner_type_by_hand))
         }
     }
 }

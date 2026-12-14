@@ -2,6 +2,7 @@ package io.github.chicagoist.wmp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import io.github.chicagoist.wmp.ui.backup.BackupRoute
 import io.github.chicagoist.wmp.ui.customers.CustomersRoute
 import io.github.chicagoist.wmp.ui.vin.VinRoute
@@ -50,7 +52,7 @@ class MainActivity : ComponentActivity() {
                                 Tab(
                                     selected = screen == tab,
                                     onClick = { screen = tab },
-                                    text = { Text(tab.title) },
+                                    text = { Text(stringResource(tab.title)) },
                                 )
                             }
                         }
@@ -81,8 +83,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class WmpScreen(val title: String) {
-    CUSTOMERS("Customers"),
-    VEHICLE_DATA("Wheels by VIN"),
-    DATA("Data"),
+private enum class WmpScreen(@param:StringRes val title: Int) {
+    CUSTOMERS(R.string.tab_customers),
+    VEHICLE_DATA(R.string.tab_wheels_by_vin),
+    DATA(R.string.tab_data),
 }

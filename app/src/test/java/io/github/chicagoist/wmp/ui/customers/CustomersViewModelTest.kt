@@ -5,6 +5,7 @@ import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.model.Vehicle
 import io.github.chicagoist.wmp.domain.model.VehicleId
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
 import io.github.chicagoist.wmp.domain.validation.CustomerCreation
@@ -23,6 +24,7 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpec
 import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
 import io.github.chicagoist.wmp.domain.vin.WheelSpecId
 import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
+import io.github.chicagoist.wmp.ui.text.UiText
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -268,7 +270,7 @@ class CustomersViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vehicleRepository.all().isEmpty())
-        assertEquals("A VIN has 17 characters.", viewModel.state.value.vehicleVinError)
+        assertEquals(UiText.Res(R.string.vin_error_wrong_length), viewModel.state.value.vehicleVinError)
         assertTrue(vehicleDataRepository.lookups.isEmpty())
     }
 

@@ -21,13 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.data.backup.BackupFileStore
 import io.github.chicagoist.wmp.domain.backup.MergeReport
 import io.github.chicagoist.wmp.domain.repository.BackupRepository
+import io.github.chicagoist.wmp.ui.text.asString
 import java.time.Instant
 
 /**
@@ -81,12 +84,11 @@ fun BackupScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Data",
+            text = stringResource(R.string.screen_data_title),
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
-            text = "Move the workshop data between phones. The file holds customers, " +
-                "vehicles, VIN answers and wheel values.",
+            text = stringResource(R.string.data_intro),
             style = MaterialTheme.typography.bodySmall,
         )
 
@@ -95,14 +97,14 @@ fun BackupScreen(
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Export to a file")
+            Text(stringResource(R.string.action_export))
         }
         OutlinedButton(
             onClick = onImport,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Import a file")
+            Text(stringResource(R.string.action_import))
         }
 
         if (state.busy) {
@@ -110,13 +112,16 @@ fun BackupScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 CircularProgressIndicator()
-                Text("Working…", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.data_working),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
 
         state.error?.let { error ->
             Text(
-                text = error,
+                text = error.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -124,7 +129,7 @@ fun BackupScreen(
 
         state.message?.let { message ->
             Text(
-                text = message,
+                text = message.asString(),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -134,12 +139,12 @@ fun BackupScreen(
         HorizontalDivider()
 
         Text(
-            text = "How the import works",
+            text = stringResource(R.string.section_merge_rules),
             style = MaterialTheme.typography.titleSmall,
         )
         mergeRules.forEach { rule ->
             Text(
-                text = "• $rule",
+                text = "• ${stringResource(rule)}",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -154,12 +159,11 @@ fun BackupScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "Keep the file private",
+                    text = stringResource(R.string.section_private),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = "The file contains customer names, registration plates and VINs. " +
-                        "Send it only to people who may see that data.",
+                    text = stringResource(R.string.private_text),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -175,46 +179,54 @@ private fun ReportCard(report: MergeReport) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            text = "Report",
+            text = stringResource(R.string.report_title),
             style = MaterialTheme.typography.titleSmall,
         )
         if (report.customersAdded > 0) {
-            Text("Customers added: ${report.customersAdded}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_customers_added, report.customersAdded)
         }
         if (report.customersUpdated > 0) {
-            Text("Customers updated: ${report.customersUpdated}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_customers_updated, report.customersUpdated)
         }
         if (report.vehiclesAdded > 0) {
-            Text("Vehicles added: ${report.vehiclesAdded}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_vehicles_added, report.vehiclesAdded)
         }
         if (report.vehiclesUpdated > 0) {
-            Text("Vehicles updated: ${report.vehiclesUpdated}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_vehicles_updated, report.vehiclesUpdated)
         }
         if (report.vinRecordsAdded > 0) {
-            Text("VIN records added: ${report.vinRecordsAdded}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_vin_added, report.vinRecordsAdded)
         }
         if (report.vinRecordsUpdated > 0) {
-            Text("VIN records updated: ${report.vinRecordsUpdated}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_vin_updated, report.vinRecordsUpdated)
         }
         if (report.wheelValuesAdded > 0) {
-            Text("Wheel values added: ${report.wheelValuesAdded}", style = MaterialTheme.typography.bodySmall)
+            ReportLine(R.string.report_wheel_added, report.wheelValuesAdded)
         }
         if (report.skipped > 0) {
-            Text(
-                "Already present or older, left unchanged: ${report.skipped}",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            ReportLine(R.string.report_skipped, report.skipped)
         }
         if (!report.hasChanges && report.skipped == 0) {
-            Text("The file is empty.", style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(R.string.report_empty),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
 
+@Composable
+private fun ReportLine(stringId: Int, count: Int) {
+    Text(
+        stringResource(stringId, count),
+        style = MaterialTheme.typography.bodySmall,
+    )
+}
+
 private val mergeRules = listOf(
-    "An import adds records. It never deletes a record.",
-    "A newer record replaces an older version of the same record.",
-    "A car with the same VIN stays one car, even when it came from two phones.",
-    "A wheel value is never overwritten: a correction is a new row.",
-    "The file is readable JSON, not a database copy.",
+    R.string.rule_add_only,
+    R.string.rule_newer_wins,
+    R.string.rule_one_car,
+    R.string.rule_append_only,
+    R.string.rule_json,
 )

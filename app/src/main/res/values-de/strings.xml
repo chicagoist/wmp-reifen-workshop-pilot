@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German. The default language in values/strings.xml is English. -->
+<resources>
+    <string name="app_name">WMP Reifen Pilot</string>
+
+    <!-- Tabs -->
+    <string name="tab_customers">Kunden</string>
+    <string name="tab_wheels_by_vin">Räder per FIN</string>
+    <string name="tab_data">Daten</string>
+
+    <!-- Shared actions -->
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_edit">Ändern</string>
+    <string name="action_keep">Behalten</string>
+    <string name="action_save">Speichern</string>
+
+    <!-- Customer screen -->
+    <string name="screen_customers_title">Kunden</string>
+    <string name="customer_name_label">Kundenname</string>
+    <string name="customer_name_placeholder">z. B. Autohaus Nord</string>
+    <string name="customer_name_required">Ein Kunde braucht einen Namen.</string>
+    <string name="customer_name_edit_hint">Namen ändern und Speichern tippen.</string>
+    <string name="customer_name_hint">Der Name ist der Eigentümer aller Fahrzeuge in diesem Bereich.</string>
+    <string name="customer_save_name">Namen speichern</string>
+    <string name="customer_add">Kunde anlegen</string>
+    <string name="customers_empty">Noch keine Kunden.</string>
+    <string name="customers_tap_hint">Kunde antippen, um die Fahrzeuge zu sehen.</string>
+    <string name="action_edit_name">Namen ändern</string>
+    <string name="vehicles_empty">Noch keine Fahrzeuge.</string>
+    <string name="notice_customer_missing">Dieser Kunde ist nicht mehr in der Liste.</string>
+    <string name="notice_vehicle_missing">Dieses Fahrzeug ist nicht mehr in der Liste.</string>
+
+    <!-- Vehicle panel -->
+    <string name="vehicle_description_label">Fahrzeugbezeichnung</string>
+    <string name="vehicle_description_placeholder">z. B. BMW 320d, schwarz</string>
+    <string name="vehicle_description_required">Ein Fahrzeug braucht eine Bezeichnung.</string>
+    <string name="vehicle_description_hint">Marke, Modell und Farbe. Zwei Autos mit gleichem Text werden über Kennzeichen oder FIN unterschieden.</string>
+    <string name="vehicle_plate_label">Kennzeichen</string>
+    <string name="vehicle_plate_placeholder">z. B. B-AB 1234</string>
+    <string name="vehicle_identifier_required">Kennzeichen oder FIN eintragen, auch beides.</string>
+    <string name="vehicle_plate_hint">Kennzeichen oder FIN ist Pflicht. So findet man das Auto auf dem Hof.</string>
+    <string name="vin_label">FIN</string>
+    <string name="vehicle_vin_placeholder">17 Zeichen, z. B. WBA…</string>
+    <string name="vehicle_vin_required_short">FIN oder Kennzeichen eintragen, auch beides.</string>
+    <string name="vehicle_vin_hint">17 Zeichen, kein I, O oder Q. FIN oder Kennzeichen ist Pflicht.</string>
+    <string name="vehicle_save_changes">Änderungen speichern</string>
+    <string name="vehicle_add">Fahrzeug anlegen</string>
+    <string name="delete_customer_title">Diesen Kunden löschen?</string>
+    <string name="delete_vehicle_title">Dieses Fahrzeug löschen?</string>
+    <string name="delete_customer_text">%1$s wird entfernt. Die Fahrzeuge bleiben in der App, ohne Eigentümer.</string>
+    <string name="delete_vehicle_text">%1$s wird entfernt. Die Radwerte zur FIN bleiben in der App.</string>
+    <string name="vehicle_row_title">Fahrzeug %1$d · %2$s</string>
+    <string name="vehicle_row_owner">Eigentümer: %1$s</string>
+    <string name="owner_unknown">nicht bekannt</string>
+    <string name="vehicle_row_vin">FIN: %1$s</string>
+    <string name="vehicle_row_vin_missing">FIN: nicht eingetragen</string>
+    <string name="vehicle_row_no_values">Noch keine Radwerte für dieses Fahrzeug.</string>
+
+    <!-- Vehicle data screen -->
+    <string name="screen_vin_title">Räder per FIN</string>
+    <string name="vin_screen_intro">Die 17 Zeichen der FIN eintippen oder mit der Kamera lesen. Die App fragt NHTSA vPIC und speichert die Antwort auf diesem Gerät.</string>
+    <string name="vin_placeholder">17 Zeichen, z. B. WBADT43452G296706</string>
+    <string name="vin_hint">Steht auf dem FIN-Schild unter der Frontscheibe und im Fahrzeugschein. 17 Zeichen, kein I, O oder Q.</string>
+    <string name="action_look_up">Suchen</string>
+    <string name="action_looking_up">Suche läuft…</string>
+    <string name="action_scan">Mit der Kamera lesen</string>
+    <string name="from_cache">Diese Antwort kommt aus dem lokalen Zwischenspeicher.</string>
+    <string name="vehicle_type">Art: %1$s</string>
+    <string name="vehicle_series">Baureihe: %1$s</string>
+    <string name="vehicle_plant_country">Werk-Land: %1$s</string>
+    <string name="vehicle_manufacturer">Hersteller (WMI %1$s): %2$s</string>
+    <string name="vehicle_wmi_country">WMI-Land: %1$s</string>
+    <string name="vehicle_offline_only">Diese Daten kommen nur aus der lokalen Herstellerliste. Modell und Jahr fehlen.</string>
+
+    <!-- Wheel values -->
+    <string name="section_bolts_pressure">Radschrauben und Reifendruck</string>
+    <string name="action_add_values">Werte von Hand eintragen</string>
+    <string name="action_add_newer_value">Neueren Wert eintragen</string>
+    <string name="section_where_to_look">Wo man nachsieht</string>
+    <string name="hint_tyre_size">Reifengröße: steht auf der Reifenflanke und auf dem Aufkleber im Türrahmen oder an der Tankklappe.</string>
+    <string name="hint_bolts">Radschrauben: die Schrauben an einem Rad zählen. Ein Zentralverschluss hat eine Mutter.</string>
+    <string name="hint_torque">Anzugsdrehmoment: Werkstatthandbuch oder technisches Portal des Herstellers. Es hängt von Schraube und Felge ab.</string>
+    <string name="hint_pressure">Reifendruck: Aufkleber im Türrahmen der Fahrerseite oder an der Tankklappe, Betriebsanleitung und Herstellerportal.</string>
+    <string name="hint_vehicle_fields">Modell, Jahr, Aufbauart und Kraftstoff: Zulassungsbescheinigung Teil I und FIN-Schild.</string>
+    <string name="hint_journal">Das Werkstattbuch ist eine gültige Quelle: Datum und Seite in der Notiz unten eintragen.</string>
+    <string name="manual_stays_local">Die Werte bleiben auf diesem Telefon. Zur Korrektur einen neueren Wert speichern: die alte Zeile bleibt als Verlauf in der Datenbank.</string>
+    <string name="values_none">Noch keine Werte für dieses Fahrzeug.</string>
+    <string name="value_tyre_size">Reifengröße: %1$s</string>
+    <string name="value_bolt_count">Radschrauben: %1$d</string>
+    <string name="value_torque">Anzugsdrehmoment: %1$s</string>
+    <string name="value_pressure_front">Reifendruck vorn: %1$s</string>
+    <string name="value_pressure_rear">Reifendruck hinten: %1$s</string>
+    <string name="value_body_type">Aufbauart: %1$s</string>
+    <string name="value_fuel_type">Kraftstoff: %1$s</string>
+    <string name="value_source">Quelle: %1$s</string>
+    <string name="value_entered">Eingetragen %1$s</string>
+    <string name="value_missing">keine Daten</string>
+    <string name="torque_value">%1$d N·m</string>
+    <string name="pressure_value">%1$s bar (%2$d kPa)</string>
+    <string name="wheel_line_tyre">Reifen %1$s</string>
+    <plurals name="wheel_line_bolts">
+        <item quantity="one">%1$d Schraube</item>
+        <item quantity="other">%1$d Schrauben</item>
+    </plurals>
+    <string name="wheel_line_torque">Drehmoment %1$s</string>
+    <string name="wheel_line_front">vorn %1$s</string>
+    <string name="wheel_line_rear">hinten %1$s</string>
+
+    <!-- Manual form -->
+    <string name="section_vehicle">Fahrzeug</string>
+    <string name="make_label">Marke</string>
+    <string name="make_placeholder">z. B. BMW</string>
+    <string name="make_hint">Aus der FIN gefüllt. Nach dem Fahrzeugschein korrigieren.</string>
+    <string name="model_label">Modell</string>
+    <string name="model_placeholder">z. B. 320d</string>
+    <string name="model_hint">Aus der FIN gefüllt. Bei europäischen Autos fehlt das Modell oft.</string>
+    <string name="year_label">Modelljahr</string>
+    <string name="year_hint">Wie im Fahrzeugschein (Feld B).</string>
+    <string name="body_label">Aufbauart</string>
+    <string name="body_hint">Die ähnlichste Form wählen. Es ist Werkstattsprache, keine amtliche Klasse.</string>
+    <string name="fuel_label">Kraftstoff</string>
+    <string name="fuel_hint">Wie im Fahrzeugschein (Feld P.3).</string>
+    <string name="section_wheels">Räder</string>
+    <string name="tyre_size_label">Reifengröße</string>
+    <string name="tyre_size_placeholder">z. B. 205/55 R16 91V</string>
+    <string name="tyre_size_hint">Auf der Reifenflanke und auf dem Aufkleber im Türrahmen.</string>
+    <string name="bolts_label">Radschrauben</string>
+    <string name="bolts_hint">Die Schrauben an einem Rad zählen. Ein Zentralverschluss hat eine Mutter.</string>
+    <string name="torque_label">Anzugsdrehmoment (N·m)</string>
+    <string name="torque_placeholder">z. B. 130</string>
+    <string name="torque_hint">Newtonmeter, ein Wert für eine Schraube. Aus Handbuch oder Werkstattbuch.</string>
+    <string name="section_pressure">Reifendruck</string>
+    <string name="pressure_front_label">Reifendruck vorn (bar)</string>
+    <string name="pressure_front_placeholder">z. B. 2,2</string>
+    <string name="pressure_front_hint">bar, wie auf dem Aufkleber im Türrahmen oder im Handbuch.</string>
+    <string name="pressure_rear_label">Reifendruck hinten (bar)</string>
+    <string name="pressure_rear_placeholder">z. B. 2,4</string>
+    <string name="pressure_rear_hint">bar. Ein beladenes Auto braucht oft mehr; das in die Notiz schreiben.</string>
+    <string name="source_label">Woher kommen die Werte?</string>
+    <string name="source_placeholder">z. B. Aufkleber Türrahmen, geprüft 13.12.2026</string>
+    <string name="source_hint">Pflicht. Seite und Datum im Werkstattbuch genügen.</string>
+    <string name="choice_unspecified">nicht angegeben</string>
+    <string name="choice_none">Nicht angegeben</string>
+    <string name="choice_line">%1$s: %2$s</string>
+
+    <!-- Closed lists of the manual form -->
+    <string name="body_saloon">Limousine</string>
+    <string name="body_hatchback">Schrägheck</string>
+    <string name="body_estate">Kombi</string>
+    <string name="body_suv">SUV / Geländewagen</string>
+    <string name="body_coupe">Coupé</string>
+    <string name="body_convertible">Cabrio</string>
+    <string name="body_van">Transporter</string>
+    <string name="body_pickup">Pick-up</string>
+    <string name="fuel_petrol">Benzin</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_lpg_cng">Autogas / Erdgas</string>
+    <string name="fuel_hybrid">Hybrid</string>
+    <string name="fuel_plug_in_hybrid">Plug-in-Hybrid</string>
+    <string name="fuel_electric">Elektro</string>
+
+    <!-- Validation -->
+    <string name="vin_error_wrong_length">Eine FIN hat 17 Zeichen.</string>
+    <string name="vin_error_illegal_letter">Eine FIN enthält kein I, O oder Q.</string>
+    <string name="vin_error_not_alphanumeric">Eine FIN hat nur Buchstaben und Ziffern.</string>
+    <string name="error_no_vehicle_data">Keine Fahrzeugdaten für diese FIN.</string>
+    <string name="spec_error_no_values">Mindestens einen Wert eintragen.</string>
+    <string name="spec_error_make_or_model">Marke und Modell eintragen.</string>
+    <string name="spec_error_source_note">Notieren, woher die Werte kommen.</string>
+    <string name="spec_error_bolt_count">Die Zahl der Schrauben muss größer als null sein.</string>
+    <string name="spec_error_torque">Das Drehmoment muss größer als null sein.</string>
+    <string name="spec_error_pressure_front">Der Druck vorn muss größer als null sein.</string>
+    <string name="spec_error_pressure_rear">Der Druck hinten muss größer als null sein.</string>
+
+    <!-- Camera -->
+    <string name="scanner_title">FIN lesen</string>
+    <string name="scanner_permission_hint">Die Kamera braucht die Kameraberechtigung. Die App liest die Nummer auf diesem Gerät und speichert kein Bild.</string>
+    <string name="scanner_allow">Kamera erlauben</string>
+    <string name="scanner_type_by_hand">FIN von Hand eintippen</string>
+    <string name="scanner_instruction">FIN in den Rahmen halten. Alle 17 Zeichen müssen im Bild sein.</string>
+
+    <!-- Data screen -->
+    <string name="screen_data_title">Daten</string>
+    <string name="data_intro">Werkstattdaten zwischen Telefonen verschieben. Die Datei enthält Kunden, Fahrzeuge, FIN-Antworten und Radwerte.</string>
+    <string name="action_export">In eine Datei exportieren</string>
+    <string name="action_import">Datei importieren</string>
+    <string name="data_working">Läuft…</string>
+    <string name="section_merge_rules">So arbeitet der Import</string>
+    <string name="rule_add_only">Ein Import fügt Datensätze hinzu. Er löscht keinen Datensatz.</string>
+    <string name="rule_newer_wins">Ein neuerer Datensatz ersetzt die ältere Fassung desselben Datensatzes.</string>
+    <string name="rule_one_car">Ein Auto mit gleicher FIN bleibt ein Auto, auch wenn es von zwei Telefonen kommt.</string>
+    <string name="rule_append_only">Ein Radwert wird nie überschrieben: eine Korrektur ist eine neue Zeile.</string>
+    <string name="rule_json">Die Datei ist lesbares JSON, keine Kopie der Datenbank.</string>
+    <string name="section_private">Datei privat halten</string>
+    <string name="private_text">Die Datei enthält Kundennamen, Kennzeichen und FIN. Nur an Personen senden, die diese Daten sehen dürfen.</string>
+    <string name="report_title">Bericht</string>
+    <string name="report_customers_added">Kunden hinzugefügt: %1$d</string>
+    <string name="report_customers_updated">Kunden aktualisiert: %1$d</string>
+    <string name="report_vehicles_added">Fahrzeuge hinzugefügt: %1$d</string>
+    <string name="report_vehicles_updated">Fahrzeuge aktualisiert: %1$d</string>
+    <string name="report_vin_added">FIN-Datensätze hinzugefügt: %1$d</string>
+    <string name="report_vin_updated">FIN-Datensätze aktualisiert: %1$d</string>
+    <string name="report_wheel_added">Radwerte hinzugefügt: %1$d</string>
+    <string name="report_skipped">Schon vorhanden oder älter, unverändert: %1$d</string>
+    <string name="report_empty">Die Datei ist leer.</string>
+    <plurals name="export_done">
+        <item quantity="one">%1$d Kunde, %2$d Fahrzeuge, %3$d FIN-Datensätze und %4$d Radwerte exportiert.</item>
+        <item quantity="other">%1$d Kunden, %2$d Fahrzeuge, %3$d FIN-Datensätze und %4$d Radwerte exportiert.</item>
+    </plurals>
+    <string name="import_done">Import fertig. Nichts wurde gelöscht.</string>
+    <string name="import_nothing_new">Nichts Neues in dieser Datei. Alle Datensätze sind schon da.</string>
+    <string name="error_file_write">Die Datei konnte nicht geschrieben werden:</string>
+    <string name="error_export_failed">Der Export ist fehlgeschlagen:</string>
+    <string name="error_file_read">Die Datei konnte nicht gelesen werden:</string>
+    <string name="error_import_failed">Der Import ist fehlgeschlagen:</string>
+    <string name="error_unknown">unbekannter Fehler</string>
+    <string name="error_not_a_backup">Die Datei ist keine gültige Sicherung.</string>
+</resources>

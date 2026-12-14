@@ -8,6 +8,10 @@ import io.github.chicagoist.wmp.data.backup.BackupJson
 import io.github.chicagoist.wmp.domain.backup.BackupFormatException
 import io.github.chicagoist.wmp.domain.backup.MergeReport
 import io.github.chicagoist.wmp.domain.repository.BackupRepository
+import io.github.chicagoist.wmp.R
+import io.github.chicagoist.wmp.ui.text.UiText
+import io.github.chicagoist.wmp.ui.text.amount
+import io.github.chicagoist.wmp.ui.text.res
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
@@ -20,8 +24,8 @@ import kotlinx.coroutines.launch
 /** What the data screen shows. */
 data class BackupUiState(
     val busy: Boolean = false,
-    val message: String? = null,
-    val error: String? = null,
+    val message: UiText? = null,
+    val error: UiText? = null,
     val report: MergeReport? = null,
 )
 
@@ -55,15 +59,34 @@ class BackupViewModel(
                 _state.update {
                     it.copy(
                         busy = false,
-                        message = "Exported ${bundle.customers.size} customers, " +
-                            "${bundle.vehicles.size} vehicles, ${bundle.vinCache.size} VIN records " +
-                            "and ${bundle.wheelSpecs.size} wheel values.",
+                        message = amount(
+                            R.plurals.export_done,
+                            bundle.customers.size,
+                            bundle.customers.size,
+                            bundle.vehicles.size,
+                            bundle.vinCache.size,
+                            bundle.wheelSpecs.size,
+                        ),
                     )
                 }
             } catch (error: IOException) {
-                fail("The file could not be written: ${error.message ?: "unknown error"}")
+                fail(
+                    UiText.Joined(
+                        listOf(
+                            res(R.string.error_file_write),
+                            UiText.Raw(error.message ?: ""),
+                        ),
+                    ),
+                )
             } catch (error: Exception) {
-                fail("The export failed: ${error.message ?: "unknown error"}")
+                fail(
+                    UiText.Joined(
+                        listOf(
+                            res(R.string.error_export_failed),
+                            UiText.Raw(error.message ?: ""),
+                        ),
+                    ),
+                )
             }
         }
     }
@@ -81,23 +104,49 @@ class BackupViewModel(
                         busy = false,
                         report = report,
                         message = if (report.hasChanges) {
-                            "Import finished. Nothing was deleted."
+                            res(R.string.import_done)
                         } else {
-                            "Nothing new in this file. Every record is already here."
+                            res(R.string.import_nothing_new)
                         },
                     )
                 }
             } catch (error: BackupFormatException) {
-                fail(error.message ?: "The file is not a valid backup.")
+                fail(
+                    error.message?.let { message -> UiText.Raw(message) }
+                        ?: res(R.string.error_not_a_backup),
+                )
             } catch (error: IOException) {
-                fail("The file could not be read: ${error.message ?: "unknown error"}")
+                fail(
+                    UiText.Joined(
+                        listOf(
+                            res(R.string.error_file_read),
+                            UiText.Raw(error.message ?: ""),
+                        ),
+                    ),
+                )
             } catch (error: Exception) {
-                fail("The import failed: ${error.message ?: "unknown error"}")
+                fail(
+                    UiText.Joined(
+                        listOf(
+                            res(R.string.error_import_failed),
+                            UiText.Raw(error.message ?: ""),
+                        ),
+                    ),
+                )
             }
         }
     }
 
-    private fun fail(message: String) {
-        _state.update { it.copy(busy = false, error = message, message = null) }
+    private fun fail(message: UiText) {
+        val text = when (message) {
+            is UiText.Joined -> UiText.Joined(
+                message.parts.map { part ->
+                    if (part is UiText.Raw && part.text.isBlank()) res(R.string.error_unknown) else part
+                },
+            )
+
+            else -> message
+        }
+        _state.update { it.copy(busy = false, error = text, message = null) }
     }
 }

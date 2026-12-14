@@ -13,29 +13,30 @@ value class WheelSpecId(val value: UUID) {
 /**
  * The body shapes the manual form offers.
  *
- * The list is a closed set of English workshop words, not a legal vehicle
+ * The list is a closed set of workshop words, not a legal vehicle
  * classification: the owner picks one or leaves the field empty. The stored
- * value is the enum name, so a renamed label never changes the database.
+ * value is the enum name, so a renamed label never changes the database. The
+ * visible word lives in the string resources of the UI layer.
  */
-enum class BodyType(val label: String) {
-    SALOON("Saloon"),
-    HATCHBACK("Hatchback"),
-    ESTATE("Estate"),
-    SUV("SUV / off-road"),
-    COUPE("Coupé"),
-    CONVERTIBLE("Convertible"),
-    VAN("Van"),
-    PICKUP("Pickup"),
+enum class BodyType {
+    SALOON,
+    HATCHBACK,
+    ESTATE,
+    SUV,
+    COUPE,
+    CONVERTIBLE,
+    VAN,
+    PICKUP,
 }
 
 /** The fuel types the manual form offers, as a closed list of workshop words. */
-enum class FuelType(val label: String) {
-    PETROL("Petrol"),
-    DIESEL("Diesel"),
-    LPG_CNG("LPG / CNG"),
-    HYBRID("Hybrid"),
-    PLUG_IN_HYBRID("Plug-in hybrid"),
-    ELECTRIC("Electric"),
+enum class FuelType {
+    PETROL,
+    DIESEL,
+    LPG_CNG,
+    HYBRID,
+    PLUG_IN_HYBRID,
+    ELECTRIC,
 }
 
 /**

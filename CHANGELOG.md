@@ -47,6 +47,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Customer names and vehicles can be changed in place, and both can be deleted: `update` and `delete` on the two repository contracts, matching DAO methods, `Edit` and `Delete` buttons, and a confirm dialog before anything is removed. A change keeps the identifier, the customer link and the creation time; a deleted customer leaves its vehicles in the app without an owner.
 - 21 more JVM unit tests (109 in total) for the identifier rule, the change path and the delete path.
 - `scripts/check-authorship.py`: fails on a tool footer, a co-author trailer from software, or a foreign author in a commit message, and on an authorship credit in a note. `PROJECT_RULES.md` §5 names the owner as the only author of every commit, push, pull request and release.
+- German and English user interface (owner-instructed): every visible sentence moved out of the Compose code into `res/values/strings.xml` (English, the default) and `res/values-de/strings.xml` (German), so    the app follows the language of the phone. 185 strings and 2 plurals in each language.
+- `UiText`: the screens keep a sentence as a resource, a counted resource, or a raw line that came from a data source, so no English wording is left in the view models. Validation messages, the import report and the camera texts follow the same path.
+- Body types and fuel types are shown in the phone language; the stored value stays the enum name, so the database does not change. Pressures and counts use the separators and the plural form of the locale.
 
 ### Fixed
 

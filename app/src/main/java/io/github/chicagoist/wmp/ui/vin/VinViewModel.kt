@@ -13,6 +13,10 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
 import io.github.chicagoist.wmp.domain.vin.WheelSpecField
 import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
 import io.github.chicagoist.wmp.domain.vin.WheelSpecValidationError
+import io.github.chicagoist.wmp.R
+import io.github.chicagoist.wmp.ui.text.UiText
+import io.github.chicagoist.wmp.ui.text.joined
+import io.github.chicagoist.wmp.ui.text.res
 import java.time.Instant
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +29,8 @@ import kotlinx.coroutines.launch
 data class VinUiState(
     val vinInput: String = "",
     val busy: Boolean = false,
-    val vinError: String? = null,
-    val notice: String? = null,
+    val vinError: UiText? = null,
+    val notice: UiText? = null,
     val vehicle: VehicleData? = null,
     val spec: WheelSpec? = null,
     val fromCache: Boolean = false,
@@ -42,7 +46,7 @@ data class VinUiState(
     val pressureFrontInput: String = "",
     val pressureRearInput: String = "",
     val sourceNoteInput: String = "",
-    val manualError: String? = null,
+    val manualError: UiText? = null,
 )
 
 /**
@@ -97,7 +101,7 @@ class VinViewModel(
                         vehicle = outcome.vehicle,
                         spec = outcome.spec,
                         fromCache = outcome.fromCache,
-                        notice = outcome.problem,
+                        notice = outcome.problem?.let { problem -> UiText.Raw(problem) },
                         manualOpen = current.manualOpen && outcome.vehicle.makeAndModel != null,
                     )
                     // A fresh answer fills the form, but never overwrites text the
@@ -115,7 +119,12 @@ class VinViewModel(
                         vehicle = null,
                         spec = null,
                         manualOpen = false,
-                        vinError = "No vehicle data for this VIN. ${outcome.reason}",
+                        vinError = UiText.Joined(
+                            listOf(
+                                res(R.string.error_no_vehicle_data),
+                                UiText.Raw(outcome.reason),
+                            ),
+                        ),
                     )
                 }
             }
@@ -239,24 +248,25 @@ class VinViewModel(
         }
     }
 
-    private fun describeSpec(errors: List<WheelSpecValidationError>): String =
-        errors.joinToString(" ") { error ->
+    private fun describeSpec(errors: List<WheelSpecValidationError>): UiText = joined(
+        errors.map { error ->
             when (error) {
-                WheelSpecValidationError.NoValues -> "Enter at least one value."
+                WheelSpecValidationError.NoValues -> res(R.string.spec_error_no_values)
                 WheelSpecValidationError.MakeOrModelRequired ->
-                    "Enter the make and the model."
+                    res(R.string.spec_error_make_or_model)
 
                 WheelSpecValidationError.SourceNoteRequired ->
-                    "Write down where the values come from."
+                    res(R.string.spec_error_source_note)
 
                 is WheelSpecValidationError.NotPositive -> when (error.field) {
-                    WheelSpecField.BOLT_COUNT -> "The number of bolts must be greater than zero."
-                    WheelSpecField.TORQUE -> "The torque must be greater than zero."
-                    WheelSpecField.PRESSURE_FRONT -> "The front pressure must be greater than zero."
-                    WheelSpecField.PRESSURE_REAR -> "The rear pressure must be greater than zero."
+                    WheelSpecField.BOLT_COUNT -> res(R.string.spec_error_bolt_count)
+                    WheelSpecField.TORQUE -> res(R.string.spec_error_torque)
+                    WheelSpecField.PRESSURE_FRONT -> res(R.string.spec_error_pressure_front)
+                    WheelSpecField.PRESSURE_REAR -> res(R.string.spec_error_pressure_rear)
                 }
             }
-        }
+        },
+    )
 
     private fun String.digitsOnly(): String = filter { it in '0'..'9' }.take(MAX_TORQUE_DIGITS)
 

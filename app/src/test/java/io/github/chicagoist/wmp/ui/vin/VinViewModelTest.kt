@@ -1,5 +1,6 @@
 package io.github.chicagoist.wmp.ui.vin
 
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.vin.BodyType
 import io.github.chicagoist.wmp.domain.vin.FuelType
@@ -12,6 +13,7 @@ import io.github.chicagoist.wmp.domain.vin.WheelSpec
 import io.github.chicagoist.wmp.domain.vin.WheelSpecDraft
 import io.github.chicagoist.wmp.domain.vin.WheelSpecSaveResult
 import io.github.chicagoist.wmp.domain.vin.WheelSpecValidationError
+import io.github.chicagoist.wmp.ui.text.UiText
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -79,7 +81,7 @@ class VinViewModelTest {
         viewModel.lookup()
         advanceUntilIdle()
 
-        assertEquals("A VIN has 17 characters.", viewModel.state.value.vinError)
+        assertEquals(UiText.Res(R.string.vin_error_wrong_length), viewModel.state.value.vinError)
         assertNull(viewModel.state.value.vehicle)
         assertEquals(1, repository.lookups)
     }
@@ -96,8 +98,9 @@ class VinViewModelTest {
         viewModel.lookup()
         advanceUntilIdle()
 
-        val error = viewModel.state.value.vinError
-        assertTrue(error != null && error.contains("No answer from vPIC: offline."))
+        val error = viewModel.state.value.vinError as UiText.Joined
+        assertTrue(error.parts.contains(UiText.Res(R.string.error_no_vehicle_data)))
+        assertTrue(error.parts.contains(UiText.Raw("No answer from vPIC: offline.")))
         assertNull(viewModel.state.value.vehicle)
         assertFalse(viewModel.state.value.manualOpen)
     }
@@ -145,7 +148,7 @@ class VinViewModelTest {
 
         assertTrue(viewModel.state.value.manualOpen)
         assertEquals(
-            "Write down where the values come from.",
+            UiText.Res(R.string.spec_error_source_note),
             viewModel.state.value.manualError,
         )
     }

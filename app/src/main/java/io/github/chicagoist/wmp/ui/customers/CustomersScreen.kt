@@ -24,10 +24,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.domain.model.Customer
 import io.github.chicagoist.wmp.domain.model.CustomerId
 import io.github.chicagoist.wmp.domain.model.Vehicle
@@ -35,6 +37,7 @@ import io.github.chicagoist.wmp.domain.model.VehicleId
 import io.github.chicagoist.wmp.domain.repository.CustomerRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.repository.VehicleRepository
+import io.github.chicagoist.wmp.ui.text.asString
 import io.github.chicagoist.wmp.ui.vin.wheelValuesLine
 import java.time.Instant
 
@@ -122,25 +125,23 @@ fun CustomersScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "Customers",
+            text = stringResource(R.string.screen_customers_title),
             style = MaterialTheme.typography.headlineSmall,
         )
 
         OutlinedTextField(
             value = state.nameInput,
             onValueChange = onNameChange,
-            label = { Text("Customer name") },
-            placeholder = { Text("e.g. Autohaus Nord") },
+            label = { Text(stringResource(R.string.customer_name_label)) },
+            placeholder = { Text(stringResource(R.string.customer_name_placeholder)) },
             singleLine = true,
             isError = state.nameRequired,
             supportingText = {
                 Text(
-                    if (state.nameRequired) {
-                        "A customer needs a name."
-                    } else if (editingCustomer) {
-                        "Change the name and tap Save."
-                    } else {
-                        "The name is the owner of every vehicle in this panel."
+                    when {
+                        state.nameRequired -> stringResource(R.string.customer_name_required)
+                        editingCustomer -> stringResource(R.string.customer_name_edit_hint)
+                        else -> stringResource(R.string.customer_name_hint)
                     },
                 )
             },
@@ -149,18 +150,24 @@ fun CustomersScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSaveCustomer) {
-                Text(if (editingCustomer) "Save name" else "Add customer")
+                Text(
+                    if (editingCustomer) {
+                        stringResource(R.string.customer_save_name)
+                    } else {
+                        stringResource(R.string.customer_add)
+                    },
+                )
             }
             if (editingCustomer) {
                 OutlinedButton(onClick = onCancelCustomerEdit) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         }
 
         state.customerNotice?.let { notice ->
             Text(
-                text = notice,
+                text = notice.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -170,12 +177,12 @@ fun CustomersScreen(
 
         if (state.customers.isEmpty()) {
             Text(
-                text = "No customers yet.",
+                text = stringResource(R.string.customers_empty),
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
             Text(
-                text = "Tap a customer to see its vehicles.",
+                text = stringResource(R.string.customers_tap_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -208,7 +215,7 @@ fun CustomersScreen(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton(onClick = { onEditCustomer(customer) }) {
-                                Text("Edit name")
+                                Text(stringResource(R.string.action_edit_name))
                             }
                             TextButton(
                                 onClick = {
@@ -218,14 +225,14 @@ fun CustomersScreen(
                                     )
                                 },
                             ) {
-                                Text("Delete")
+                                Text(stringResource(R.string.action_delete))
                             }
                         }
 
                         if (selected) {
                             if (state.vehicles.isEmpty()) {
                                 Text(
-                                    text = "No vehicles yet.",
+                                    text = stringResource(R.string.vehicles_empty),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             } else {
@@ -249,7 +256,7 @@ fun CustomersScreen(
 
                             state.vehicleNotice?.let { notice ->
                                 Text(
-                                    text = notice,
+                                    text = notice.asString(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
@@ -258,17 +265,20 @@ fun CustomersScreen(
                             OutlinedTextField(
                                 value = state.vehicleDescription,
                                 onValueChange = onVehicleDescriptionChange,
-                                label = { Text("Vehicle description") },
-                                placeholder = { Text("e.g. BMW 320d, black") },
+                                label = {
+                                    Text(stringResource(R.string.vehicle_description_label))
+                                },
+                                placeholder = {
+                                    Text(stringResource(R.string.vehicle_description_placeholder))
+                                },
                                 singleLine = true,
                                 isError = state.vehicleDescriptionRequired,
                                 supportingText = {
                                     Text(
                                         if (state.vehicleDescriptionRequired) {
-                                            "A vehicle needs a description."
+                                            stringResource(R.string.vehicle_description_required)
                                         } else {
-                                            "Make, model and colour. Two cars with the same text " +
-                                                "are told apart by the plate or the VIN."
+                                            stringResource(R.string.vehicle_description_hint)
                                         },
                                     )
                                 },
@@ -278,39 +288,41 @@ fun CustomersScreen(
                             OutlinedTextField(
                                 value = state.vehiclePlate,
                                 onValueChange = onVehiclePlateChange,
-                                label = { Text("Registration plate") },
-                                placeholder = { Text("e.g. B-AB 1234") },
+                                label = { Text(stringResource(R.string.vehicle_plate_label)) },
+                                placeholder = {
+                                    Text(stringResource(R.string.vehicle_plate_placeholder))
+                                },
                                 singleLine = true,
                                 isError = state.vehicleIdentifierRequired,
                                 supportingText = {
                                     Text(
                                         if (state.vehicleIdentifierRequired) {
-                                            "Enter a plate or a VIN, or both."
+                                            stringResource(R.string.vehicle_identifier_required)
                                         } else {
-                                            "A plate or a VIN is required. It makes the car easy " +
-                                                "to find on the yard."
+                                            stringResource(R.string.vehicle_plate_hint)
                                         },
                                     )
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             )
 
-                            val vinError = state.vehicleVinError
+                            val vinError = state.vehicleVinError?.asString()
                             OutlinedTextField(
                                 value = state.vehicleVin,
                                 onValueChange = onVehicleVinChange,
-                                label = { Text("VIN") },
-                                placeholder = { Text("17 characters, e.g. WBA…") },
+                                label = { Text(stringResource(R.string.vin_label)) },
+                                placeholder = {
+                                    Text(stringResource(R.string.vehicle_vin_placeholder))
+                                },
                                 singleLine = true,
                                 isError = vinError != null || state.vehicleIdentifierRequired,
                                 supportingText = {
                                     Text(
                                         vinError
                                             ?: if (state.vehicleIdentifierRequired) {
-                                                "Enter a VIN or a plate, or both."
+                                                stringResource(R.string.vehicle_vin_required_short)
                                             } else {
-                                                "17 characters, no I, O or Q. A VIN or a plate " +
-                                                    "is required."
+                                                stringResource(R.string.vehicle_vin_hint)
                                             },
                                     )
                                 },
@@ -319,11 +331,17 @@ fun CustomersScreen(
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = onSaveVehicle) {
-                                    Text(if (editingVehicle) "Save changes" else "Add vehicle")
+                                    Text(
+                                        if (editingVehicle) {
+                                            stringResource(R.string.vehicle_save_changes)
+                                        } else {
+                                            stringResource(R.string.vehicle_add)
+                                        },
+                                    )
                                 }
                                 if (editingVehicle) {
                                     OutlinedButton(onClick = onCancelVehicleEdit) {
-                                        Text("Cancel")
+                                        Text(stringResource(R.string.action_cancel))
                                     }
                                 }
                             }
@@ -340,8 +358,8 @@ fun CustomersScreen(
             title = {
                 Text(
                     when (pending) {
-                        is PendingDelete.Customer -> "Delete this customer?"
-                        is PendingDelete.Vehicle -> "Delete this vehicle?"
+                        is PendingDelete.Customer -> stringResource(R.string.delete_customer_title)
+                        is PendingDelete.Vehicle -> stringResource(R.string.delete_vehicle_title)
                     },
                 )
             },
@@ -349,11 +367,10 @@ fun CustomersScreen(
                 Text(
                     when (pending) {
                         is PendingDelete.Customer ->
-                            "${pending.name} will be removed. Its vehicles stay in the app, " +
-                                "without an owner."
+                            stringResource(R.string.delete_customer_text, pending.name)
+
                         is PendingDelete.Vehicle ->
-                            "${pending.text} will be removed. The wheel values stored for its " +
-                                "VIN stay in the app."
+                            stringResource(R.string.delete_vehicle_text, pending.text)
                     },
                 )
             },
@@ -367,12 +384,12 @@ fun CustomersScreen(
                         pendingDelete = null
                     },
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("Keep")
+                    Text(stringResource(R.string.action_keep))
                 }
             },
         )
@@ -405,27 +422,36 @@ private fun VehicleRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = "Vehicle $number · " + vehicleDescriptionLine(vehicle),
+            text = stringResource(
+                R.string.vehicle_row_title,
+                number,
+                vehicleDescriptionLine(vehicle),
+            ),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            text = "Owner: ${owner ?: "not known"}",
+            text = stringResource(
+                R.string.vehicle_row_owner,
+                owner ?: stringResource(R.string.owner_unknown),
+            ),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = vehicle.vin?.let { vin -> "VIN: ${vin.value}" } ?: "VIN: not entered",
+            text = vehicle.vin
+                ?.let { vin -> stringResource(R.string.vehicle_row_vin, vin.value) }
+                ?: stringResource(R.string.vehicle_row_vin_missing),
             style = MaterialTheme.typography.bodySmall,
         )
         Text(
-            text = values ?: "No wheel values for this vehicle yet.",
+            text = values ?: stringResource(R.string.vehicle_row_no_values),
             style = MaterialTheme.typography.bodySmall,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = onEdit) {
-                Text("Edit")
+                Text(stringResource(R.string.action_edit))
             }
             TextButton(onClick = onDelete) {
-                Text("Delete")
+                Text(stringResource(R.string.action_delete))
             }
         }
     }

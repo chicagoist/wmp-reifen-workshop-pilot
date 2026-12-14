@@ -20,6 +20,9 @@ import io.github.chicagoist.wmp.domain.validation.VehicleValidationError
 import io.github.chicagoist.wmp.domain.vin.Vin
 import io.github.chicagoist.wmp.domain.vin.VinLookupOutcome
 import io.github.chicagoist.wmp.domain.vin.WheelSpec
+import io.github.chicagoist.wmp.R
+import io.github.chicagoist.wmp.ui.text.UiText
+import io.github.chicagoist.wmp.ui.text.res
 import io.github.chicagoist.wmp.ui.vin.describeVin
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +45,7 @@ data class CustomersUiState(
     val nameRequired: Boolean = false,
     /** The customer whose name is being changed, or `null` when a new one is typed. */
     val editingCustomerId: CustomerId? = null,
-    val customerNotice: String? = null,
+    val customerNotice: UiText? = null,
     val selectedCustomerId: CustomerId? = null,
     val selectedCustomerName: String? = null,
     val vehicles: List<Vehicle> = emptyList(),
@@ -52,11 +55,11 @@ data class CustomersUiState(
     val vehicleDescriptionRequired: Boolean = false,
     /** Neither a VIN nor a plate was given. */
     val vehicleIdentifierRequired: Boolean = false,
-    val vehicleVinError: String? = null,
+    val vehicleVinError: UiText? = null,
     /** The vehicle whose values are being changed, or `null` when a new one is typed. */
     val editingVehicleId: VehicleId? = null,
     /** Why no vehicle data could be added, or `null`. */
-    val vehicleNotice: String? = null,
+    val vehicleNotice: UiText? = null,
     /** The stored wheel values of the shown vehicles, by vehicle. */
     val vehicleSpecs: Map<VehicleId, WheelSpec> = emptyMap(),
 )
@@ -80,7 +83,7 @@ class CustomersViewModel(
     private val nameInput = MutableStateFlow("")
     private val nameRequired = MutableStateFlow(false)
     private val editingCustomerId = MutableStateFlow<CustomerId?>(null)
-    private val customerNotice = MutableStateFlow<String?>(null)
+    private val customerNotice = MutableStateFlow<UiText?>(null)
 
     private val selectedCustomerId = MutableStateFlow<CustomerId?>(null)
     private val editingVehicleId = MutableStateFlow<VehicleId?>(null)
@@ -89,8 +92,8 @@ class CustomersViewModel(
     private val vehicleVin = MutableStateFlow("")
     private val vehicleDescriptionRequired = MutableStateFlow(false)
     private val vehicleIdentifierRequired = MutableStateFlow(false)
-    private val vehicleVinError = MutableStateFlow<String?>(null)
-    private val vehicleNotice = MutableStateFlow<String?>(null)
+    private val vehicleVinError = MutableStateFlow<UiText?>(null)
+    private val vehicleNotice = MutableStateFlow<UiText?>(null)
 
     private val vehiclesOfSelection = selectedCustomerId.flatMapLatest { id ->
         if (id == null) flowOf(emptyList()) else vehicleRepository.observeVehiclesOf(id)
@@ -233,7 +236,8 @@ class CustomersViewModel(
                 }
 
                 is CustomerUpdate.Rejected -> nameRequired.value = true
-                CustomerUpdate.NotFound -> customerNotice.value = "This customer is no longer in the list."
+                CustomerUpdate.NotFound -> customerNotice.value =
+                    res(R.string.notice_customer_missing)
             }
         }
     }
@@ -254,7 +258,7 @@ class CustomersViewModel(
                 clearVehicleInput()
             }
             customerNotice.value =
-                if (removed) null else "This customer is no longer in the list."
+                if (removed) null else res(R.string.notice_customer_missing)
         }
     }
 
@@ -363,7 +367,7 @@ class CustomersViewModel(
                 }
 
                 is VehicleUpdate.Rejected -> showVehicleErrors(result.errors)
-                VehicleUpdate.NotFound -> vehicleNotice.value = "This vehicle is no longer in the list."
+                VehicleUpdate.NotFound -> vehicleNotice.value = res(R.string.notice_vehicle_missing)
             }
         }
     }
@@ -376,7 +380,7 @@ class CustomersViewModel(
                 clearVehicleInput()
             }
             vehicleNotice.value =
-                if (removed) null else "This vehicle is no longer in the list."
+                if (removed) null else res(R.string.notice_vehicle_missing)
         }
     }
 
@@ -393,8 +397,14 @@ class CustomersViewModel(
 
     private suspend fun addVehicleData(vin: String) {
         vehicleNotice.value = when (val outcome = vehicleDataRepository.lookup(vin, now())) {
-            is VinLookupOutcome.Resolved -> outcome.problem
-            is VinLookupOutcome.Unresolved -> "No vehicle data for this VIN. ${outcome.reason}"
+            is VinLookupOutcome.Resolved -> outcome.problem?.let { problem -> UiText.Raw(problem) }
+            is VinLookupOutcome.Unresolved -> UiText.Joined(
+                listOf(
+                    res(R.string.error_no_vehicle_data),
+                    UiText.Raw(outcome.reason),
+                ),
+            )
+
             is VinLookupOutcome.InvalidVin -> describeVin(outcome.errors)
         }
     }
@@ -421,7 +431,7 @@ class CustomersViewModel(
         val plate: String,
         val descriptionRequired: Boolean,
         val identifierRequired: Boolean,
-        val vinError: String?,
+        val vinError: UiText?,
     )
 
     private data class VehicleFields(
@@ -429,7 +439,7 @@ class CustomersViewModel(
         val plate: String,
         val descriptionRequired: Boolean,
         val identifierRequired: Boolean,
-        val vinError: String?,
+        val vinError: UiText?,
         val vin: String,
         val editingId: VehicleId?,
     )
@@ -438,7 +448,7 @@ class CustomersViewModel(
         val selectedId: CustomerId?,
         val vehicles: List<Vehicle>,
         val fields: VehicleFields,
-        val notice: String?,
+        val notice: UiText?,
         val specs: Map<String, WheelSpec>,
     )
 }

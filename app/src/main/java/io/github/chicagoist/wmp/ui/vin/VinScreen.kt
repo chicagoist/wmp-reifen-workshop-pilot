@@ -27,16 +27,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.chicagoist.wmp.R
 import io.github.chicagoist.wmp.domain.repository.VehicleDataRepository
 import io.github.chicagoist.wmp.domain.vin.BodyType
 import io.github.chicagoist.wmp.domain.vin.FuelType
 import io.github.chicagoist.wmp.domain.vin.VehicleData
 import io.github.chicagoist.wmp.domain.vin.WheelSpec
+import io.github.chicagoist.wmp.ui.text.asString
 import java.time.Instant
 import java.time.ZoneId
 
@@ -127,29 +130,24 @@ fun VinScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = "Wheels by VIN",
+            text = stringResource(R.string.screen_vin_title),
             style = MaterialTheme.typography.headlineSmall,
         )
         Text(
-            text = "Type the 17 characters of the VIN or read them with the camera. " +
-                "The app asks NHTSA vPIC for the vehicle and keeps the answer on this device.",
+            text = stringResource(R.string.vin_screen_intro),
             style = MaterialTheme.typography.bodySmall,
         )
 
-        val vinError = state.vinError
+        val vinError = state.vinError?.asString()
         OutlinedTextField(
             value = state.vinInput,
             onValueChange = onVinChange,
-            label = { Text("VIN") },
-            placeholder = { Text("17 characters, e.g. WBADT43452G296706") },
+            label = { Text(stringResource(R.string.vin_label)) },
+            placeholder = { Text(stringResource(R.string.vin_placeholder)) },
             singleLine = true,
             isError = vinError != null,
             supportingText = {
-                Text(
-                    vinError
-                        ?: "Printed on the VIN plate under the windscreen and in the " +
-                        "registration document. 17 characters, no I, O or Q.",
-                )
+                Text(vinError ?: stringResource(R.string.vin_hint))
             },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -159,26 +157,32 @@ fun VinScreen(
                 onClick = onLookup,
                 enabled = !state.busy,
             ) {
-                Text(if (state.busy) "Looking up…" else "Look up")
+                Text(
+                    if (state.busy) {
+                        stringResource(R.string.action_looking_up)
+                    } else {
+                        stringResource(R.string.action_look_up)
+                    },
+                )
             }
             OutlinedButton(
                 onClick = onScan,
                 enabled = !state.busy,
             ) {
-                Text("Read with the camera")
+                Text(stringResource(R.string.action_scan))
             }
         }
 
         state.notice?.let { notice ->
             Text(
-                text = notice,
+                text = notice.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
         if (state.fromCache) {
             Text(
-                text = "This answer comes from the local cache.",
+                text = stringResource(R.string.from_cache),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -191,15 +195,16 @@ fun VinScreen(
             text = vehicleTitle(vehicle),
             style = MaterialTheme.typography.titleMedium,
         )
-        vehicle.vehicleType?.let { Text("Type: $it") }
-        vehicle.series?.let { Text("Series: $it") }
-        vehicle.plantCountry?.let { Text("Plant country: $it") }
-        vehicle.wmiManufacturer?.let { Text("Manufacturer (WMI ${vehicle.vin.wmi}): $it") }
-        vehicle.wmiCountry?.let { Text("WMI country: $it") }
+        vehicle.vehicleType?.let { Text(stringResource(R.string.vehicle_type, it)) }
+        vehicle.series?.let { Text(stringResource(R.string.vehicle_series, it)) }
+        vehicle.plantCountry?.let { Text(stringResource(R.string.vehicle_plant_country, it)) }
+        vehicle.wmiManufacturer?.let {
+            Text(stringResource(R.string.vehicle_manufacturer, vehicle.vin.wmi, it))
+        }
+        vehicle.wmiCountry?.let { Text(stringResource(R.string.vehicle_wmi_country, it)) }
         if (!vehicle.decodedOnline) {
             Text(
-                text = "This data comes from the local manufacturer list only. " +
-                    "The model and the year are missing.",
+                text = stringResource(R.string.vehicle_offline_only),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -214,15 +219,21 @@ fun VinScreen(
         HorizontalDivider()
 
         Text(
-            text = "Wheel bolts and tyre pressure",
+            text = stringResource(R.string.section_bolts_pressure),
             style = MaterialTheme.typography.titleMedium,
         )
         TechnicalValues(spec = state.spec)
 
-        val manualError = state.manualError
+        val manualError = state.manualError?.asString()
         if (!state.manualOpen) {
             Button(onClick = onOpenManual) {
-                Text(if (state.spec == null) "Add the values manually" else "Add a newer value")
+                Text(
+                    if (state.spec == null) {
+                        stringResource(R.string.action_add_values)
+                    } else {
+                        stringResource(R.string.action_add_newer_value)
+                    },
+                )
             }
         } else {
             Surface(
@@ -235,12 +246,12 @@ fun VinScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Where to look",
+                        text = stringResource(R.string.section_where_to_look),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     whereToLook.forEach { hint ->
                         Text(
-                            text = "• $hint",
+                            text = "• ${stringResource(hint)}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -248,75 +259,74 @@ fun VinScreen(
             }
 
             Text(
-                text = "The values stay on this phone. To correct a value, save a newer one: " +
-                    "the older row stays in the database as the history.",
+                text = stringResource(R.string.manual_stays_local),
                 style = MaterialTheme.typography.bodySmall,
             )
 
             Text(
-                text = "Vehicle",
+                text = stringResource(R.string.section_vehicle),
                 style = MaterialTheme.typography.titleSmall,
             )
             OutlinedTextField(
                 value = state.makeInput,
                 onValueChange = onMakeChange,
-                label = { Text("Make") },
-                placeholder = { Text("e.g. BMW") },
+                label = { Text(stringResource(R.string.make_label)) },
+                placeholder = { Text(stringResource(R.string.make_placeholder)) },
                 singleLine = true,
                 supportingText = {
-                    Text("Filled from the VIN. Correct it from the registration document.")
+                    Text(stringResource(R.string.make_hint))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.modelInput,
                 onValueChange = onModelChange,
-                label = { Text("Model") },
-                placeholder = { Text("e.g. 320d") },
+                label = { Text(stringResource(R.string.model_label)) },
+                placeholder = { Text(stringResource(R.string.model_placeholder)) },
                 singleLine = true,
                 supportingText = {
-                    Text("Filled from the VIN. A European car often comes without a model.")
+                    Text(stringResource(R.string.model_hint))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
             ChoiceField(
-                label = "Model year",
-                hint = "As printed in the registration document (field B).",
+                label = stringResource(R.string.year_label),
+                hint = stringResource(R.string.year_hint),
                 selected = state.yearInput.toIntOrNull(),
                 options = modelYears,
                 onSelect = { year -> onYearChange(year?.toString()) },
             )
             ChoiceField(
-                label = "Body type",
-                hint = "Pick the closest shape. It is workshop wording, not a legal class.",
+                label = stringResource(R.string.body_label),
+                hint = stringResource(R.string.body_hint),
                 selected = state.bodyTypeInput,
-                options = bodyTypes,
+                options = bodyTypeChoices(),
                 onSelect = onBodyTypeChange,
             )
             ChoiceField(
-                label = "Fuel type",
-                hint = "As printed in the registration document (field P.3).",
+                label = stringResource(R.string.fuel_label),
+                hint = stringResource(R.string.fuel_hint),
                 selected = state.fuelTypeInput,
-                options = fuelTypes,
+                options = fuelTypeChoices(),
                 onSelect = onFuelTypeChange,
             )
 
             Text(
-                text = "Wheels",
+                text = stringResource(R.string.section_wheels),
                 style = MaterialTheme.typography.titleSmall,
             )
             OutlinedTextField(
                 value = state.tyreSizeInput,
                 onValueChange = onTyreSizeChange,
-                label = { Text("Tyre size") },
-                placeholder = { Text("e.g. 205/55 R16 91V") },
+                label = { Text(stringResource(R.string.tyre_size_label)) },
+                placeholder = { Text(stringResource(R.string.tyre_size_placeholder)) },
                 singleLine = true,
-                supportingText = { Text("On the tyre sidewall, and on the door-frame label.") },
+                supportingText = { Text(stringResource(R.string.tyre_size_hint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             ChoiceField(
-                label = "Wheel bolts",
-                hint = "Count the bolts on one wheel. A centre-lock wheel has one nut.",
+                label = stringResource(R.string.bolts_label),
+                hint = stringResource(R.string.bolts_hint),
                 selected = state.boltCountInput,
                 options = boltCounts,
                 onSelect = onBoltCountChange,
@@ -324,49 +334,49 @@ fun VinScreen(
             OutlinedTextField(
                 value = state.torqueInput,
                 onValueChange = onTorqueChange,
-                label = { Text("Wheel bolt torque (N·m)") },
-                placeholder = { Text("e.g. 130") },
+                label = { Text(stringResource(R.string.torque_label)) },
+                placeholder = { Text(stringResource(R.string.torque_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 supportingText = {
-                    Text("Newton metres, one value for one bolt. From the manual or the journal.")
+                    Text(stringResource(R.string.torque_hint))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
-                text = "Tyre pressure",
+                text = stringResource(R.string.section_pressure),
                 style = MaterialTheme.typography.titleSmall,
             )
             OutlinedTextField(
                 value = state.pressureFrontInput,
                 onValueChange = onPressureFrontChange,
-                label = { Text("Tyre pressure front (bar)") },
-                placeholder = { Text("e.g. 2.2") },
+                label = { Text(stringResource(R.string.pressure_front_label)) },
+                placeholder = { Text(stringResource(R.string.pressure_front_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                supportingText = { Text("bar, as on the door-frame label or in the manual.") },
+                supportingText = { Text(stringResource(R.string.pressure_front_hint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.pressureRearInput,
                 onValueChange = onPressureRearChange,
-                label = { Text("Tyre pressure rear (bar)") },
-                placeholder = { Text("e.g. 2.4") },
+                label = { Text(stringResource(R.string.pressure_rear_label)) },
+                placeholder = { Text(stringResource(R.string.pressure_rear_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                supportingText = { Text("bar. A loaded car often needs more; write that in the note.") },
+                supportingText = { Text(stringResource(R.string.pressure_rear_hint)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.sourceNoteInput,
                 onValueChange = onSourceNoteChange,
-                label = { Text("Where do the values come from?") },
-                placeholder = { Text("e.g. Door-frame label, checked 13.12.2026") },
+                label = { Text(stringResource(R.string.source_label)) },
+                placeholder = { Text(stringResource(R.string.source_placeholder)) },
                 singleLine = false,
                 isError = manualError != null,
                 supportingText = {
-                    Text("Required. A page and a date in the workshop journal are enough.")
+                    Text(stringResource(R.string.source_hint))
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -379,10 +389,10 @@ fun VinScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onSaveManual) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
                 TextButton(onClick = onCloseManual) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         }
@@ -408,7 +418,7 @@ private fun <T> ChoiceField(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { option -> option.value == selected }?.label
-        ?: "not specified"
+        ?: stringResource(R.string.choice_unspecified)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -419,14 +429,14 @@ private fun <T> ChoiceField(
                 onClick = { expanded = true },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("$label: $selectedLabel")
+                Text(stringResource(R.string.choice_line, label, selectedLabel))
             }
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
             ) {
                 DropdownMenuItem(
-                    text = { Text("Not specified") },
+                    text = { Text(stringResource(R.string.choice_none)) },
                     onClick = {
                         onSelect(null)
                         expanded = false
@@ -456,37 +466,48 @@ private data class Choice<T>(val value: T, val label: String)
 private fun TechnicalValues(spec: WheelSpec?) {
     if (spec == null) {
         Text(
-            text = "No values for this vehicle yet.",
+            text = stringResource(R.string.values_none),
             style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
 
-    spec.tyreSize?.let { Text("Tyre size: $it", style = MaterialTheme.typography.bodyLarge) }
-    spec.boltCount?.let { Text("Wheel bolts: $it", style = MaterialTheme.typography.bodyLarge) }
+    spec.tyreSize?.let {
+        Text(stringResource(R.string.value_tyre_size, it), style = MaterialTheme.typography.bodyLarge)
+    }
+    spec.boltCount?.let {
+        Text(
+            stringResource(R.string.value_bolt_count, it),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
     Text(
-        text = "Wheel bolt torque: ${torqueText(spec.boltTorqueNm)}",
+        text = stringResource(R.string.value_torque, torqueText(spec.boltTorqueNm)),
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        text = "Tyre pressure front: ${pressureText(spec.pressureFrontKpa)}",
+        text = stringResource(R.string.value_pressure_front, pressureText(spec.pressureFrontKpa)),
         style = MaterialTheme.typography.bodyLarge,
     )
     Text(
-        text = "Tyre pressure rear: ${pressureText(spec.pressureRearKpa)}",
+        text = stringResource(R.string.value_pressure_rear, pressureText(spec.pressureRearKpa)),
         style = MaterialTheme.typography.bodyLarge,
     )
-    spec.bodyType?.let { Text("Body type: ${it.label}") }
-    spec.fuelType?.let { Text("Fuel type: ${it.label}") }
+    spec.bodyType?.let {
+        Text(stringResource(R.string.value_body_type, it.label()))
+    }
+    spec.fuelType?.let {
+        Text(stringResource(R.string.value_fuel_type, it.label()))
+    }
     Text(
-        text = "Source: ${spec.sourceNote}",
+        text = stringResource(R.string.value_source, spec.sourceNote),
         style = MaterialTheme.typography.bodySmall,
     )
     spec.sourceUrl?.let { url ->
         Text(text = url, style = MaterialTheme.typography.bodySmall)
     }
     Text(
-        text = "Entered ${formatDate(spec.enteredAt)}",
+        text = stringResource(R.string.value_entered, formatDate(spec.enteredAt)),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -510,24 +531,23 @@ private val modelYears = (2028 downTo 1980).map { year -> Choice(year, year.toSt
 
 private val boltCounts = listOf(1, 3, 4, 5, 6, 8, 10).map { count -> Choice(count, count.toString()) }
 
-private val bodyTypes = BodyType.entries.map { type -> Choice(type, type.label) }
+@Composable
+private fun bodyTypeChoices(): List<Choice<BodyType>> =
+    BodyType.entries.map { type -> Choice(type, type.label()) }
 
-private val fuelTypes = FuelType.entries.map { type -> Choice(type, type.label) }
+@Composable
+private fun fuelTypeChoices(): List<Choice<FuelType>> =
+    FuelType.entries.map { type -> Choice(type, type.label()) }
 
 /**
  * The hint the owner asked for. Each line names a place the mechanic can check
  * without buying data, in the order a workshop usually works.
  */
 private val whereToLook = listOf(
-    "Tyre size: printed on the tyre sidewall, and on the label in the door frame " +
-        "or on the fuel flap.",
-    "Wheel bolts: count the bolts on one wheel. A centre-lock wheel has one nut.",
-    "Bolt torque: the workshop manual or the manufacturer's technical portal. It " +
-        "depends on the bolt and on the rim.",
-    "Tyre pressure: the label in the driver's door frame or on the fuel flap, the " +
-        "owner's manual, and the manufacturer's portal.",
-    "Model, year, body type and fuel type: the vehicle registration document " +
-        "(Zulassungsbescheinigung Teil I) and the VIN plate.",
-    "The workshop journal is a valid source: write the date and the page in the " +
-        "note below.",
+    R.string.hint_tyre_size,
+    R.string.hint_bolts,
+    R.string.hint_torque,
+    R.string.hint_pressure,
+    R.string.hint_vehicle_fields,
+    R.string.hint_journal,
 )
