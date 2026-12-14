@@ -141,6 +141,7 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - 2026-12-13: the owner authorized the push, so `78a01b4`, `5a0d918` and `1756c40` went to `origin/main` (`009ad12..1756c40`).
 - 2026-12-13: `f2580e3` — camera VIN reading and the wheel values on the customer's vehicle row: CameraX and the bundled ML Kit model, `VinTextFinder`, schema 3 with `MIGRATION_2_3`, the VIN field and the value lines, 20 more tests (78 in total).
 - 2026-12-14: `86adeaf` — backup export and import with merge (20 tests, `docs/BACKUP.md`, CHANGELOG); `04ddd21` — the redesign proposal and five mockups; `d7ec794` — memory, including the emulator language check. Pushed to `origin/main` (`163a828..d7ec794`) after `scripts/check-authorship.py` passed.
+- 2026-12-14: `9c33a4c` — German and English resources, `UiText`, the rewritten screens; `21d3d76` — memory. Pushed to `origin/main` (`b6d1752..21d3d76`).
 - Repository visibility: private until 2026-12-12, public afterwards at the owner's request.
 
 ## Done (owner identity, vehicle identity, change and delete — 2026-12-13)
