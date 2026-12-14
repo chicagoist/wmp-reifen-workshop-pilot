@@ -361,3 +361,35 @@ The first version of the script also matched the word `copilot`, which is the na
 Compile errors found and fixed: `RoomVehicleRepositoryTest` used a `dao` variable that the test did not declare, and `FakeVehicleDao` had a property and a function with the same name.
 
 Not verified: the edit and delete controls, the confirm dialogs and the VIN-or-plate error were never displayed — no device and no emulator. No test opens a real SQLite database, so the new DAO queries are checked by generated code only.
+
+## 2026-12-14 — backup export, import and merge
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew testDebugUnitTest lintDebug assembleDebug` | **PASS** | `BUILD SUCCESSFUL in 57s`, 54 tasks |
+| Unit tests | **PASS** | **129 tests, 0 failures, 0 errors, 0 skipped** (was 109): `BackupMergerTest` 11, `BackupJsonTest` 9 |
+| `lintDebug` | **PASS** | 0 errors, 3 warnings — newer Gradle 9.9.4, coroutines-test 1.11.0, serialization-json 1.13.0 |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Built** | 60 MB, unchanged package `io.github.chicagoist.wmp.debug` |
+| Room schema | **Unchanged** | version 4; the feature adds `findAll` DAO queries and no migration |
+
+The first compile failed three times: `put` needed the `kotlinx.serialization.json.put` import, `requireUnique` took `List<String>` but received UUIDs, and the four `List<T>.toJson()` extensions clashed on the JVM after type erasure. Each cause was fixed in the source, not by suppression.
+
+A JSON check for unique VINs was removed after it was written: the app allows two vehicles with one VIN, so the check would refuse the app's own export. A test now covers that case.
+
+Not verified: no phone is attached. The system save/open dialogs, the `Data` tab layout with three tabs, and a real merge between two installations were not executed; the merge logic and the format are covered by JVM tests with fake DAOs, not by SQLite.
+
+## 2026-12-14 — emulator launch and language check (API 36)
+
+| Check | Result | Notes |
+|---|---|---|
+| AVD start | **PASS** | `emulator 37.3.10`, AVD `wmp_pilot_api36`, `-no-window -no-snapshot-load -no-snapshot-save -memory 2048 -cores 2 -camera-back none -feature -Vulkan`; boot 70 s |
+| `adb install -r app-debug.apk` | **PASS** | 62,060,225 bytes over the existing debug install; the old database stayed |
+| App launch, device `en-US` | **PASS** | Tab row `Customers` / `Wheels by VIN` / `Data`; customer `MigrationTestAG` with `Edit name` and `Delete` |
+| Device set to `ru-RU` | **PASS** | `setprop persist.sys.locale ru-RU` + `stop`/`start`; `am get-config` then reports `ru-rRU-…` |
+| App launch, device `ru-RU` | **PASS** | Same screen, same English text: `Customers`, `Customer name`, `Add customer`, `Tap a customer to see its vehicles.` |
+| Localised resources in the APK | **Absent** | `res/values/strings.xml` holds `app_name` only; no `values-ru`, no `values-de`; the language list in `aapt dump badging` comes from AndroidX libraries |
+| `Data` screen | **Not verified** | A `com.android.systemui` ANR dialog took the screen on this slow AVD; the tab is present, its content was not seen |
+| `./gradlew testDebugUnitTest lintDebug` | **PASS** | `BUILD SUCCESSFUL in 4m 29s`, 129 tests, 0 failures; lint 0 errors |
+| `python3 scripts/check-authorship.py` | **PASS** | `OK: authors are Valerii Dubkoff aka chicagoist, no AI attribution (origin/main..HEAD)` |
+
+Emulator troubles of this run, all on the host side: the first AVD start with `-memory 1024 -cores 1` ended in an app ANR and a killed process; a restart failed with `A snapshot operation for 'wmp_pilot_api36' is pending and timeout has expired` until `snapshot.lock.lock`, `hardware-qemu.ini.lock` and `multiinstance.lock` were removed; `setprop persist.sys.locale` alone did not change the framework locale, the `stop`/`start` cycle did. `-feature -Vulkan` was written in the style recorded on 2026-12-13, but the emulator log says `Feature 'Vulkan' (21) is overridden to 'disabled'`; the flag and the log do not agree.

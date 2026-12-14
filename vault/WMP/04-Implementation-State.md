@@ -3,7 +3,7 @@ type: wmp-implementation-state
 project: WMP
 phase: 1
 status: in-progress
-updated: 2026-12-13
+updated: 2026-12-14
 tags:
   - wmp
   - implementation-state
@@ -109,6 +109,7 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
+- Localisation is absent by fact, checked on 2026-12-14: the emulator was set to `ru-RU` and the app still showed English text, because `strings.xml` holds `app_name` only and every visible string is written in the Compose code.
 - Inspection, Inventory, Warehouse, Collection, Disposal.
 - Hilt, WorkManager, Retrofit, navigation, theming, localisation, instrumented/UI tests.
 - Release signing, emulator/device verification, visual icon check.
@@ -165,6 +166,17 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - Migrations `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4` ran on a real SQLite file: an APK per schema, each installed over the previous one. `user_version` went 1 → 2 → 3 → 4, the customer and the vehicle kept their ids, values and timestamps, and every new table and column appeared as the exported schemas describe. Details in `05-Testing-and-Builds.md`.
 - Camera screen seen on the emulator: the button opens the scanner, the system permission dialog appears, a denial shows the fallback screen, `Type the VIN by hand` returns to the field, and a grant shows the preview area and the fallback link. No frame was ever delivered, so the preview stayed black.
 - **Defect found:** on a device with no camera (`Number of camera devices: 0`) the app crashes when `Read with the camera` is pressed after the permission is granted — `CameraUnavailableException: … Available cameras: 0` at `VinCameraScanner.kt:141`, where the failed `ProcessCameraProvider` future is read without a catch. Not fixed: no fix was authorized.
+
+## Done (backup by file — 2026-12-14)
+
+- Third tab `Data`: export to one JSON file and import a file from another phone, both through the system document picker. No storage permission is requested.
+- `BackupMerger` (domain) holds every rule: newer `updatedAt` wins for customers and vehicles; a car is matched by id or by VIN, so two phones do not store it twice; an unknown owner link becomes `null`; a VIN cache row is keyed by VIN and the newer decode wins; wheel values are append-only; nothing is deleted. The report counts added, updated and skipped rows.
+- `RoomBackupRepository` reads the snapshot and applies an import inside one `withTransaction` block, customers before vehicles. The transaction runner is injected, so the repository can be tested without Android.
+- `BackupJson` writes `format: wmp-backup`, `formatVersion: 1`, `schemaVersion: 4` and refuses a newer schema, another format, an invalid VIN, a duplicate id and broken JSON. The file is readable JSON, not a SQLite copy, because a database file cannot be merged.
+- `BackupFileStore` reads and writes the picked document and caps the file at 20 MB.
+- 20 new unit tests: 11 merge cases and 9 format cases, including the second import of the same file producing no changes and two cars that share a VIN.
+- `docs/BACKUP.md` documents the content, the merge table, the limits and the privacy note.
+- Room schema version unchanged at 4: the feature adds DAO read queries only.
 
 ## Blocked
 
