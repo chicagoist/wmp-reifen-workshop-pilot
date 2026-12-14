@@ -109,7 +109,7 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 ## Not started
 
 - Customer editing, archiving, search, navigation, theming and localisation; the customer screen with its vehicle panel is the only UI.
-- Localisation is absent by fact, checked on 2026-12-14: the emulator was set to `ru-RU` and the app still showed English text, because `strings.xml` holds `app_name` only and every visible string is written in the Compose code.
+- Localisation status on 2026-12-14: German and English are implemented (see the section at the end); Russian is not. A phone in a third language sees English.
 - Inspection, Inventory, Warehouse, Collection, Disposal.
 - Hilt, WorkManager, Retrofit, navigation, theming, localisation, instrumented/UI tests.
 - Release signing, emulator/device verification, visual icon check.
@@ -178,6 +178,21 @@ Still not a phase increment: two owner requests on top of the VIN feature.
 - 20 new unit tests: 11 merge cases and 9 format cases, including the second import of the same file producing no changes and two cars that share a VIN.
 - `docs/BACKUP.md` documents the content, the merge table, the limits and the privacy note.
 - Room schema version unchanged at 4: the feature adds DAO read queries only.
+
+## Done (German and English UI — 2026-12-14)
+
+- All visible text is in the resources: `res/values/strings.xml` (English,
+  default) and `res/values-de/strings.xml` (German), 185 strings and 2 plurals
+  each. The screens call `stringResource`, so the wording follows the phone
+  language.
+- `ui/text/UiText.kt` holds `Res`, `Plural`, `Raw` and `Joined`: the view models
+  keep a sentence as a resource instead of an English string, and only `Raw`
+  shows the words of a data source. `res()`, `amount()` and `joined()` are the
+  shorthands.
+- The domain enums `BodyType` and `FuelType` lost their English `label`; the UI
+  maps them to a string resource. The stored value is still the enum name.
+- German and English were both seen on the emulator, on the three tabs and on a
+  vPIC answer. The long manual form was not seen in German.
 
 ## Blocked
 

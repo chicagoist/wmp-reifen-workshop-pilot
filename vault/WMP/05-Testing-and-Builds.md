@@ -392,4 +392,22 @@ Not verified: no phone is attached. The system save/open dialogs, the `Data` tab
 | `./gradlew testDebugUnitTest lintDebug` | **PASS** | `BUILD SUCCESSFUL in 4m 29s`, 129 tests, 0 failures; lint 0 errors |
 | `python3 scripts/check-authorship.py` | **PASS** | `OK: authors are Valerii Dubkoff aka chicagoist, no AI attribution (origin/main..HEAD)` |
 
-Emulator troubles of this run, all on the host side: the first AVD start with `-memory 1024 -cores 1` ended in an app ANR and a killed process; a restart failed with `A snapshot operation for 'wmp_pilot_api36' is pending and timeout has expired` until `snapshot.lock.lock`, `hardware-qemu.ini.lock` and `multiinstance.lock` were removed; `setprop persist.sys.locale` alone did not change the framework locale, the `stop`/`start` cycle did. `-feature -Vulkan` was written in the style recorded on 2026-12-13, but the emulator log says `Feature 'Vulkan' (21) is overridden to 'disabled'`; the flag and the log do not agree.
+## 2026-12-14 — German and English UI (emulator, API 36)
+
+| Check | Result | Notes |
+|---|---|---|
+| `./gradlew testDebugUnitTest lintDebug assembleDebug` | **PASS** | `BUILD SUCCESSFUL in 3m 24s` |
+| Unit tests | **PASS** | 129 tests, 0 failures, 0 errors, 0 skipped |
+| `lintDebug` | **PASS** | 0 errors, 3 warnings, all "newer version available"; the two new `PluralsCandidate` warnings were fixed with real `<plurals>`, not suppressed |
+| `adb install -r app-debug.apk` | **PASS** | 62,995,761 bytes over the existing debug install; the database survived |
+| Device `de-DE`, customer tab | **PASS** | `Kunden`, `Kundenname`, `Kunde anlegen`, `Der Name ist der Eigentümer aller Fahrzeuge in diesem Bereich.`, `Kunde antippen, um die Fahrzeuge zu sehen.`, `Namen ändern`, `Löschen` |
+| Device `de-DE`, `Räder per FIN` tab | **PASS** | `Die 17 Zeichen der FIN eintippen oder mit der Kamera lesen…`, `FIN`, `Steht auf dem FIN-Schild unter der Frontscheibe…`, `Suchen`, `Mit der Kamera lesen` |
+| Device `de-DE`, `Daten` tab | **PASS** | `In eine Datei exportieren`, `Datei importieren`, `So arbeitet der Import` with five rules, `Datei privat halten` |
+| Device `de-DE`, vPIC answer for `1HGCM82633A004352` | **PASS** | `HONDA Accord 2003`, `Art: PASSENGER CAR`, `Werk-Land: UNITED STATES (USA)`, `Radschrauben und Reifendruck`, `Noch keine Werte für dieses Fahrzeug.`, `Werte von Hand eintragen` |
+| Device `en-US`, customer tab | **PASS** | `Customers`, `Wheels by VIN`, `Data`, `Customer name`, `Add customer`, `Tap a customer to see its vehicles.`, `Edit name`, `Delete` |
+| Manual form in German | **Not verified** | The button `Werte von Hand eintragen` did not react to the scripted tap on this slow AVD, so the long form was not seen |
+| Remaining English in the German UI | **None seen** | The three tabs and one VIN answer were read on the screen; `PASSENGER CAR` and `UNITED STATES (USA)` are the answer of vPIC and stay as they arrived |
+
+Host trouble of this run: after `setprop persist.sys.locale` and `stop`/`start` the first screenshots came back black although the app process was alive; a force-stop and a new launch drew the screen. The typed VIN arrived in pieces because the AVD drops keystrokes, so it was typed in three parts.
+
+Emulator troubles of the earlier run, all on the host side: the first AVD start with `-memory 1024 -cores 1` ended in an app ANR and a killed process; a restart failed with `A snapshot operation for 'wmp_pilot_api36' is pending and timeout has expired` until `snapshot.lock.lock`, `hardware-qemu.ini.lock` and `multiinstance.lock` were removed; `setprop persist.sys.locale` alone did not change the framework locale, the `stop`/`start` cycle did. `-feature -Vulkan` was written in the style recorded on 2026-12-13, but the emulator log says `Feature 'Vulkan' (21) is overridden to 'disabled'`; the flag and the log do not agree.
